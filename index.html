@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>body{margin:0}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
-<title>城市烏托邦</title>
+<title>Allan's 城市烏托邦</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,7 +65,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 @media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.lead{grid-template-columns:minmax(0,1fr)}.hint{display:none}}
+@media (max-width:600px){.mast h1{font-size:28px}.grid{grid-template-columns:minmax(0,1fr)}.lead{grid-template-columns:minmax(0,1fr)}.hint{display:none}}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .card.today{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 .card-h{display:flex;align-items:center;gap:12px}
@@ -115,7 +115,7 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
 <header class="mast">
   <div class="wrap">
     <div>
-      <h1>城市烏托邦</h1>
+      <h1>Allan's 城市烏托邦</h1>
       <div class="six" id="six"></div>
     </div>
     <div class="meta" id="meta"></div>
@@ -395,7 +395,7 @@ const cv=$('city'),ctx=cv.getContext('2d');
 const WW=1600,WH=700,G=470,W0=G+28;
 const LM=[{cx:150,hw:135,ly:G-318},{cx:420,hw:150,ly:G-340},{cx:680,hw:95,ly:G-376},{cx:930,hw:130,ly:G-396},{cx:1180,hw:135,ly:G-322},{cx:1420,hw:150,ly:G-214}];
 let cssW=0,cssH=0,dpr=1,scale=1,viewW=WW,camX=0,camTarget=null,autoDir=1,autoPause=2,hover=-1;
-let T=0,N=0,WIND=1,SKYT=[0,0,0],SKYB=[0,0,0],clockOverride=null;
+let T=100,N=0,WIND=1,SKYT=[0,0,0],SKYB=[0,0,0],clockOverride=null;
 let burstAt=-1,burstT=0;
 
 const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -431,6 +431,7 @@ const CLOUDS=Array.from({length:WEATHER==='sun'?6:12},()=>({fx:sr(),y:40+sr()*17
 const SKYLINE=[];{let u=-420;while(u<2100){const w=28+sr()*46,h=50+sr()*130;const wins=[];const cols=Math.floor((w-6)/8),rows=Math.floor((h-8)/11);for(let c=0;c<cols;c++)for(let r=0;r<rows;r++)if(sr()<.42)wins.push([4+c*8,6+r*11,sr()]);SKYLINE.push({u,w,h,wins,tone:sr()});u+=w+sr()*10}}
 const CANOPY=Array.from({length:28},(_,i)=>{const a=sr()*Math.PI*2,d=Math.sqrt(sr());return{dx:Math.cos(a)*d*112,dy:Math.sin(a)*d*62,r:22+sr()*20,c:['#F6B8CF','#EE93B6','#F9D3E1','#E87FAE','#F4A7C4'][i%5],ph:sr()*6}});
 const PAL=VALUES.map(v=>v.color);
+const pal=i=>PAL[((Math.floor(i)%6)+6)%6];
 const WALKERS=[];for(let i=0;i<12;i++){const x=sr()*WW,dir=sr()<.5?-1:1,sp=14+sr()*14,c=PAL[Math.floor(sr()*6)];WALKERS.push({x,dir,sp,c,ph:sr()*6,s:.95+sr()*.2});if(i%2===0)WALKERS.push({x:x-dir*9,dir,sp,c:PAL[Math.floor(sr()*6)],ph:sr()*6,s:.8+sr()*.15,pair:1})}
 const RIPPLES=Array.from({length:70},()=>({x:sr()*WW,y:W0+8+sr()*(WH-W0-10),w:8+sr()*30,ph:sr()*6}));
 const RAIN=Array.from({length:180},()=>({fx:sr(),fy:sr(),sp:380+sr()*220}));
@@ -535,7 +536,7 @@ function drawJoy(cx){
   ctx.strokeStyle=sh('#EEF1F7',.55);ctx.lineWidth=4;C(cx,cy,Rr);ctx.stroke();ctx.lineWidth=1.4;C(cx,cy,Rr*.6);ctx.stroke();
   for(let i=0;i<16;i++){const a=rot+i*Math.PI/8;L(cx,cy,cx+Math.cos(a)*Rr,cy+Math.sin(a)*Rr)}
   ctx.fillStyle=sh('#F2B33D',.4);C(cx,cy,9);ctx.fill();
-  if(N>.05)for(let i=0;i<32;i++){const a=rot+i*Math.PI/16;const c=R(PAL[(i+Math.floor(T*3))%6]);ctx.fillStyle=rgba(c,N);C(cx+Math.cos(a)*Rr,cy+Math.sin(a)*Rr,2.4);ctx.fill()}
+  if(N>.05)for(let i=0;i<32;i++){const a=rot+i*Math.PI/16;const c=R(pal(i+T*3));ctx.fillStyle=rgba(c,N);C(cx+Math.cos(a)*Rr,cy+Math.sin(a)*Rr,2.4);ctx.fill()}
   for(let i=0;i<12;i++){const a=rot+i*Math.PI/6,x=cx+Math.cos(a)*Rr,y=cy+Math.sin(a)*Rr;ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(T*1.2+i)*.07);
     ctx.strokeStyle=sh('#DDE3EE',.6);ctx.lineWidth=1.5;L(0,0,0,8);ctx.fillStyle=sh(PAL[i%6],.35);RR(-11,8,22,17,5);ctx.fill();ctx.fillStyle=N>.3?rgba(WARM,.85):'rgba(255,255,255,.75)';RR(-7,11,14,7,2);ctx.fill();ctx.restore()}
   ctx.fillStyle=sh('#F2B33D',.5);RR(cx-28,G-32,56,32,4);ctx.fill();ctx.fillStyle=sh('#FFFFFF',.6);for(let i=0;i<4;i++)ctx.fillRect(cx-28+i*14,G-36,7,6);
@@ -696,7 +697,7 @@ function drawLabels(){
 
 let last=performance.now();
 function frame(ts){
-  const rdt=Math.min(.05,(ts-last)/1000);last=ts;const dt=rdt*(RM?.3:1);T+=dt;
+  const rdt=clamp(((ts-last)/1000)||0,0,.05);last=ts;try{const dt=rdt*(RM?.3:1);T+=dt;
   const h=hourNow();let[st,sb]=skyAt(h);
   if(WEATHER!=='sun'){const k=WEATHER==='rain'?.45:.28;st=mixc(st,[128,138,156],k*(1-nightAt(h)));sb=mixc(sb,[160,168,182],k*(1-nightAt(h)))}
   SKYT=st;SKYB=sb;N=nightAt(h);WIND=.8+.5*Math.sin(T*.13)+(WEATHER==='rain'?.3:0);
@@ -714,6 +715,7 @@ function frame(ts){
   reflect();
   ctx.setTransform(px,0,0,px,-camX*px,0);
   drawPetals();drawRain();drawLabels();
+  }catch(err){if(!frame.warned){frame.warned=1;console.error(err)}}
   requestAnimationFrame(frame);
 }
 resize();
