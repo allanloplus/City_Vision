@@ -59,6 +59,13 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .lead .day small{display:block;font-size:15px;font-weight:600;letter-spacing:.14em;color:var(--muted);margin-top:10px}
 .lead blockquote{margin:0;font-family:var(--f-story);font-size:clamp(20px,2.6vw,28px);line-height:1.75;max-width:30em}
 .lead .vision{color:var(--muted);margin:14px 0 0;font-size:14px}
+.quote{margin:0 0 38px;padding:24px 28px 20px;background:var(--paper);color:var(--paper-ink);border:1px solid var(--paper-edge);border-radius:6px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 22px;box-shadow:0 14px 28px -22px rgba(40,28,18,.6)}
+.quote .qmark{font-family:var(--f-display);font-weight:900;font-size:88px;line-height:.85;color:var(--qc);user-select:none}
+.quote .eyebrow{color:var(--postmark)}
+.quote blockquote{margin:0;font-family:var(--f-story);font-size:clamp(20px,2.5vw,27px);line-height:1.7;text-wrap:pretty}
+.quote .src{margin:10px 0 0;color:var(--postmark);font-size:14px}
+.quote .src b{color:var(--paper-ink);font-weight:600}
+.quote .q-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 14px;margin-top:14px;border-top:1px dashed var(--paper-line);padding-top:10px;font-size:13px;color:var(--postmark)}
 
 .sec-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 20px;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:18px}
 .sec-h h2{font-size:22px;letter-spacing:.08em}
@@ -66,7 +73,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 @media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:600px){.mast h1{font-size:28px}.grid{grid-template-columns:minmax(0,1fr)}.lead{grid-template-columns:minmax(0,1fr)}.hint{display:none}}
+@media (max-width:600px){.quote{grid-template-columns:minmax(0,1fr);padding:18px}.quote .qmark{font-size:56px;line-height:.7}.mast h1{font-size:28px}.grid{grid-template-columns:minmax(0,1fr)}.lead{grid-template-columns:minmax(0,1fr)}.hint{display:none}}
 .card{position:relative;background:var(--paper);color:var(--paper-ink);border:1px solid var(--paper-edge);border-radius:6px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:10px;min-width:0;box-shadow:0 12px 24px -18px rgba(40,28,18,.55);transition:transform .3s ease}
 .card:nth-child(odd){transform:rotate(-.5deg)}
 .card:nth-child(even){transform:rotate(.4deg)}
@@ -166,6 +173,8 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
     <nav class="nav" id="nav" aria-label="前往六個街區"></nav>
 
     <section class="lead" id="lead" aria-labelledby="lead-h"></section>
+
+    <section class="quote" id="quote" aria-labelledby="quote-h"></section>
 
     <section aria-labelledby="six-h">
       <div class="sec-h"><h2 id="six-h">今天，六個街區的小事</h2><p>每天清晨換一批。同一則故事，十二天內不會重複。</p></div>
@@ -310,6 +319,55 @@ const VALUES=[
 '一個孩子在操場上摔倒了，旁邊的同學沒有笑，而是伸出了手。']}
 ];
 const SIGNS=['一位常在摩天輪下吹泡泡的鄰居','一位在河堤上放風箏的居民','一位住在玻璃燈塔旁的老師','一位每天爬一次勇氣之塔的人','一位在花園裡撿花瓣的孩子','一位老街湯圓攤的常客'];
+/* ───────── 今日一句：依今日主題輪替（皆為出處可查的原句，中文為意譯） ───────── */
+const QUOTES=[
+[ // 快樂
+{q:'如果你下午四點來，那麼從三點開始，我就會覺得幸福。',who:'狐狸',src:'《小王子》，聖修伯里'},
+{q:'即使在最黑暗的時刻，也能找到快樂，只要你記得把燈打開。',who:'鄧不利多',src:'電影《哈利波特：阿茲卡班的逃犯》'},
+{q:'明天是全新的一天，還沒有犯下任何錯誤。',who:'安妮',src:'《清秀佳人》，露西・莫德・蒙哥馬利'},
+{q:'人生就像一盒巧克力，你永遠不知道下一顆會是什麼口味。',who:'阿甘',src:'電影《阿甘正傳》'},
+{q:'Hakuna Matata，意思是：不用擔心。',who:'丁滿與彭彭',src:'電影《獅子王》'},
+{q:'快樂的人，也會讓別人快樂。',who:'安妮・法蘭克',src:'《安妮日記》'}],
+[ // 自由
+{q:'有些鳥是關不住的，牠們的羽毛太鮮亮了。',who:'瑞德',src:'電影《刺激1995》'},
+{q:'海賊王，就是這片大海上最自由的人！',who:'蒙其・D・魯夫',src:'《航海王》，尾田榮一郎'},
+{q:'所謂自由，就是可以說二加二等於四的自由。',who:'溫斯頓',src:'《一九八四》，喬治・歐威爾'},
+{q:'我只想試著依照內心自然湧現的本性去生活，為什麼竟如此困難？',who:'辛克萊',src:'《德米安》，赫曼・赫塞'},
+{q:'爭取百分之百的言論自由。',who:'鄭南榕',src:'《自由時代》週刊'},
+{q:'決定我們是什麼樣的人的，不是我們的能力，而是我們的選擇。',who:'鄧不利多',src:'《哈利波特：消失的密室》，J.K.羅琳'},
+{q:'飛向宇宙，浩瀚無垠！',who:'巴斯光年',src:'電影《玩具總動員》'}],
+[ // 真實
+{q:'真正重要的東西，用眼睛是看不見的，要用心去看。',who:'狐狸',src:'《小王子》，聖修伯里'},
+{q:'真相永遠只有一個！',who:'江戶川柯南',src:'《名偵探柯南》，青山剛昌'},
+{q:'如果你說的是實話，就什麼都不必記住。',who:'馬克・吐溫',src:'筆記，1894'},
+{q:'最重要的是：對你自己忠實。',who:'波隆尼爾',src:'《哈姆雷特》，莎士比亞'},
+{q:'可是，他什麼也沒有穿呀！',who:'一個小孩',src:'《國王的新衣》，安徒生'},
+{q:'不要靠謊言過活。',who:'索忍尼辛',src:'同名文章，1974'}],
+[ // 勇氣
+{q:'我學到了：勇氣不是沒有恐懼，而是戰勝恐懼。',who:'曼德拉',src:'《漫漫自由路》'},
+{q:'挺身對抗敵人需要很大的勇氣，但挺身對抗朋友，需要同樣大的勇氣。',who:'鄧不利多',src:'《哈利波特：神秘的魔法石》，J.K.羅琳'},
+{q:'我們唯一能決定的，是如何運用被賦予的時間。',who:'甘道夫',src:'《魔戒》，托爾金'},
+{q:'燃燒你的心吧！',who:'煉獄杏壽郎',src:'《鬼滅之刃》，吾峠呼世晴'},
+{q:'現在放棄的話，比賽就結束了。',who:'安西教練',src:'《灌籃高手》，井上雄彥'},
+{q:'其實地上本沒有路，走的人多了，也便成了路。',who:'魯迅',src:'《故鄉》'},
+{q:'世上只有一種英雄主義，就是在認清生活的真相之後，依然熱愛生活。',who:'羅曼・羅蘭',src:'《米開朗基羅傳》'},
+{q:'不畏雨，不畏風。',who:'宮澤賢治',src:'〈不畏風雨〉'}],
+[ // 美好
+{q:'希望是美好的，也許是人間至善，而美好的事物永遠不會消逝。',who:'安迪',src:'電影《刺激1995》'},
+{q:'我們都在陰溝裡，但仍有人仰望星空。',who:'王爾德',src:'《溫夫人的扇子》'},
+{q:'美將拯救世界。',who:'杜斯妥也夫斯基',src:'《白痴》'},
+{q:'美即是真，真即是美。',who:'濟慈',src:'〈希臘古甕頌〉'},
+{q:'這世界上還有美好的事物，佛羅多先生，值得我們為它奮鬥。',who:'山姆',src:'電影《魔戒二部曲：雙城奇謀》'},
+{q:'星星這麼美，是因為上面有一朵看不見的花。',who:'小王子',src:'《小王子》，聖修伯里'}],
+[ // 溫暖
+{q:'你為你的玫瑰花費的時間，讓你的玫瑰變得如此重要。',who:'狐狸',src:'《小王子》，聖修伯里'},
+{q:'不是你的錯。',who:'尚恩',src:'電影《心靈捕手》'},
+{q:'人什麼時候會死？是被人遺忘的時候。',who:'Dr.西爾爾克',src:'《航海王》，尾田榮一郎'},
+{q:'在隆冬，我終於知道，我身上有一個不可戰勝的夏天。',who:'卡繆',src:'〈重返提帕薩〉'},
+{q:'你一直是我的朋友，這本身就是一件了不起的事。',who:'夏綠蒂',src:'《夏綠蒂的網》，E.B.懷特'},
+{q:'黑暗無法驅逐黑暗，只有光能做到；仇恨無法驅逐仇恨，只有愛能做到。',who:'馬丁・路德・金恩',src:'《愛的力量》'},
+{q:'愛是我們唯一能感受到、能超越時間與空間的東西。',who:'艾蜜莉亞・布蘭德',src:'電影《星際效應》'}]
+];
 const NOTICES=[
 '今日公車與捷運票價：向司機說一聲謝謝。',
 '市立圖書館今晚開到午夜，童書區備有熱可可。',
@@ -372,6 +430,21 @@ renderMeta();
 const fv=VALUES[FEATURED];
 $('lead').innerHTML=`<div><p class="eyebrow">今日城市來信</p><div class="day" style="color:${fv.color}" id="lead-h">${fv.name}<small>${fv.place}</small></div></div>
 <div><blockquote>${storyFor(FEATURED,DAY)}</blockquote><p class="sign lead-sign">—— ${SIGNS[FEATURED]}</p><p class="vision">${fv.vision}　六個價值輪流當主角，明天輪到「${VALUES[(FEATURED+1)%6].name}」。</p></div>`;
+
+/* 今日一句 */
+(()=>{const pool=QUOTES[FEATURED],turn=Math.floor(DAY/6),n=pool.length;
+  const q=pool[shuffled(n,Math.floor(turn/n)*53+FEATURED*211+9)[turn%n]];const v=VALUES[FEATURED];
+  const nextV=VALUES[(FEATURED+1)%6].name;
+  $('quote').style.setProperty('--qc',v.color);
+  $('quote').innerHTML=`<div class="qmark" aria-hidden="true">「</div>
+  <div><p class="eyebrow" id="quote-h">今日一句・與「${v.name}」相關</p>
+  <blockquote>${q.q}</blockquote>
+  <p class="src">—— <b>${q.who}</b>，${q.src}</p>
+  <div class="q-foot"><span>每天一句，跟著今日主題輪替。明天是關於「${nextV}」的一句話。</span><button class="heart" type="button" id="quote-copy">複製這句話</button></div></div>`;
+  $('quote-copy').addEventListener('click',()=>{const txt=`「${q.q}」—— ${q.who}，${q.src}\n（${TODAY}・Allan's 城市烏托邦・今日主題：${v.name}）`;const b=$('quote-copy');
+    const done=()=>{b.textContent='已複製 ✓';setTimeout(()=>b.textContent='複製這句話',2000)};
+    try{navigator.clipboard.writeText(txt).then(done,()=>{b.textContent='請手動選取文字複製'})}catch(e){b.textContent='請手動選取文字複製'}});
+})();
 
 /* 六張卡片 */
 function heartLabel(vi){return moved[movedKey(vi)]?'已感動 ♥':'這件事讓我感動'}
