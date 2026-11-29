@@ -13,6 +13,7 @@
 /* Layout：像一份每天出刊的城市晨報。報頭 → 活的城市全景 → 今日頭條 → 六則城市小事 → 公告與我的日記。 */
 :root{
   --bg:#EBEFF6; --surface:#FFFFFF; --surface-2:#F4F6FB; --ink:#18203A; --muted:#58617E; --line:#D2D8E6; --accent:#B9481C;
+  --paper:#FFFAF2; --paper-ink:#3B2F27; --paper-line:#EFE2D0; --paper-edge:#E5D6C1; --postmark:#9A775E;
   --overlay:rgba(10,14,32,.58); --overlay-ink:#F4F6FF;
   --joy:#F2B33D; --free:#4E9FE0; --true:#3FB8A6; --brave:#E5553F; --beauty:#E87FAE; --warm:#F0883A;
   --f-display:"Noto Serif TC","Songti TC","PMingLiU",serif;
@@ -20,9 +21,9 @@
   --f-ui:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0D1224; --surface:#161D35; --surface-2:#1C2441; --ink:#E8ECF7; --muted:#9BA4C2; --line:#2A3354; --accent:#F2A365; color-scheme:dark}}
+  --bg:#0D1224; --surface:#161D35; --surface-2:#1C2441; --ink:#E8ECF7; --muted:#9BA4C2; --line:#2A3354; --accent:#F2A365; --paper:#2B2522; --paper-ink:#F1E6DA; --paper-line:#41372F; --paper-edge:#3B322C; --postmark:#C2A58E; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0D1224; --surface:#161D35; --surface-2:#1C2441; --ink:#E8ECF7; --muted:#9BA4C2; --line:#2A3354; --accent:#F2A365; color-scheme:dark}
+  --bg:#0D1224; --surface:#161D35; --surface-2:#1C2441; --ink:#E8ECF7; --muted:#9BA4C2; --line:#2A3354; --accent:#F2A365; --paper:#2B2522; --paper-ink:#F1E6DA; --paper-line:#41372F; --paper-edge:#3B322C; --postmark:#C2A58E; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.65}
 .wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -66,15 +67,24 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 @media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:600px){.mast h1{font-size:28px}.grid{grid-template-columns:minmax(0,1fr)}.lead{grid-template-columns:minmax(0,1fr)}.hint{display:none}}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:12px;min-width:0}
-.card.today{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
-.card-h{display:flex;align-items:center;gap:12px}
-.glyph{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-weight:900;font-size:21px;color:#18203A;flex:0 0 auto}
-.card-h h3{font-size:19px;letter-spacing:.12em;line-height:1.2}
-.card-h p{margin:2px 0 0;font-size:12px;color:var(--muted)}
-.tag{margin-left:auto;font-size:11px;letter-spacing:.12em;border:1px solid var(--ink);border-radius:999px;padding:1px 9px;white-space:nowrap}
-.card .story{font-family:var(--f-story);font-size:17px;line-height:1.8;margin:0;flex:1}
-.card-f{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px dashed var(--line);padding-top:10px;font-size:13px;color:var(--muted)}
+.card{position:relative;background:var(--paper);color:var(--paper-ink);border:1px solid var(--paper-edge);border-radius:6px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:10px;min-width:0;box-shadow:0 12px 24px -18px rgba(40,28,18,.55);transition:transform .3s ease}
+.card:nth-child(odd){transform:rotate(-.5deg)}
+.card:nth-child(even){transform:rotate(.4deg)}
+.card:hover{transform:translateY(-3px)}
+.card.today{outline:2px solid var(--paper-ink);outline-offset:4px}
+.card-h{display:flex;align-items:flex-start;gap:12px;padding-right:118px;min-height:72px}
+.card-h h3{font-size:20px;letter-spacing:.14em;line-height:1.2}
+.card-h p{margin:4px 0 0;font-size:12px;color:var(--postmark);letter-spacing:.04em}
+.tag{display:inline-block;margin-top:6px;font-size:11px;letter-spacing:.12em;border:1px solid var(--paper-ink);border-radius:999px;padding:0 9px}
+.stamp{position:absolute;top:16px;right:18px;width:52px;height:62px;display:grid;place-items:center;font-family:var(--f-display);font-weight:900;font-size:24px;line-height:1;color:#1E1A2E;background:var(--sc,#F2B33D);border:3px dashed var(--paper);box-shadow:0 0 0 3px var(--sc,#F2B33D);transform:rotate(4deg);padding-bottom:8px}
+.stamp small{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:7px;font-weight:600;letter-spacing:.04em}
+.postmark{position:absolute;top:30px;right:58px;width:58px;height:58px;border:1.5px solid var(--postmark);border-radius:50%;display:grid;place-items:center;text-align:center;font-size:9px;line-height:1.3;color:var(--postmark);transform:rotate(-14deg);opacity:.8;pointer-events:none}
+.ruled{background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(1.9em - 1px),var(--paper-line) calc(1.9em - 1px),var(--paper-line) 1.9em);line-height:1.9em}
+.card .story{font-family:var(--f-story);font-size:17px;margin:0;flex:1}
+.sign{margin:0;text-align:right;font-family:var(--f-story);font-size:14px;color:var(--postmark)}
+.lead-sign{text-align:left;margin-top:10px}
+.birth{color:var(--accent);font-weight:600}
+.card-f{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px dashed var(--paper-line);padding-top:10px;font-size:13px;color:var(--postmark)}
 .linkbtn{background:none;border:0;padding:4px 0;color:var(--accent);font-weight:600}
 .heart{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:13px}
 .heart[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
@@ -94,22 +104,41 @@ textarea{width:100%;min-height:88px;resize:vertical;background:var(--surface);co
 .primary{background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:8px 20px;font-weight:600}
 .saved{font-size:13px;color:var(--muted)}
 .entries{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
-.entries li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:0}
-.entries .when{font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.entries li{background:var(--paper);color:var(--paper-ink);border:1px solid var(--paper-edge);border-radius:6px;padding:10px 14px;min-width:0}
+.entries .when{font-size:12px;color:var(--postmark);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
 .entries .when i{width:8px;height:8px;border-radius:50%}
+.entries .mood{border:1px solid var(--paper-line);border-radius:999px;padding:0 8px}
+.entries .del{margin-left:auto;background:none;border:0;color:var(--postmark);font-size:12px;padding:2px 4px}
+.entries .del.armed{color:var(--accent);font-weight:600}
 .entries p{margin:4px 0 0;font-family:var(--f-story);font-size:16px;overflow-wrap:anywhere}
 .empty{color:var(--muted);font-size:14px;margin:14px 0 0}
+.backup{margin-top:22px;border:1px dashed var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;background:var(--surface)}
+.backup h3{font-size:16px;letter-spacing:.08em}
+.backup p{margin:0;font-size:13px;color:var(--muted)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.ghost{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--ink);cursor:pointer;line-height:1.4}
+.ghost:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.backup textarea{min-height:64px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.5}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 footer{padding-block:30px 48px;color:var(--muted);font-size:13px}
 footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
 
-.sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(560px,100%);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25);padding:18px max(20px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));z-index:20;animation:up .35s ease}
-@keyframes up{from{transform:translate(-50%,30px);opacity:.4}to{transform:translate(-50%,0);opacity:1}}
-.sheet .x{position:absolute;right:12px;top:10px;background:none;border:0;font-size:24px;line-height:1;padding:6px 10px;color:var(--muted)}
-.sheet h3{font-size:26px;letter-spacing:.14em;display:flex;align-items:center;gap:10px}
-.sheet h3 i{width:14px;height:14px;border-radius:50%}
-.sheet .vision{color:var(--muted);margin:4px 0 12px;font-size:14px}
-.sheet blockquote{margin:0 0 14px;font-family:var(--f-story);font-size:19px;line-height:1.8}
-@media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+.sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(580px,100%);max-height:86vh;overflow:auto;background:var(--paper);color:var(--paper-ink);border:1px solid var(--paper-edge);border-bottom:0;border-radius:10px 10px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.3);padding:22px max(22px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(22px,env(safe-area-inset-left,0px));z-index:20;animation:up .45s ease}
+@keyframes up{from{transform:translate(-50%,40px);opacity:.3}to{transform:translate(-50%,0);opacity:1}}
+.sheet .x{position:absolute;right:6px;top:4px;background:none;border:0;font-size:24px;line-height:1;padding:6px 10px;color:var(--postmark);z-index:2}
+.sheet .pc-h{padding-right:150px;min-height:92px}
+.sheet .eyebrow{color:var(--postmark)}
+.sheet h3{font-size:30px;letter-spacing:.16em}
+.sheet .vision{color:var(--postmark);margin:4px 0 8px;font-size:14px}
+.sheet blockquote{margin:6px 0;font-family:var(--f-story);font-size:20px;min-height:3.8em}
+.sheet .stamp{top:26px;right:44px;width:62px;height:74px;font-size:28px}
+.sheet .postmark{top:46px;right:88px;width:64px;height:64px;font-size:10px}
+.sheet .sign{transition:opacity .8s ease;margin-bottom:12px}
+.caret::after{content:"";display:inline-block;width:2px;height:1.1em;vertical-align:-.15em;margin-left:2px;background:var(--postmark);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.fly{position:fixed;pointer-events:none;color:#E5553F;font-size:18px;z-index:30;animation:fly 1.3s ease-out both}
+@keyframes fly{from{transform:translate(0,0) scale(.8);opacity:1}to{transform:translate(var(--dx),-100px) scale(1.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}.card{transition:none}}
 </style>
 
 <header class="mast">
@@ -149,9 +178,11 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
         <ul class="notices" id="notices"></ul>
       </section>
       <section class="diary" aria-labelledby="diary-h">
-        <div class="sec-h"><h2 id="diary-h">我的城市日記</h2><p>只存在你這台裝置上</p></div>
+        <div class="sec-h"><h2 id="diary-h">烏托邦城市心情日記</h2><p>存在這台裝置上，記得偶爾備份</p></div>
         <form id="diary-form">
-          <p class="eyebrow" id="pick-label">今天在真實世界裡，你看見了哪一個？</p>
+          <p class="eyebrow" id="mood-label">今天的心情天氣</p>
+          <div class="pick" id="mood" role="radiogroup" aria-labelledby="mood-label"></div>
+          <p class="eyebrow" id="pick-label">今天在真實世界裡，你看見了哪一個價值？</p>
           <div class="pick" id="pick" role="radiogroup" aria-labelledby="pick-label"></div>
           <label for="diary-text" class="eyebrow">寫一句就好</label>
           <textarea id="diary-text" maxlength="300" placeholder="例如：捷運上有人讓位給抱小孩的爸爸，他笑得好開心。"></textarea>
@@ -159,6 +190,20 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
         </form>
         <ul class="entries" id="entries"></ul>
         <p class="empty" id="empty">還沒有日記。寫下第一件讓你想起這座城市的小事吧。</p>
+        <div class="backup">
+          <h3>備份與載入</h3>
+          <p>日記只存在這個瀏覽器裡。換電腦、換手機或清除瀏覽資料之前，先下載一份備份檔；之後在任何裝置上載入，日記就會回來。重複的日記會自動略過。</p>
+          <div class="btns">
+            <button class="ghost" type="button" id="bk-export">下載備份檔</button>
+            <button class="ghost" type="button" id="bk-copy">複製備份文字</button>
+            <label class="ghost" for="bk-file" role="button" tabindex="0">從備份檔載入</label>
+            <input class="vh" type="file" id="bk-file" accept=".json,application/json,text/plain">
+          </div>
+          <label for="bk-text" class="eyebrow">備份文字（也可以把之前複製的文字貼在這裡載入）</label>
+          <textarea id="bk-text" spellcheck="false" placeholder="按「下載備份檔」或「複製備份文字」後，內容會出現在這裡。"></textarea>
+          <div class="row"><span class="saved" id="bk-msg" aria-live="polite"></span><button class="ghost" type="button" id="bk-import">載入貼上的文字</button></div>
+        </div>
+      </section>
       </section>
     </div>
   </div>
@@ -172,10 +217,11 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="false" aria-labelledby="sheet-title" hidden>
   <button class="x" id="sheet-x" type="button" aria-label="關閉">×</button>
-  <p class="eyebrow" id="sheet-place"></p>
-  <h3 id="sheet-title"></h3>
-  <p class="vision" id="sheet-vision"></p>
-  <blockquote id="sheet-story"></blockquote>
+  <div class="stamp" id="sheet-stamp" aria-hidden="true"></div>
+  <div class="postmark" id="sheet-postmark" aria-hidden="true"></div>
+  <div class="pc-h"><p class="eyebrow" id="sheet-place"></p><h3 id="sheet-title"></h3><p class="vision" id="sheet-vision"></p></div>
+  <blockquote id="sheet-story" class="ruled"></blockquote>
+  <p class="sign" id="sheet-sign"></p>
   <div class="row"><button class="heart" id="sheet-heart" type="button" aria-pressed="false">這件事讓我感動</button><span class="saved" id="sheet-count"></span></div>
 </div>
 
@@ -263,6 +309,7 @@ const VALUES=[
 '寒流來的夜裡，地下道多了二十條毛毯。沒有人知道是誰放的，但大家都知道是「我們」。',
 '一個孩子在操場上摔倒了，旁邊的同學沒有笑，而是伸出了手。']}
 ];
+const SIGNS=['一位常在摩天輪下吹泡泡的鄰居','一位在河堤上放風箏的居民','一位住在玻璃燈塔旁的老師','一位每天爬一次勇氣之塔的人','一位在花園裡撿花瓣的孩子','一位老街湯圓攤的常客'];
 const NOTICES=[
 '今日公車與捷運票價：向司機說一聲謝謝。',
 '市立圖書館今晚開到午夜，童書區備有熱可可。',
@@ -313,30 +360,38 @@ const movedTotal=vi=>Object.keys(moved).filter(k=>k.endsWith(':'+vi)).length;
 
 /* ───────── 報頭 ───────── */
 $('six').innerHTML=VALUES.map(v=>`<span><i style="background:${v.color}"></i>${v.name}</span>`).join('');
+const BIRTH_DAY=dayNumOf(new Date(2026,10,19)),CITY_AGE=DAY-BIRTH_DAY+1;
+function renderMeta(){let sk=0;{const s=new Set(visits);const d=new Date(NOW);while(s.has(keyOf(d))){sk++;d.setDate(d.getDate()-1)}}
 $('meta').innerHTML=`<b>${NOW.getFullYear()} 年 ${NOW.getMonth()+1} 月 ${NOW.getDate()} 日　星期${WEEK[NOW.getDay()]}</b><br>
+<span class="birth">烏托邦城市創造日：2026/11/19${CITY_AGE>0?`・今天是城市的第 ${CITY_AGE} 天`:''}</span><br>
 今日天氣 ${WEATHER_TXT}・${TEMP}°C　今日主題「${VALUES[FEATURED].name}」<br>
-你第 ${visits.length} 天來看這座城市${streak>1?`，已連續 ${streak} 天`:''}`;
+你第 ${visits.length} 天來看這座城市${sk>1?`，已連續 ${sk} 天`:''}`}
+renderMeta();
 
 /* 今日頭條 */
 const fv=VALUES[FEATURED];
-$('lead').innerHTML=`<div><p class="eyebrow">今日頭條</p><div class="day" style="color:${fv.color}" id="lead-h">${fv.name}<small>${fv.place}</small></div></div>
-<div><blockquote>${storyFor(FEATURED,DAY)}</blockquote><p class="vision">${fv.vision}　六個價值輪流當主角，明天輪到「${VALUES[(FEATURED+1)%6].name}」。</p></div>`;
+$('lead').innerHTML=`<div><p class="eyebrow">今日城市來信</p><div class="day" style="color:${fv.color}" id="lead-h">${fv.name}<small>${fv.place}</small></div></div>
+<div><blockquote>${storyFor(FEATURED,DAY)}</blockquote><p class="sign lead-sign">—— ${SIGNS[FEATURED]}</p><p class="vision">${fv.vision}　六個價值輪流當主角，明天輪到「${VALUES[(FEATURED+1)%6].name}」。</p></div>`;
 
 /* 六張卡片 */
 function heartLabel(vi){return moved[movedKey(vi)]?'已感動 ♥':'這件事讓我感動'}
 function renderCards(){
   $('cards').innerHTML=VALUES.map((v,i)=>`<article class="card${i===FEATURED?' today':''}">
-    <div class="card-h"><span class="glyph" style="background:${v.color}">${v.name[0]}</span><div><h3>${v.name}</h3><p>${v.place}</p></div>${i===FEATURED?'<span class="tag">今日主題</span>':''}</div>
-    <p class="story">${storyFor(i,DAY)}</p>
+    <div class="stamp" style="--sc:${v.color}" aria-hidden="true">${v.name[0]}<small>烏托邦郵政</small></div>
+    <div class="postmark" aria-hidden="true">烏托邦<br>${NOW.getMonth()+1}.${NOW.getDate()}<br>${v.name}</div>
+    <div class="card-h"><div><h3>${v.name}</h3><p>寄自・${v.place}</p>${i===FEATURED?'<span class="tag">今日主題</span>':''}</div></div>
+    <p class="story ruled">${storyFor(i,DAY)}</p>
+    <p class="sign">—— ${SIGNS[i]}</p>
     <div class="card-f"><button class="linkbtn" type="button" data-go="${i}">到城市裡看看 →</button><button class="heart" type="button" data-heart="${i}" aria-pressed="${!!moved[movedKey(i)]}">${heartLabel(i)}</button></div>
   </article>`).join('');
 }
 renderCards();
 $('cards').addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){goTo(+g.dataset.go,true);return}
-  const h=e.target.closest('[data-heart]');if(h){toggleMoved(+h.dataset.heart)}
+  const h=e.target.closest('[data-heart]');if(h){toggleMoved(+h.dataset.heart,h)}
 });
-function toggleMoved(vi){const k=movedKey(vi);if(moved[k])delete moved[k];else{moved[k]=1;burstAt=vi;burstT=0}store.set('cv.moved',moved);renderCards();if(openVi===vi)fillSheet(vi)}
+function toggleMoved(vi,btn){const k=movedKey(vi);if(moved[k])delete moved[k];else{moved[k]=1;burstAt=vi;burstT=0;if(btn)heartBurst(btn)}store.set('cv.moved',moved);renderCards();if(openVi===vi)fillSheet(vi)}
+function heartBurst(btn){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=btn.getBoundingClientRect();for(let k=0;k<7;k++){const s=document.createElement('span');s.className='fly';s.textContent='♥';s.style.left=(r.left+r.width/2-8+(Math.random()*30-15))+'px';s.style.top=(r.top-4)+'px';s.style.setProperty('--dx',(Math.random()*70-35)+'px');s.style.animationDelay=(k*.07)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),1800)}}
 
 /* 導覽列 */
 $('nav').innerHTML=VALUES.map((v,i)=>`<button type="button" data-go="${i}"><i style="background:${v.color}"></i>${v.name}</button>`).join('');
@@ -353,40 +408,84 @@ $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b
   $('notice-date').textContent=`${NOW.getMonth()+1} 月 ${NOW.getDate()} 日發布`;
 })();
 
-/* 日記 */
-let pickVi=FEATURED;
+/* ───────── 烏托邦城市心情日記 ───────── */
+const MOODS=['晴朗','微風','多雲','下雨','打雷','雨後彩虹'];
+const validV=v=>Number.isInteger(v)&&v>=0&&v<6?v:0;
+let pickVi=FEATURED,moodI=-1;
 $('pick').innerHTML=VALUES.map((v,i)=>`<button type="button" role="radio" data-pick="${i}" aria-checked="${i===pickVi}"><i style="background:${v.color}"></i>${v.name}</button>`).join('');
-$('pick').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;pickVi=+b.dataset.pick;[...$('pick').children].forEach(c=>c.setAttribute('aria-checked',c.dataset.pick==pickVi))});
+$('pick').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;pickVi=+b.dataset.pick;[...$('pick').children].forEach(c=>c.setAttribute('aria-checked',+c.dataset.pick===pickVi))});
+$('mood').innerHTML=MOODS.map((m,i)=>`<button type="button" role="radio" data-mood="${i}" aria-checked="false">${m}</button>`).join('');
+$('mood').addEventListener('click',e=>{const b=e.target.closest('[data-mood]');if(!b)return;const i=+b.dataset.mood;moodI=moodI===i?-1:i;[...$('mood').children].forEach(c=>c.setAttribute('aria-checked',+c.dataset.mood===moodI))});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 let diary=store.get('cv.diary',[]);if(!Array.isArray(diary))diary=[];
-const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+diary=diary.filter(e=>e&&typeof e.t==='string').map(e=>({id:e.id||uid(),d:String(e.d||''),at:String(e.at||''),v:validV(e.v),m:Number.isInteger(e.m)?e.m:-1,t:e.t}));
+const sortDiary=()=>diary.sort((a,b)=>(a.d+a.at).localeCompare(b.d+b.at));
+const saveDiary=()=>store.set('cv.diary',diary);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let armed=null,armTimer=0;
 function renderDiary(){
-  const items=diary.slice().reverse().slice(0,30);
+  const items=diary.slice().reverse();
   $('empty').hidden=items.length>0;
-  $('entries').innerHTML=items.map(e=>{const v=VALUES[e.v]||VALUES[0];return `<li><div class="when"><i style="background:${v.color}"></i>${esc(e.d)}・${v.name}</div><p>${esc(e.t)}</p></li>`}).join('');
+  $('entries').innerHTML=items.map(e=>{const v=VALUES[e.v];const mood=MOODS[e.m]?`<span class="mood">心情・${MOODS[e.m]}</span>`:'';
+    return `<li><div class="when"><i style="background:${v.color}"></i>${esc(e.d)}${e.at?' '+esc(e.at):''}・${v.name}${mood}<button type="button" class="del${armed===e.id?' armed':''}" data-del="${esc(e.id)}">${armed===e.id?'確定刪除？':'刪除'}</button></div><p>${esc(e.t)}</p></li>`}).join('');
 }
-renderDiary();
+$('entries').addEventListener('click',ev=>{const b=ev.target.closest('[data-del]');if(!b)return;const id=b.dataset.del;clearTimeout(armTimer);
+  if(armed===id){diary=diary.filter(x=>x.id!==id);armed=null;saveDiary()}else{armed=id;armTimer=setTimeout(()=>{armed=null;renderDiary()},4000)}
+  renderDiary()});
+sortDiary();renderDiary();
 $('diary-form').addEventListener('submit',e=>{
   e.preventDefault();const t=$('diary-text').value.trim();
   if(!t){$('saved').textContent='先寫一句話，再收進今天。';return}
-  diary.push({d:TODAY,v:pickVi,t});const ok=store.set('cv.diary',diary);
+  const n=new Date();diary.push({id:uid(),d:TODAY,at:pad(n.getHours())+':'+pad(n.getMinutes()),v:pickVi,m:moodI,t});const ok=saveDiary();
   $('diary-text').value='';renderDiary();
-  $('saved').textContent=ok?`收好了。今天第 ${diary.filter(x=>x.d===TODAY).length} 則。`:'這個瀏覽器不允許儲存，日記只會留到關閉頁面為止。';
+  lanterns.push({x:1360+Math.random()*120,y:G-80,ph:Math.random()*6});
+  $('saved').textContent=ok?'收好了。這一句化成一盞天燈，正從老街升起。':'這個瀏覽器不允許儲存，請馬上用下方的「下載備份檔」保存。';
 });
+/* 備份與載入 */
+const backupText=()=>JSON.stringify({app:'utopia-city-diary',name:'烏托邦城市心情日記',version:1,exported:new Date().toISOString(),diary,visits,moved},null,1);
+$('bk-export').addEventListener('click',()=>{const txt=backupText();$('bk-text').value=txt;
+  try{const url=URL.createObjectURL(new Blob([txt],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`烏托邦城市心情日記-${TODAY}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)}catch(e){}
+  $('bk-msg').textContent=`已備份 ${diary.length} 則日記。如果沒看到下載的檔案，請改按「複製備份文字」，貼到記事本或寄給自己保存。`});
+$('bk-copy').addEventListener('click',()=>{const txt=backupText(),ta=$('bk-text');ta.value=txt;
+  const fallback=()=>{ta.focus();ta.select();$('bk-msg').textContent='已選取備份文字，請按 Ctrl+C（手機請長按）複製。'};
+  try{navigator.clipboard.writeText(txt).then(()=>{$('bk-msg').textContent=`已複製 ${diary.length} 則日記的備份文字，請貼到記事本或寄給自己保存。`},fallback)}catch(e){fallback()}});
+function importText(txt){let data;
+  try{data=JSON.parse(txt)}catch(e){$('bk-msg').textContent='讀不懂這份備份。請確認是完整的備份文字，從 { 開始到 } 結束。';return}
+  const list=Array.isArray(data)?data:(data&&Array.isArray(data.diary))?data.diary:null;
+  if(!list){$('bk-msg').textContent='這份檔案裡找不到日記，請選擇「烏托邦城市心情日記」的備份檔。';return}
+  const seen=new Set(diary.map(e=>e.d+'|'+e.v+'|'+e.t));let add=0,skip=0;
+  for(const e of list){if(!e||typeof e.t!=='string'||!e.t.trim())continue;
+    const n={id:uid(),d:String(e.d||TODAY).slice(0,10),at:String(e.at||'').slice(0,5),v:validV(e.v),m:Number.isInteger(e.m)&&e.m>=0&&e.m<MOODS.length?e.m:-1,t:e.t.slice(0,300)};
+    const k=n.d+'|'+n.v+'|'+n.t;if(seen.has(k)){skip++;continue}seen.add(k);diary.push(n);add++}
+  if(data&&Array.isArray(data.visits)){for(const d of data.visits)if(typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&!visits.includes(d))visits.push(d);visits.sort();store.set('cv.visits',visits)}
+  if(data&&data.moved&&typeof data.moved==='object'){for(const k in data.moved)if(/^\d{4}-\d{2}-\d{2}:[0-5]$/.test(k))moved[k]=1;store.set('cv.moved',moved)}
+  sortDiary();saveDiary();renderDiary();renderCards();renderMeta();
+  $('bk-msg').textContent=`載入完成：新增 ${add} 則日記${skip?`，略過 ${skip} 則重複的`:''}。`}
+$('bk-import').addEventListener('click',()=>{const t=$('bk-text').value.trim();if(!t){$('bk-msg').textContent='請先把備份文字貼進上面的框框。';return}importText(t)});
+$('bk-file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{importText(String(r.result));e.target.value=''};r.onerror=()=>{$('bk-msg').textContent='無法讀取這個檔案，請再選一次。'};r.readAsText(f)});
+document.querySelector('label[for="bk-file"]').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('bk-file').click()}});
 
 /* 故事面板 */
 let openVi=-1;
-function fillSheet(vi){const v=VALUES[vi];
-  $('sheet-place').textContent=v.place+(vi===FEATURED?'・今日主題':'');
-  $('sheet-title').innerHTML=`<i style="background:${v.color}"></i>${v.name}`;
+let typeTimer=0;
+function fillSheet(vi,type){const v=VALUES[vi];
+  $('sheet-place').textContent='寄自・'+v.place+(vi===FEATURED?'・今日主題':'');
+  $('sheet-title').textContent=v.name;
   $('sheet-vision').textContent=v.vision;
-  $('sheet-story').textContent=storyFor(vi,DAY);
+  const st=$('sheet-stamp');st.style.setProperty('--sc',v.color);st.innerHTML=`${v.name[0]}<small>烏托邦郵政</small>`;
+  $('sheet-postmark').innerHTML=`烏托邦<br>${NOW.getMonth()+1}.${NOW.getDate()}<br>${v.name}`;
+  $('sheet-sign').textContent='—— '+SIGNS[vi];
+  if(type){const story=storyFor(vi,DAY),el=$('sheet-story'),sg=$('sheet-sign');clearInterval(typeTimer);
+    if(RM){el.textContent=story;sg.style.opacity=1}
+    else{const chars=[...story];let k=0;el.textContent='';el.classList.add('caret');sg.style.opacity=0;
+      typeTimer=setInterval(()=>{k++;el.textContent=chars.slice(0,k).join('');if(k>=chars.length){clearInterval(typeTimer);el.classList.remove('caret');sg.style.opacity=1}},60)}}
   const on=!!moved[movedKey(vi)];$('sheet-heart').setAttribute('aria-pressed',on);$('sheet-heart').textContent=on?'已感動 ♥':'這件事讓我感動';
   const n=movedTotal(vi);$('sheet-count').textContent=n?`你在「${v.name}」被感動過 ${n} 天`:'';
 }
-function openSheet(vi){openVi=vi;fillSheet(vi);$('sheet').hidden=false;[...$('nav').children].forEach((c,i)=>c.setAttribute('aria-current',i===vi))}
-function closeSheet(){openVi=-1;$('sheet').hidden=true;[...$('nav').children].forEach(c=>c.removeAttribute('aria-current'))}
+function openSheet(vi){openVi=vi;fillSheet(vi,true);$('sheet').hidden=false;[...$('nav').children].forEach((c,i)=>c.setAttribute('aria-current',i===vi))}
+function closeSheet(){clearInterval(typeTimer);openVi=-1;$('sheet').hidden=true;[...$('nav').children].forEach(c=>c.removeAttribute('aria-current'))}
 $('sheet-x').addEventListener('click',closeSheet);
-$('sheet-heart').addEventListener('click',()=>{if(openVi>=0)toggleMoved(openVi)});
+$('sheet-heart').addEventListener('click',()=>{if(openVi>=0)toggleMoved(openVi,$('sheet-heart'))});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 
 /* ═════════ 城市動畫 ═════════ */
