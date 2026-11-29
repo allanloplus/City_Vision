@@ -59,6 +59,30 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .lead .day small{display:block;font-size:15px;font-weight:600;letter-spacing:.14em;color:var(--muted);margin-top:10px}
 .lead blockquote{margin:0;font-family:var(--f-story);font-size:clamp(20px,2.6vw,28px);line-height:1.75;max-width:30em}
 .lead .vision{color:var(--muted);margin:14px 0 0;font-size:14px}
+/* 開場：今日名言。刻意固定為夜空的單一外觀 */
+.intro{--i-bg:#0A1030;--i-bg2:#1C2457;--i-ink:#F5EFE2;--i-dim:#AEB4D3;position:fixed;inset:0;z-index:60;display:grid;place-items:center;overflow:auto;color:var(--i-ink);cursor:pointer;
+  background:radial-gradient(ellipse at 50% 115%,color-mix(in srgb,var(--qc,#F2B33D) 38%,transparent) 0,transparent 55%),linear-gradient(180deg,var(--i-bg) 0%,var(--i-bg2) 100%);
+  padding:calc(32px + env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px));transition:opacity .9s ease,visibility .9s}
+.intro::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.9;animation:twinkle 5s ease-in-out infinite alternate;
+  background-image:radial-gradient(1.5px 1.5px at 8% 12%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 22% 30%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 37% 8%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 52% 22%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 68% 10%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 81% 26%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 93% 14%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 14% 52%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 88% 48%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 30% 70%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 74% 66%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 46% 40%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 60% 82%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 4% 86%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 96% 80%,#fff 50%,transparent 51%)}
+@keyframes twinkle{from{opacity:.45}to{opacity:1}}
+.intro.leave{opacity:0;visibility:hidden}
+.intro-in{position:relative;max-width:34em;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.intro-date{margin:0;font-size:13px;letter-spacing:.22em;color:var(--i-dim);font-variant-numeric:tabular-nums}
+.intro-theme{margin:0;font-family:var(--f-display);font-weight:600;letter-spacing:.3em;font-size:15px;color:var(--i-dim)}
+.intro-theme b{color:var(--qc,#F2B33D);font-weight:900;font-size:22px;letter-spacing:.2em}
+.intro-mark{font-family:var(--f-display);font-weight:900;font-size:72px;line-height:.6;color:var(--qc,#F2B33D);margin-top:18px}
+.intro blockquote{margin:0;font-family:var(--f-story);font-size:clamp(24px,4.2vw,40px);line-height:1.65;text-wrap:balance}
+.intro-src{margin:8px 0 0;color:var(--i-dim);font-size:15px;letter-spacing:.06em}
+.intro-src b{color:var(--i-ink);font-weight:600}
+.intro-go{margin-top:26px;background:transparent;color:var(--i-ink);border:1px solid color-mix(in srgb,var(--i-ink) 45%,transparent);border-radius:999px;padding:10px 30px;font-family:var(--f-display);font-weight:600;letter-spacing:.3em}
+.intro-go:hover{background:color-mix(in srgb,var(--i-ink) 12%,transparent)}
+.intro-go:focus-visible{outline:3px solid var(--qc,#F2B33D);outline-offset:3px}
+.intro-hint{margin:0;font-size:12px;color:var(--i-dim);opacity:.8}
+.intro .fx{animation:rise 1.3s ease both}
+.intro .intro-theme{animation-delay:.4s}.intro .intro-mark{animation-delay:.9s}.intro blockquote{animation-delay:1.1s;animation-duration:1.8s}.intro .intro-src{animation-delay:2.3s}.intro .intro-go{animation-delay:2.9s}.intro .intro-hint{animation-delay:3.3s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.intro .fx,.intro::before{animation:none}.intro{transition:none}}
 .quote{margin:0 0 38px;padding:24px 28px 20px;background:var(--paper);color:var(--paper-ink);border:1px solid var(--paper-edge);border-radius:6px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 22px;box-shadow:0 14px 28px -22px rgba(40,28,18,.6)}
 .quote .qmark{font-family:var(--f-display);font-weight:900;font-size:88px;line-height:.85;color:var(--qc);user-select:none}
 .quote .eyebrow{color:var(--postmark)}
@@ -147,6 +171,18 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
 @keyframes fly{from{transform:translate(0,0) scale(.8);opacity:1}to{transform:translate(var(--dx),-100px) scale(1.4);opacity:0}}
 @media (prefers-reduced-motion:reduce){.sheet{animation:none}.card{transition:none}}
 </style>
+
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-q">
+  <div class="intro-in">
+    <p class="intro-date fx" id="intro-date"></p>
+    <p class="intro-theme fx" id="intro-theme"></p>
+    <div class="intro-mark fx" aria-hidden="true">「</div>
+    <blockquote class="fx" id="intro-q"></blockquote>
+    <p class="intro-src fx" id="intro-src"></p>
+    <button class="intro-go fx" id="intro-go" type="button">進入城市</button>
+    <p class="intro-hint fx">點任何地方，或按 Enter 也可以進入</p>
+  </div>
+</div>
 
 <header class="mast">
   <div class="wrap">
@@ -319,28 +355,28 @@ const VALUES=[
 '一個孩子在操場上摔倒了，旁邊的同學沒有笑，而是伸出了手。']}
 ];
 const SIGNS=['一位常在摩天輪下吹泡泡的鄰居','一位在河堤上放風箏的居民','一位住在玻璃燈塔旁的老師','一位每天爬一次勇氣之塔的人','一位在花園裡撿花瓣的孩子','一位老街湯圓攤的常客'];
-/* ───────── 今日一句：依今日主題輪替（皆為出處可查的原句，中文為意譯） ───────── */
+/* ───────── 今日一句：依今日主題輪替（人文與哲學；出處可查，中文為意譯） ───────── */
 const QUOTES=[
 [ // 快樂
 {q:'如果你下午四點來，那麼從三點開始，我就會覺得幸福。',who:'狐狸',src:'《小王子》，聖修伯里'},
-{q:'即使在最黑暗的時刻，也能找到快樂，只要你記得把燈打開。',who:'鄧不利多',src:'電影《哈利波特：阿茲卡班的逃犯》'},
-{q:'明天是全新的一天，還沒有犯下任何錯誤。',who:'安妮',src:'《清秀佳人》，露西・莫德・蒙哥馬利'},
-{q:'人生就像一盒巧克力，你永遠不知道下一顆會是什麼口味。',who:'阿甘',src:'電影《阿甘正傳》'},
 {q:'子非魚，安知魚之樂？',who:'惠子問莊子',src:'《莊子・秋水》'},
+{q:'學而時習之，不亦說乎？有朋自遠方來，不亦樂乎？',who:'孔子',src:'《論語・學而》'},
+{q:'幸福，是靈魂合乎德性的活動。',who:'亞里斯多德',src:'《尼各馬可倫理學》'},
+{q:'回首向來蕭瑟處，歸去，也無風雨也無晴。',who:'蘇軾',src:'〈定風波〉'},
+{q:'採菊東籬下，悠然見南山。',who:'陶淵明',src:'〈飲酒・其五〉'},
 {q:'快樂的人，也會讓別人快樂。',who:'安妮・法蘭克',src:'《安妮日記》'},
 {q:'人生不如意事十常八九，要常想一二，不思八九。',who:'林清玄',src:'〈常想一二〉'}],
 [ // 自由
-{q:'有些鳥是關不住的，牠們的羽毛太鮮亮了。',who:'瑞德',src:'電影《刺激1995》'},
-{q:'海賊王，就是這片大海上最自由的人！',who:'蒙其・D・魯夫',src:'《航海王》，尾田榮一郎'},
+{q:'人生而自由，卻無往不在枷鎖之中。',who:'盧梭',src:'《社會契約論》'},
+{q:'人被判定為自由。',who:'沙特',src:'《存在主義是一種人文主義》'},
+{q:'對於自己，對於自己的身體與心靈，個人是最高的主權者。',who:'約翰・彌爾',src:'《論自由》'},
 {q:'所謂自由，就是可以說二加二等於四的自由。',who:'溫斯頓',src:'《一九八四》，喬治・歐威爾'},
 {q:'我只想試著依照內心自然湧現的本性去生活，為什麼竟如此困難？',who:'辛克萊',src:'《德米安》，赫曼・赫塞'},
+{q:'生命誠可貴，愛情價更高；若為自由故，兩者皆可拋。',who:'裴多菲',src:'〈自由與愛情〉，殷夫譯'},
 {q:'爭取百分之百的言論自由。',who:'鄭南榕',src:'《自由時代》週刊'},
-{q:'決定我們是什麼樣的人的，不是我們的能力，而是我們的選擇。',who:'鄧不利多',src:'《哈利波特：消失的密室》，J.K.羅琳'},
-{q:'人生而自由，卻無往不在枷鎖之中。',who:'盧梭',src:'《社會契約論》'},
 {q:'我要求你用功，不是要你跟別人比，而是希望你將來擁有選擇的權利。',who:'龍應台',src:'《親愛的安德烈》'},
 {q:'孤獨沒有什麼不好。使孤獨變得不好，是因為你害怕孤獨。',who:'蔣勳',src:'《孤獨六講》'}],
 [ // 真實
-{q:'真正重要的東西，用眼睛是看不見的，要用心去看。',who:'狐狸',src:'《小王子》，聖修伯里'},
 {q:'未經檢視的人生，不值得活。',who:'蘇格拉底',src:'柏拉圖《申辯篇》'},
 {q:'知之為知之，不知為不知，是知也。',who:'孔子',src:'《論語・為政》'},
 {q:'朋友與真理都是我們所愛，但我們應當更尊崇真理。',who:'亞里斯多德',src:'《尼各馬可倫理學》'},
@@ -348,37 +384,38 @@ const QUOTES=[
 {q:'與其給我愛、金錢、名聲，不如給我真理。',who:'梭羅',src:'《湖濱散記》'},
 {q:'活在真實之中。',who:'哈維爾',src:'〈無權力者的權力〉'},
 {q:'世上大多數的惡，是由那些從未下定決心為善或為惡的人所做的。',who:'漢娜・鄂蘭',src:'《心智生命》'},
-{q:'如果你說的是實話，就什麼都不必記住。',who:'馬克・吐溫',src:'筆記，1894'},
+{q:'真正重要的東西，用眼睛是看不見的，要用心去看。',who:'狐狸',src:'《小王子》，聖修伯里'},
 {q:'最重要的是：對你自己忠實。',who:'波隆尼爾',src:'《哈姆雷特》，莎士比亞'},
-{q:'可是，他什麼也沒有穿呀！',who:'一個小孩',src:'《國王的新衣》，安徒生'},
+{q:'如果你說的是實話，就什麼都不必記住。',who:'馬克・吐溫',src:'筆記，1894'},
 {q:'不要靠謊言過活。',who:'索忍尼辛',src:'同名文章，1974'}],
 [ // 勇氣
+{q:'雖千萬人，吾往矣。',who:'孟子',src:'《孟子・公孫丑上》'},
+{q:'知道自己為何而活的人，幾乎能承受任何一種活法。',who:'尼采',src:'《偶像的黃昏》'},
+{q:'人可以被毀滅，但不能被打敗。',who:'海明威',src:'《老人與海》'},
+{q:'我們必須想像，薛西弗斯是快樂的。',who:'卡繆',src:'《薛西弗斯的神話》'},
 {q:'我學到了：勇氣不是沒有恐懼，而是戰勝恐懼。',who:'曼德拉',src:'《漫漫自由路》'},
-{q:'挺身對抗敵人需要很大的勇氣，但挺身對抗朋友，需要同樣大的勇氣。',who:'鄧不利多',src:'《哈利波特：神秘的魔法石》，J.K.羅琳'},
-{q:'我們唯一能決定的，是如何運用被賦予的時間。',who:'甘道夫',src:'《魔戒》，托爾金'},
-{q:'燃燒你的心吧！',who:'煉獄杏壽郎',src:'《鬼滅之刃》，吾峠呼世晴'},
-{q:'現在放棄的話，比賽就結束了。',who:'安西教練',src:'《灌籃高手》，井上雄彥'},
-{q:'其實地上本沒有路，走的人多了，也便成了路。',who:'魯迅',src:'《故鄉》'},
 {q:'世上只有一種英雄主義，就是在認清生活的真相之後，依然熱愛生活。',who:'羅曼・羅蘭',src:'《米開朗基羅傳》'},
+{q:'其實地上本沒有路，走的人多了，也便成了路。',who:'魯迅',src:'《故鄉》'},
+{q:'我們唯一能決定的，是如何運用被賦予的時間。',who:'甘道夫',src:'《魔戒》，托爾金'},
 {q:'不畏雨，不畏風。',who:'宮澤賢治',src:'〈不畏風雨〉'},
 {q:'爸爸的花兒落了，我已不再是小孩子。',who:'林海音',src:'《城南舊事》'}],
 [ // 美好
-{q:'希望是美好的，也許是人間至善，而美好的事物永遠不會消逝。',who:'安迪',src:'電影《刺激1995》'},
-{q:'我們都在陰溝裡，但仍有人仰望星空。',who:'王爾德',src:'《溫夫人的扇子》'},
-{q:'美將拯救世界。',who:'杜斯妥也夫斯基',src:'《白痴》'},
+{q:'天地有大美而不言。',who:'莊子',src:'《莊子・知北遊》'},
+{q:'行到水窮處，坐看雲起時。',who:'王維',src:'〈終南別業〉'},
 {q:'美即是真，真即是美。',who:'濟慈',src:'〈希臘古甕頌〉'},
-{q:'這世界上還有美好的事物，佛羅多先生，值得我們為它奮鬥。',who:'山姆',src:'電影《魔戒二部曲：雙城奇謀》'},
+{q:'美將拯救世界。',who:'杜斯妥也夫斯基',src:'《白痴》'},
+{q:'我們都在陰溝裡，但仍有人仰望星空。',who:'王爾德',src:'《溫夫人的扇子》'},
 {q:'星星這麼美，是因為上面有一朵看不見的花。',who:'小王子',src:'《小王子》，聖修伯里'},
 {q:'如何讓你遇見我，在我最美麗的時刻。',who:'席慕蓉',src:'〈一棵開花的樹〉'},
 {q:'我總是在最深的絕望裡，遇見最美麗的驚喜。',who:'幾米',src:'《我只能為你畫一張小卡片》'}],
 [ // 溫暖
-{q:'你為你的玫瑰花費的時間，讓你的玫瑰變得如此重要。',who:'狐狸',src:'《小王子》，聖修伯里'},
-{q:'不是你的錯。',who:'尚恩',src:'電影《心靈捕手》'},
-{q:'人什麼時候會死？是被人遺忘的時候。',who:'Dr.西爾爾克',src:'《航海王》，尾田榮一郎'},
-{q:'在隆冬，我終於知道，我身上有一個不可戰勝的夏天。',who:'卡繆',src:'〈重返提帕薩〉'},
-{q:'你一直是我的朋友，這本身就是一件了不起的事。',who:'夏綠蒂',src:'《夏綠蒂的網》，E.B.懷特'},
+{q:'沒有人是一座孤島，可以自全。',who:'約翰・多恩',src:'《緊急時刻的禱告》'},
+{q:'老吾老，以及人之老；幼吾幼，以及人之幼。',who:'孟子',src:'《孟子・梁惠王上》'},
+{q:'四海之內，皆兄弟也。',who:'子夏',src:'《論語・顏淵》'},
 {q:'黑暗無法驅逐黑暗，只有光能做到；仇恨無法驅逐仇恨，只有愛能做到。',who:'馬丁・路德・金恩',src:'《愛的力量》'},
-{q:'愛是我們唯一能感受到、能超越時間與空間的東西。',who:'艾蜜莉亞・布蘭德',src:'電影《星際效應》'},
+{q:'在隆冬，我終於知道，我身上有一個不可戰勝的夏天。',who:'卡繆',src:'〈重返提帕薩〉'},
+{q:'你為你的玫瑰花費的時間，讓你的玫瑰變得如此重要。',who:'狐狸',src:'《小王子》，聖修伯里'},
+{q:'你一直是我的朋友，這本身就是一件了不起的事。',who:'夏綠蒂',src:'《夏綠蒂的網》，E.B.懷特'},
 {q:'所謂父女母子一場，只不過意味著，你和他的緣分就是今生今世不斷地在目送他的背影漸行漸遠。',who:'龍應台',src:'《目送》'},
 {q:'要感謝的人太多了，就謝天吧。',who:'陳之藩',src:'〈謝天〉'},
 {q:'在年輕的時候，如果你愛上了一個人，請你，請你一定要溫柔地對待他。',who:'席慕蓉',src:'〈無怨的青春〉'}]
@@ -459,6 +496,18 @@ $('lead').innerHTML=`<div><p class="eyebrow">今日城市來信</p><div class="d
   $('quote-copy').addEventListener('click',()=>{const txt=`「${q.q}」—— ${q.who}，${q.src}\n（${TODAY}・Allan's 城市烏托邦・今日主題：${v.name}）`;const b=$('quote-copy');
     const done=()=>{b.textContent='已複製 ✓';setTimeout(()=>b.textContent='複製這句話',2000)};
     try{navigator.clipboard.writeText(txt).then(done,()=>{b.textContent='請手動選取文字複製'})}catch(e){b.textContent='請手動選取文字複製'}});
+  /* 開場畫面 */
+  const it=$('intro');it.style.setProperty('--qc',v.color);
+  $('intro-date').textContent=`${NOW.getFullYear()}．${NOW.getMonth()+1}．${NOW.getDate()}　星期${WEEK[NOW.getDay()]}${CITY_AGE>0?`　城市的第 ${CITY_AGE} 天`:''}`;
+  $('intro-theme').innerHTML=`今日主題　<b>${v.name}</b>`;
+  $('intro-q').textContent=q.q;
+  $('intro-src').innerHTML=`—— <b>${q.who}</b>，${q.src}`;
+  const root=document.documentElement;root.style.overflow='hidden';
+  let gone=false;
+  const enter=()=>{if(gone)return;gone=true;it.classList.add('leave');root.style.overflow='';document.removeEventListener('keydown',key);setTimeout(()=>{it.hidden=true},950)};
+  const key=e=>{if(e.key==='Enter'||e.key==='Escape'||e.key===' '){e.preventDefault();enter()}};
+  it.addEventListener('click',enter);document.addEventListener('keydown',key);
+  setTimeout(()=>{try{$('intro-go').focus({preventScroll:true})}catch(e){}},100);
 })();
 
 /* 六張卡片 */
