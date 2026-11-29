@@ -102,7 +102,12 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 /* 聲音按鈕 */
 #snd[aria-pressed="true"]{background:rgba(242,179,61,.25);border-color:#F2B33D}
 /* 在河邊坐一下：刻意固定為夜色的單一外觀 */
-.nav .calm-open{margin-left:auto;background:#18203A;color:#F5EFE2;border-color:#18203A;font-family:var(--f-display);letter-spacing:.14em}
+.calm-open{position:absolute;top:14px;right:max(14px,env(safe-area-inset-right,0px));z-index:3;display:inline-flex;align-items:center;gap:10px;background:rgba(10,14,32,.6);color:#F5EFE2;border:1px solid rgba(245,239,226,.4);border-radius:999px;padding:9px 20px 9px 16px;font-family:var(--f-display);font-weight:600;font-size:15px;letter-spacing:.16em;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.calm-open:hover{background:rgba(10,14,32,.78)}
+.calm-open:focus-visible{outline:3px solid #F2B33D;outline-offset:3px}
+.calm-dot{width:10px;height:10px;border-radius:50%;background:#FFD38A;box-shadow:0 0 10px 3px rgba(255,200,120,.75);animation:breathe 10s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(.7);opacity:.7}40%{transform:scale(1.25);opacity:1}}
+.stage.calm .calm-open{display:none}
 .stage.calm{position:fixed;inset:0;z-index:55}
 .stage.calm .sq,.stage.calm .hint,.stage.calm .clock{display:none}
 .stage.calm #city{cursor:default}
@@ -123,7 +128,8 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .orb{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(255,236,190,.95) 0,rgba(255,206,128,.55) 35%,rgba(255,180,100,.12) 65%,rgba(255,180,100,0) 72%);filter:blur(1px);will-change:transform}
 .calm-word{margin:4px 0 0;font-size:22px;letter-spacing:.6em;padding-left:.6em;text-shadow:0 2px 12px rgba(0,0,0,.6)}
 .calm-left{margin:0;font-family:var(--f-ui);font-size:12px;letter-spacing:.2em;color:#D9DDF0;opacity:.8;font-variant-numeric:tabular-nums;text-shadow:0 1px 8px rgba(0,0,0,.6)}
-@media (max-width:600px){.nav .calm-open{margin-left:0}}
+@media (max-width:760px){.calm-open{position:relative;top:auto;right:auto;display:flex;margin:14px auto 0;width:max-content;font-size:14px;padding:8px 20px 8px 16px}}
+@media (prefers-reduced-motion:reduce){.calm-dot{animation:none}}
 .nav{display:flex;gap:8px;overflow-x:auto;padding-block:14px;scrollbar-width:none}
 .nav button{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 16px 7px 12px;font-family:var(--f-display);font-weight:600;letter-spacing:.1em}
 .nav button i{width:12px;height:12px;border-radius:50%}
@@ -256,6 +262,7 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
 
 <section class="stage" aria-label="城市全景動畫">
   <canvas id="city" role="img" aria-label="一座有摩天輪、風箏廣場、玻璃燈塔、勇氣之塔、花園與老街的城市，隨著真實時間從清晨走到夜晚。"></canvas>
+  <button type="button" class="calm-open" id="calm-open"><span class="calm-dot" aria-hidden="true"></span>在河邊坐一下</button>
   <figure class="sq" id="sq" aria-labelledby="sq-h"></figure>
   <div class="hint" id="hint">點建築看故事、點星星讀日記、點名言看卡片。左右拖曳可以走走看。</div>
   <div class="clock">
@@ -655,7 +662,7 @@ function toggleMoved(vi,btn){const k=movedKey(vi);if(moved[k])delete moved[k];el
 function heartBurst(btn){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=btn.getBoundingClientRect();for(let k=0;k<7;k++){const s=document.createElement('span');s.className='fly';s.textContent='♥';s.style.left=(r.left+r.width/2-8+(Math.random()*30-15))+'px';s.style.top=(r.top-4)+'px';s.style.setProperty('--dx',(Math.random()*70-35)+'px');s.style.animationDelay=(k*.07)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),1800)}}
 
 /* 導覽列 */
-$('nav').innerHTML=VALUES.map((v,i)=>`<button type="button" data-go="${i}"><i style="background:${v.color}"></i>${v.name}</button>`).join('')+'<button type="button" class="calm-open" id="calm-open">在河邊坐一下</button>';
+$('nav').innerHTML=VALUES.map((v,i)=>`<button type="button" data-go="${i}"><i style="background:${v.color}"></i>${v.name}</button>`).join('');
 $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)goTo(+b.dataset.go,false)});
 
 /* 公告 */
