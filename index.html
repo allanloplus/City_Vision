@@ -360,10 +360,10 @@ const movedTotal=vi=>Object.keys(moved).filter(k=>k.endsWith(':'+vi)).length;
 
 /* ───────── 報頭 ───────── */
 $('six').innerHTML=VALUES.map(v=>`<span><i style="background:${v.color}"></i>${v.name}</span>`).join('');
-const BIRTH_DAY=dayNumOf(new Date(2026,10,19)),CITY_AGE=DAY-BIRTH_DAY+1;
+const BIRTH_DAY=dayNumOf(new Date(2026,10,29)),CITY_AGE=DAY-BIRTH_DAY+1;
 function renderMeta(){let sk=0;{const s=new Set(visits);const d=new Date(NOW);while(s.has(keyOf(d))){sk++;d.setDate(d.getDate()-1)}}
 $('meta').innerHTML=`<b>${NOW.getFullYear()} 年 ${NOW.getMonth()+1} 月 ${NOW.getDate()} 日　星期${WEEK[NOW.getDay()]}</b><br>
-<span class="birth">烏托邦城市創造日：2026/11/19${CITY_AGE>0?`・今天是城市的第 ${CITY_AGE} 天`:''}</span><br>
+<span class="birth">烏托邦城市創造日：2026/11/29${CITY_AGE>0?`・今天是城市的第 ${CITY_AGE} 天`:''}</span><br>
 今日天氣 ${WEATHER_TXT}・${TEMP}°C　今日主題「${VALUES[FEATURED].name}」<br>
 你第 ${visits.length} 天來看這座城市${sk>1?`，已連續 ${sk} 天`:''}`}
 renderMeta();
