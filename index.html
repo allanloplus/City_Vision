@@ -108,6 +108,10 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .calm-dot{width:10px;height:10px;border-radius:50%;background:#FFD38A;box-shadow:0 0 10px 3px rgba(255,200,120,.75);animation:breathe 10s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:scale(.7);opacity:.7}40%{transform:scale(1.25);opacity:1}}
 .stage.calm .calm-open{display:none}
+.mast{position:relative}
+.calm-open.calm-top{display:none;top:50%;transform:translateY(-50%);right:max(28px,env(safe-area-inset-right,0px))}
+.calm-open.calm-top:hover{transform:translateY(-50%)}
+@media (min-width:1660px){.calm-open.calm-top{display:inline-flex}#calm-open{display:none}}
 .stage.calm{position:fixed;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;height:100dvh;z-index:55;margin:0;padding:0}
 .stage.calm #city{width:100%;height:100%!important}
 html.calm-lock,html.calm-lock body{overflow:hidden;overscroll-behavior:none;background:#0B1330}
@@ -287,6 +291,7 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
 </div>
 
 <header class="mast">
+  <button type="button" class="calm-open calm-top" id="calm-open-top"><span class="calm-dot" aria-hidden="true"></span>在河邊坐一下</button>
   <div class="wrap">
     <div>
       <h1>Allan's 城市烏托邦</h1>
@@ -1377,7 +1382,7 @@ function enterCalm(){if(CALM)return;CALM=true;closeSheet();stage.classList.add('
   document.documentElement.style.overflow='hidden';calm={started:false,soundByCalm:false};hover=-1;starHov=null;resize();camTarget=null;autoPause=0;
   setTimeout(()=>{try{$('calm-pick').querySelector('button').focus({preventScroll:true})}catch(e){}},60)}
 function exitCalm(){if(!CALM)return;CALM=false;stage.classList.remove('calm');document.documentElement.classList.remove('calm-lock');$('calm-ui').hidden=true;document.documentElement.style.overflow='';
-  if(calm&&calm.soundByCalm)setSnd(false);calm=null;resize();try{$('calm-open').focus({preventScroll:true})}catch(e){}}
+  if(calm&&calm.soundByCalm)setSnd(false);calm=null;resize();try{const o=[...document.querySelectorAll('.calm-open')].find(b=>b.offsetParent);if(o)o.focus({preventScroll:true})}catch(e){}}
 function startCalm(min){calm.started=true;calm.t0=performance.now();calm.end=calm.t0+min*60000;$('calm-pick').hidden=true;$('calm-breath').hidden=false;
   if($('calm-snd').checked&&!Sound.on){setSnd(true);calm.soundByCalm=true}}
 function calmTick(){if(!CALM||!calm||!calm.started||calm.done)return;const now=performance.now();
@@ -1387,7 +1392,7 @@ function calmTick(){if(!CALM||!calm||!calm.started||calm.done)return;const now=p
   const left=Math.max(0,calm.end-now),m=Math.floor(left/60000),s=Math.floor(left/1000)%60;$('calm-left').textContent=`還有 ${m}:${pad(s)}`;
   if(left<=0){calm.done=true;$('calm-breath').hidden=true;const q=TODAY_QUOTE;$('calm-q').textContent=q?q.q:'';$('calm-src').innerHTML=q?`—— ${q.who?q.who+'，':''}${q.src}`:'';$('calm-end').hidden=false;
     setTimeout(()=>{try{$('calm-back').focus({preventScroll:true})}catch(e){}},60)}}
-$('calm-open').addEventListener('click',enterCalm);
+document.querySelectorAll('.calm-open').forEach(b=>b.addEventListener('click',enterCalm));
 $('calm-x').addEventListener('click',exitCalm);$('calm-back').addEventListener('click',exitCalm);
 $('calm-pick').addEventListener('click',e=>{const b=e.target.closest('[data-min]');if(b)startCalm(+b.dataset.min)});
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('rcard').hidden){closeRes();return}if(!$('scard').hidden){closeStar();return}if(CALM)exitCalm()}});
