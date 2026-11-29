@@ -102,10 +102,10 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 /* 聲音按鈕 */
 #snd[aria-pressed="true"]{background:rgba(242,179,61,.25);border-color:#F2B33D}
 /* 在河邊坐一下：刻意固定為夜色的單一外觀 */
-.calm-open{position:absolute;top:14px;right:max(14px,env(safe-area-inset-right,0px));z-index:3;display:inline-flex;align-items:center;gap:10px;background:rgba(10,14,32,.6);color:#F5EFE2;border:1px solid rgba(245,239,226,.4);border-radius:999px;padding:9px 20px 9px 16px;font-family:var(--f-display);font-weight:600;font-size:15px;letter-spacing:.16em;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
-.calm-open:hover{background:rgba(10,14,32,.78)}
+.calm-open{position:absolute;top:14px;right:max(14px,env(safe-area-inset-right,0px));z-index:3;display:inline-flex;align-items:center;gap:10px;background:linear-gradient(180deg,#FFD98E 0%,#F2B33D 100%);color:#2A1E0E;border:1px solid #FFE7B0;border-radius:999px;padding:10px 22px 10px 16px;font-family:var(--f-display);font-weight:900;font-size:16px;letter-spacing:.16em;box-shadow:0 0 0 4px rgba(255,214,140,.25),0 0 28px 6px rgba(255,190,90,.45),0 8px 22px rgba(0,0,0,.3)}
+.calm-open:hover{background:linear-gradient(180deg,#FFE3A8 0%,#F5BF55 100%);transform:translateY(-1px)}
 .calm-open:focus-visible{outline:3px solid #F2B33D;outline-offset:3px}
-.calm-dot{width:10px;height:10px;border-radius:50%;background:#FFD38A;box-shadow:0 0 10px 3px rgba(255,200,120,.75);animation:breathe 10s ease-in-out infinite}
+.calm-dot{width:10px;height:10px;border-radius:50%;background:#FFF6DE;box-shadow:0 0 8px 3px rgba(255,255,255,.9);animation:breathe 10s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:scale(.7);opacity:.7}40%{transform:scale(1.25);opacity:1}}
 .stage.calm .calm-open{display:none}
 .stage.calm{position:fixed;inset:0;z-index:55}
@@ -130,6 +130,26 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .calm-left{margin:0;font-family:var(--f-ui);font-size:12px;letter-spacing:.2em;color:#D9DDF0;opacity:.8;font-variant-numeric:tabular-nums;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 @media (max-width:760px){.calm-open{position:relative;top:auto;right:auto;display:flex;margin:14px auto 0;width:max-content;font-size:14px;padding:8px 20px 8px 16px}}
 @media (prefers-reduced-motion:reduce){.calm-dot{animation:none}}
+/* 時節 */
+.season{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 32px;align-items:center;padding-block:22px 4px}
+.se-term .eyebrow{margin:0}
+.se-name{margin:2px 0 0;font-family:var(--f-display);font-weight:900;font-size:clamp(36px,5vw,50px);letter-spacing:.22em;line-height:1.1}
+.se-day{margin:6px 0 0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.se-body{border-left:1px solid var(--line);padding-left:28px;min-width:0}
+.se-fest{margin:0 0 8px;font-family:var(--f-story);font-size:18px;color:var(--accent);line-height:1.7}
+.se-fest b{font-family:var(--f-display);font-size:14px;letter-spacing:.14em;border:1px solid var(--accent);border-radius:999px;padding:1px 12px;margin-right:10px;white-space:nowrap}
+.se-line{margin:0;font-family:var(--f-story);font-size:clamp(17px,2vw,20px);line-height:1.8}
+.se-meta{margin:8px 0 0;font-size:13px;color:var(--muted)}
+@media (max-width:600px){.season{grid-template-columns:minmax(0,1fr)}.se-body{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:12px}}
+/* 城裡的人 */
+.residents{margin-top:44px}
+.grid.res-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:700px){.grid.res-grid{grid-template-columns:minmax(0,1fr)}}
+.prev{font-size:14px;color:var(--postmark)}
+.prev summary{cursor:pointer;font-size:13px;letter-spacing:.06em}
+.prev ol{margin:8px 0 0;padding-left:1.6em;font-family:var(--f-story);font-size:15px;line-height:1.8;color:var(--paper-ink)}
+.prev li{margin-bottom:6px}
+.qc-mark.glyph-mark{font-size:44px;line-height:1;margin-top:12px;width:72px;height:72px;display:grid;place-items:center;border-radius:50%;border:2px solid var(--qc);color:var(--qc)}
 .nav{display:flex;gap:8px;overflow-x:auto;padding-block:14px;scrollbar-width:none}
 .nav button{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 16px 7px 12px;font-family:var(--f-display);font-weight:600;letter-spacing:.1em}
 .nav button i{width:12px;height:12px;border-radius:50%}
@@ -250,6 +270,18 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
   </div>
 </div>
 
+<div class="qwrap" id="rcard" role="dialog" aria-modal="true" aria-labelledby="rc-t" hidden>
+  <div class="qcard">
+    <button class="qc-x" id="rc-x" type="button" aria-label="關閉">×</button>
+    <p class="qc-date fx" id="rc-date"></p>
+    <p class="qc-theme fx" id="rc-theme"></p>
+    <div class="qc-mark fx" id="rc-mark" aria-hidden="true"></div>
+    <blockquote class="fx" id="rc-t"></blockquote>
+    <p class="qc-src fx" id="rc-note"></p>
+    <div class="qc-btns fx"><button type="button" id="rc-more">看之前的故事</button><button type="button" id="rc-close">回到城市</button></div>
+  </div>
+</div>
+
 <header class="mast">
   <div class="wrap">
     <div>
@@ -297,11 +329,18 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
   <div class="wrap">
     <nav class="nav" id="nav" aria-label="前往六個街區"></nav>
 
+    <section class="season" id="season" aria-label="今日時節"></section>
+
     <section class="lead" id="lead" aria-labelledby="lead-h"></section>
 
     <section aria-labelledby="six-h">
       <div class="sec-h"><h2 id="six-h">今天，六個街區的小事</h2><p>每天清晨換一批。同一則故事，十二天內不會重複。</p></div>
       <div class="grid" id="cards"></div>
+    </section>
+
+    <section class="residents" aria-labelledby="res-h">
+      <div class="sec-h"><h2 id="res-h">城裡的人</h2><p id="res-sub"></p></div>
+      <div class="grid res-grid" id="res"></div>
     </section>
 
     <div class="lower">
@@ -565,7 +604,53 @@ const WEATHER_TXT={sun:'晴',cloud:'多雲',rain:'小雨'}[WEATHER];
 const MONTH_T=[16,17,19,22,25,28,30,30,28,25,22,18];
 const TEMP=MONTH_T[NOW.getMonth()]+Math.round(dr()*4-2);
 const WEEKEND=NOW.getDay()===0||NOW.getDay()===6;
-const NIGHT_EVENT=(WEEKEND||FEATURED===0)?'fireworks':'lanterns';
+/* ───────── 節氣與台灣節日 ───────── */
+const TERMS=['春分','清明','穀雨','立夏','小滿','芒種','夏至','小暑','大暑','立秋','處暑','白露','秋分','寒露','霜降','立冬','小雪','大雪','冬至','小寒','大寒','立春','雨水','驚蟄'];
+const TERM_LINE={
+'春分':'晝夜等長。城市的光和影，各占一半，剛剛好。','清明':'細雨紛紛。人們帶著花去看想念的人，也記得好好生活。','穀雨':'雨生百穀。山上的茶園，冒出了新芽。',
+'立夏':'夏天正式開始了。巷口的冰店，開始排起長長的隊。','小滿':'稻穗漸漸飽滿，但還不全滿。剛剛好的人生，也是這樣。','芒種':'梅雨季來了。傘下的人們，走得比平常近一點。',
+'夏至':'一年中白天最長的一天。走慢一點，讓陽光多陪你一會兒。','小暑':'熱起來了。河堤上的晚風，是城市送給大家的禮物。','大暑':'一年最熱的日子。記得喝水，也記得替別人遞一杯水。',
+'立秋':'秋天開始了，但這座城市的夏天，還不太想走。','處暑':'暑氣漸漸退去。傍晚的雲，開始變得很好看。','白露':'清晨的草葉上，有了第一顆露珠。',
+'秋分':'晝夜再一次等長。城市在這一天，安靜地平衡。','寒露':'露水變涼了。台灣欒樹開出了金黃色的花。','霜降':'欒樹的花，轉成紅褐色的果實。城市換上了秋天的顏色。',
+'立冬':'冬天開始了。巷口的薑母鴨和麻油雞，重新開張。','小雪':'這座城市不下雪，但早晨有了一點涼意。適合多穿一件，也適合多關心一個人。','大雪':'北方下大雪的時候，這裡的山頭，正下著一場細細的雨。',
+'冬至':'一年中夜晚最長的一天。吃一碗湯圓，就又長大一歲。','小寒':'寒流來了。圍巾、熱湯，和一個擁抱。','大寒':'一年最冷的時候，也是離春天最近的時候。',
+'立春':'春天開始了。山櫻花在冷風裡，先開了。','雨水':'雨水變多，土地變軟，萬物準備醒來。','驚蟄':'春雷響起，冬眠的蟲醒了。你心裡沉睡的什麼，也可以醒了。'};
+function sunLon(d){const n=d.getTime()/864e5+2440587.5-2451545,L=280.46+.9856474*n,g=(357.528+.9856003*n)*Math.PI/180;return((L+1.915*Math.sin(g)+.02*Math.sin(2*g))%360+360)%360}
+const termAt=d=>Math.floor(sunLon(d)/15);
+const dayAt=(base,off)=>new Date(base.getFullYear(),base.getMonth(),base.getDate()+off);
+function termInfo(base){const ti=termAt(dayAt(base,1));let since=0;while(since<20&&termAt(dayAt(base,-since))===ti)since++;let until=1;while(until<20&&termAt(dayAt(base,until+1))===ti)until++;
+  return{name:TERMS[ti],today:since===0,day:since+1,next:TERMS[(ti+1)%24],until,line:TERM_LINE[TERMS[ti]]}}
+const TERM=termInfo(NOW);
+const LUNAR={2026:{eve:'02-16',cny:'02-17',lantern:'03-03',dragon:'06-19',qixi:'08-19',moon:'09-25'},2027:{eve:'02-05',cny:'02-06',lantern:'02-20',dragon:'06-09',qixi:'08-08',moon:'09-15'},2028:{eve:'01-25',cny:'01-26',lantern:'02-09',dragon:'05-28',qixi:'08-26',moon:'10-03'}};
+function festOf(d){const md=keyOf(d).slice(5),L=LUNAR[d.getFullYear()]||{},t=termInfo(d);
+  if(md==='01-01')return{k:'newyear',name:'元旦',line:'新的一年開始了。城市把所有的燈，都留給你。'};
+  if(md==='12-31')return{k:'newyear',name:'跨年夜',line:'今晚倒數，摩天輪上空會有煙火。和重要的人，一起數到零。'};
+  if(md===L.eve)return{k:'cny',name:'除夕',line:'今晚圍爐。沒有家可以回的人，老街的長桌留了你的位子。'};
+  if(md===L.cny)return{k:'cny',name:'春節',line:'新年快樂。老街的每一扇門都貼上了春聯。'};
+  if(md===L.lantern)return{k:'lantern',name:'元宵',line:'今晚老街放天燈。把願望寫上去，讓它飛得比摩天輪還高。'};
+  if(md==='02-28')return{k:'peace',name:'和平紀念日',line:'今天，城市為曾經的傷痛點一盞燈。記得，才能真正和平。'};
+  if(md==='04-04')return{k:'',name:'兒童節',line:'今天的城市，讓孩子先走。摩天輪的第一個車廂，留給小宇。'};
+  if(d.getMonth()===4&&d.getDay()===0&&d.getDate()>=8&&d.getDate()<=14)return{k:'',name:'母親節',line:'今天，謝謝每一位媽媽。阿月姨的女兒，偷偷幫她多煮了一鍋。'};
+  if(md===L.dragon)return{k:'dragon',name:'端午',line:'河上有龍舟，鼓聲一路傳過來。阿月姨的攤子今天賣粽子。'};
+  if(md===L.qixi)return{k:'qixi',name:'七夕',line:'今晚，牛郎和織女相見。城市的夜空，特別亮。'};
+  if(md==='08-08')return{k:'',name:'父親節',line:'今天，謝謝每一位爸爸。小宇的阿公收到了一張畫。'};
+  if(md===L.moon)return{k:'midautumn',name:'中秋',line:'河邊有人烤肉、有人賞月。今晚的月亮，又圓又大。'};
+  if(md==='09-28')return{k:'',name:'教師節',line:'謝謝曾經教過你的每一個人。'};
+  if(md==='12-24')return{k:'xmas',name:'平安夜',line:'風箏廣場的拱門旁，多了一棵發光的樹。'};
+  if(md==='12-25')return{k:'xmas',name:'聖誕節',line:'城市裡的每一扇窗，今天都亮得特別暖。'};
+  if(t.today&&t.name==='冬至')return{k:'dongzhi',name:'冬至',line:'巷口的湯圓攤大排長龍。吃一碗湯圓，就又長大一歲。'};
+  if(t.today&&t.name==='清明')return{k:'',name:'清明節',line:'今天，去看看想念的人。'};
+  return null}
+const FEST=festOf(NOW);
+let NEXT_FEST=null;for(let i=1;i<=30&&!NEXT_FEST;i++){const f=festOf(dayAt(NOW,i));if(f)NEXT_FEST={...f,in:i}}
+const MON=NOW.getMonth()+1;
+const BLOSSOM=MON===12?{name:'落羽松',c:['#D98A4E','#C9733F','#E8A86A','#B8623A','#E0955A'],petal:'#D98A4E'}
+  :MON<=2?{name:'山櫻花',c:['#E0507F','#EB6E95','#F29AB5','#D94374','#F5B3C8'],petal:'#EB6E95'}
+  :MON<=4?{name:'櫻花',c:['#F6B8CF','#EE93B6','#F9D3E1','#E87FAE','#F4A7C4'],petal:'#F6B8CF'}
+  :MON<=8?{name:'鳳凰木',c:['#E8503A','#F26B3A','#F59A44','#6FAE5A','#E24A36'],petal:'#F26B3A'}
+  :{name:'台灣欒樹',c:['#E8C547','#F0B43C','#D9763A','#C9573A','#E0A23E'],petal:'#E0A23E'};
+const FK=FEST?FEST.k:'';
+const NIGHT_EVENT=FK==='lantern'?'lanterns':(FK==='newyear'||FK==='cny'||WEEKEND||FEATURED===0)?'fireworks':'lanterns';
 
 let visits=store.get('cv.visits',[]);
 if(!Array.isArray(visits))visits=[];
@@ -661,6 +746,80 @@ $('cards').addEventListener('click',e=>{
 function toggleMoved(vi,btn){const k=movedKey(vi);if(moved[k])delete moved[k];else{moved[k]=1;burstAt=vi;burstT=0;if(btn)heartBurst(btn)}store.set('cv.moved',moved);renderCards();if(openVi===vi)fillSheet(vi)}
 function heartBurst(btn){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=btn.getBoundingClientRect();for(let k=0;k<7;k++){const s=document.createElement('span');s.className='fly';s.textContent='♥';s.style.left=(r.left+r.width/2-8+(Math.random()*30-15))+'px';s.style.top=(r.top-4)+'px';s.style.setProperty('--dx',(Math.random()*70-35)+'px');s.style.animationDelay=(k*.07)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),1800)}}
 
+/* 時節 */
+$('season').innerHTML=`<div class="se-term"><p class="eyebrow">二十四節氣</p><p class="se-name">${TERM.name}</p><p class="se-day">${TERM.today?'今天交節':`第 ${TERM.day} 天`}・距「${TERM.next}」還有 ${TERM.until} 天</p></div>
+<div class="se-body">${FEST?`<p class="se-fest"><b>${FEST.name}</b>${FEST.line}</p>`:''}<p class="se-line">${TERM.line}</p>
+<p class="se-meta">花園此刻開著：${BLOSSOM.name}${NEXT_FEST?`　・　再 ${NEXT_FEST.in} 天是${NEXT_FEST.name}`:''}</p></div>`;
+
+/* ───────── 4. 城裡的人：每天往下寫一點的故事 ───────── */
+const RESIDENTS=[
+{k:'cat',name:'橘子',role:'屋頂上的橘貓',glyph:'貓',color:'#F0883A',pron:'牠',chapters:[
+'橘子第一次出現在老街的屋頂上。沒有人知道牠從哪裡來，但湯圓攤的阿月姨，已經默默多準備了一個小碗。',
+'橘子今天跑到玻璃燈塔的門口，看了守夜人一整個下午。守夜人說：「牠在看光。」',
+'下雨了。橘子躲在花園的長椅底下。一個國中生把雨傘留在長椅上，自己淋著雨跑回家。',
+'橘子跟著阿福伯散步了一整條河堤，走到一半就賴在他腳邊不走。阿福伯只好坐下來，陪牠看船。',
+'小宇想摸橘子，橘子退了一步。阿公說：「慢慢來，牠要先認識你。」小宇蹲了二十分鐘。',
+'小宇今天終於摸到橘子了。他跑去告訴每一個人，連摩天輪的售票員都知道了。',
+'橘子不見了一整天。整條街的人都在找，最後在勇氣之塔的頂樓找到牠。牠在看夕陽。',
+'阿月姨在湯圓攤旁邊放了一個紙箱，墊了一條舊毛巾。橘子聞了聞，鑽進去，打了一個很大的呵欠。',
+'有人在社區公告欄貼了一張紙：「這隻貓叫橘子，牠不屬於任何人，牠屬於整條街。」下面有三十幾個簽名。',
+'橘子今天在風箏廣場追風箏的影子，追了一整個下午，什麼也沒追到，看起來很開心。',
+'寒流來的那天晚上，至少有五戶人家把窗戶留了一條縫，讓橘子隨時可以進來取暖。牠選了阿福伯家。',
+'橘子在屋頂上曬太陽。這條街的人已經習慣了，抬頭看見牠，就覺得今天會是好的一天。']},
+{k:'yue',name:'阿月姨',role:'老街湯圓攤的老闆娘',glyph:'月',color:'#E5553F',pron:'她',chapters:[
+'阿月姨的湯圓攤開了三十二年。她說，一碗湯圓要煮得剛好，就像對人好，不能太燙，也不能涼掉。',
+'有個年輕人連續三天來吃湯圓，每次只點一碗、坐很久。第三天，阿月姨多放了兩顆，什麼也沒問。',
+'那個年輕人今天開口了：他剛失業。阿月姨說：「我年輕時也被辭退過，後來才有這個攤子。」',
+'阿月姨的手腕又痛了。隔壁的高中生下課後跑來幫她搓湯圓，搓得大小不一，她說這樣才有人味。',
+'年輕人今天沒有來。阿月姨一直看著巷口，收攤前，把一碗湯圓留在保溫鍋裡。',
+'年輕人回來了，穿著新的工作制服。他說：「第一份薪水，我要請阿月姨吃一碗湯圓。」阿月姨笑得眼睛都瞇起來。',
+'阿月姨在攤子前貼了一張手寫的紙：「沒有錢也可以吃。」底下有人偷偷加了一行：「有錢的請多付一碗。」',
+'那個「多付一碗」的錢筒今天滿了。阿月姨拿去買了新的毛毯，送到地下道。',
+'阿月姨的女兒從國外回來了，站在攤子後面陪媽媽一起煮。客人說：「妳們的手勢一模一樣。」',
+'女兒問阿月姨：「這麼辛苦，為什麼不退休？」阿月姨說：「因為冷的晚上，總會有人需要一碗熱的。」',
+'今天的湯圓多了一種新口味：芋頭。是那個年輕人提議的，他說這是他阿嬤的味道。',
+'收攤時，阿月姨抬頭看見屋頂上的橘子。她說：「明天見。」橘子眨了一下眼睛。']},
+{k:'fu',name:'阿福伯',role:'退休的送報人，每天清晨走河堤',glyph:'福',color:'#4E9FE0',pron:'他',chapters:[
+'阿福伯送了四十年的報紙，退休後還是每天凌晨五點醒來。現在他沿著河堤走，替還沒醒的城市道早安。',
+'阿福伯記得這條街每一戶的門牌，也記得誰家的孩子考上大學、誰家的長輩搬去了安養院。',
+'今天清晨，阿福伯在河堤撿到一個掉落的書包，裡面有一封寫了一半的情書。他把書包送到學校，情書原封不動。',
+'阿福伯開始學用手機拍照。他拍的第一張照片，是清晨六點、還沒有人的摩天輪。',
+'阿福伯把照片印出來，貼在早餐店的牆上。老闆娘說：「原來我們每天經過的地方，這麼好看。」',
+'一個晨跑的女孩每天都會跟阿福伯點頭。今天她停下來問：「伯伯，你每天都在這裡嗎？」他說：「四十年了。」',
+'阿福伯感冒了，三天沒有出門。第三天早上，早餐店老闆娘把蛋餅和熱豆漿掛在他的門把上。',
+'阿福伯回到河堤了。晨跑的女孩遠遠看到他，用力揮手，跑過來時眼眶有點紅。',
+'阿福伯說，送報那些年他最喜歡下雨天，因為打開門接報紙的人，都會多說一聲「辛苦了」。',
+'社區請阿福伯去小學講「這條街的故事」。孩子們最喜歡的一段，是四十年前河邊還沒有堤防的時候。',
+'阿福伯的照片已經貼滿了一整面牆。早餐店老闆娘乾脆把那面牆送給他，叫它「阿福伯的城市」。',
+'清晨五點，阿福伯走在河堤上。現在跟他一起走的，有晨跑的女孩、橘子，還有兩個學會早起的國中生。']},
+{k:'yu',name:'小宇與阿公',role:'摩天輪下吹泡泡的祖孫',glyph:'宇',color:'#F2B33D',pron:'他們',chapters:[
+'小宇七歲，阿公七十一歲。他們每天下午都在摩天輪下面練習吹泡泡，阿公一直吹不出來。',
+'阿公今天終於吹出了第一個泡泡。它飄得好高，小宇說它飛到了摩天輪的頂端。',
+'小宇問阿公：「你小時候也有摩天輪嗎？」阿公說：「沒有，我小時候在田裡放牛。」小宇覺得放牛比較厲害。',
+'阿公教小宇摺紙飛機。紙飛機飛進了風箏廣場，被一個放風箏的大姊姊撿到，她又把它射了回來。',
+'小宇在學校被同學笑「你阿公好老」。他回家後一直不說話。阿公什麼也沒問，只是陪他吹了一整個下午的泡泡。',
+'晚上睡前，小宇說：「我跟他們說，我阿公會放牛、會摺飛機、會吹最大的泡泡。」阿公在黑暗裡笑了很久。',
+'他們第一次一起坐摩天輪。到了最高點，阿公說：「我看得到我們家，也看得到你以後要去的地方。」',
+'阿公的眼睛開刀了，要休息一個禮拜。小宇每天放學都打電話給阿公，報告今天摩天輪轉了幾圈。',
+'小宇自己去摩天輪下吹泡泡，把每一個泡泡都取了名字。最大的那一個，叫「阿公」。',
+'阿公回來了，戴著一副很大的墨鏡。小宇說他像電影明星，阿公說他本來就是。',
+'小宇學會騎腳踏車了。阿公在後面扶著，扶到某一刻偷偷放手，小宇自己騎了好遠才發現。',
+'傍晚，一老一小坐在摩天輪下。小宇吹泡泡，阿公看著泡泡。阿公說：「這就是我這輩子最好的時候。」']}
+];
+const STORY_DAY=Math.max(1,CITY_AGE),CH=(STORY_DAY-1)%12;
+const CAT_SPOTS=['老街的屋頂','玻璃燈塔的門口','花園的長椅下','河堤上，阿福伯的腳邊','摩天輪的售票亭旁','摩天輪的售票亭旁','勇氣之塔的頂樓','湯圓攤旁的紙箱','老街的屋頂','風箏廣場','阿福伯家的屋頂','老街的屋頂'];
+const RES_WHERE=i=>i===0?CAT_SPOTS[CH]:['','老街的湯圓攤','河堤步道','摩天輪下'][i];
+$('res-sub').textContent=`他們的故事每天往下寫一點。今天是城市的第 ${STORY_DAY} 天。`;
+$('res').innerHTML=RESIDENTS.map((r,i)=>`<article class="card res-card">
+  <div class="stamp" style="--sc:${r.color}" aria-hidden="true">${r.glyph}<small>城裡的人</small></div>
+  <div class="card-h"><div><h3>${r.name}</h3><p>${r.role}</p><span class="tag">第 ${CH+1} 篇</span></div></div>
+  <p class="story ruled">${r.chapters[CH]}</p>
+  <p class="sign">明天，故事會繼續。</p>
+  ${CH>0?`<details class="prev"><summary>之前的故事（${CH} 篇）</summary><ol>${r.chapters.slice(0,CH).map(c=>`<li>${c}</li>`).join('')}</ol></details>`:''}
+  <div class="card-f"><button class="linkbtn" type="button" data-find="${i}">在城市裡找${r.pron} →</button><span>今天在：${RES_WHERE(i)}</span></div>
+</article>`).join('');
+$('res').addEventListener('click',e=>{const b=e.target.closest('[data-find]');if(b)findResident(+b.dataset.find)});
+
 /* 導覽列 */
 $('nav').innerHTML=VALUES.map((v,i)=>`<button type="button" data-go="${i}"><i style="background:${v.color}"></i>${v.name}</button>`).join('');
 $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)goTo(+b.dataset.go,false)});
@@ -670,6 +829,7 @@ $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b
   const r=rng(DAY*31+5);const idx=shuffled(NOTICES.length,DAY*17+3).slice(0,3);
   const list=idx.map(i=>NOTICES[i].replace('{n}',80+Math.floor(r()*120)));
   if(WEATHER==='rain')list.unshift('今天有雨。公車站的「借你傘」已經補滿，雨停之後記得抬頭找彩虹。');
+  if(FEST)list.unshift(`今天是${FEST.name}。${FEST.line}`);
   list.push(NIGHT_EVENT==='fireworks'?'今晚天黑以後，摩天輪上空會有小小的煙火。':'今晚天黑以後，老街會放起天燈，寫上你想對誰說的話。');
   const times=['06:30','08:00','12:00','15:00','18:30'];
   $('notices').innerHTML=list.map((t,i)=>`<li><time>${times[i]||'—'}</time><span>${t}</span></li>`).join('');
@@ -797,7 +957,7 @@ const sr=rng(20261129);
 const STARS=Array.from({length:140},()=>({fx:sr(),fy:sr()*.62,r:.5+sr()*1.3,ph:sr()*6.3,sp:.6+sr()*2}));
 const CLOUDS=Array.from({length:WEATHER==='sun'?6:12},()=>({fx:sr(),y:40+sr()*170,s:.6+sr()*1.1,sp:4+sr()*8}));
 const SKYLINE=[];{let u=-420;while(u<2100){const w=28+sr()*46,h=50+sr()*130;const wins=[];const cols=Math.floor((w-6)/8),rows=Math.floor((h-8)/11);for(let c=0;c<cols;c++)for(let r=0;r<rows;r++)if(sr()<.42)wins.push([4+c*8,6+r*11,sr()]);SKYLINE.push({u,w,h,wins,tone:sr()});u+=w+sr()*10}}
-const CANOPY=Array.from({length:28},(_,i)=>{const a=sr()*Math.PI*2,d=Math.sqrt(sr());return{dx:Math.cos(a)*d*112,dy:Math.sin(a)*d*62,r:22+sr()*20,c:['#F6B8CF','#EE93B6','#F9D3E1','#E87FAE','#F4A7C4'][i%5],ph:sr()*6}});
+const CANOPY=Array.from({length:28},(_,i)=>{const a=sr()*Math.PI*2,d=Math.sqrt(sr());return{dx:Math.cos(a)*d*112,dy:Math.sin(a)*d*62,r:22+sr()*20,c:BLOSSOM.c[i%5],ph:sr()*6}});
 const PAL=VALUES.map(v=>v.color);
 const pal=i=>PAL[((Math.floor(i)%6)+6)%6];
 const WALKERS=[];for(let i=0;i<12;i++){const x=sr()*WW,dir=sr()<.5?-1:1,sp=14+sr()*14,c=PAL[Math.floor(sr()*6)];WALKERS.push({x,dir,sp,c,ph:sr()*6,s:.95+sr()*.2});if(i%2===0)WALKERS.push({x:x-dir*9,dir,sp,c:PAL[Math.floor(sr()*6)],ph:sr()*6,s:.8+sr()*.15,pair:1})}
@@ -833,10 +993,10 @@ function hit(wx,wy){let best=-1,bd=1e9;LM.forEach((l,i)=>{const d=Math.abs(wx-l.
 cv.addEventListener('pointerdown',e=>{down={x:e.clientX,cam:camX,moved:false};camTarget=null});
 addEventListener('pointermove',e=>{
   if(down){const dx=e.clientX-down.x;if(Math.abs(dx)>6)down.moved=true;if(down.moved&&e.pointerType!=='touch'){camX=down.cam-dx/scale;clampCam();autoPause=8}}
-  if(e.target===cv){const[wx,wy]=toWorld(e);hover=CALM?-1:hit(wx,wy);starHov=CALM?null:starHit(wx,wy);cv.classList.toggle('hot',hover>=0||!!starHov)}else if(hover>=0){hover=-1;cv.classList.remove('hot')}
+  if(e.target===cv){const[wx,wy]=toWorld(e);resHov=CALM?-1:resHit(wx,wy);hover=CALM||resHov>=0?-1:hit(wx,wy);starHov=CALM||resHov>=0?null:starHit(wx,wy);cv.classList.toggle('hot',hover>=0||!!starHov||resHov>=0)}else if(hover>=0){hover=-1;cv.classList.remove('hot')}
 });
 addEventListener('pointercancel',()=>{down=null});
-addEventListener('pointerup',e=>{if(!down)return;const d=down;down=null;if(!d.moved&&e.target===cv&&!CALM){const[wx,wy]=toWorld(e);const st=starHit(wx,wy);if(st){openStar(st);return}const h=hit(wx,wy);if(h>=0){goTo(h,false)}}});
+addEventListener('pointerup',e=>{if(!down)return;const d=down;down=null;if(!d.moved&&e.target===cv&&!CALM){const[wx,wy]=toWorld(e);const ri=resHit(wx,wy);if(ri>=0){openRes(ri);return}const st=starHit(wx,wy);if(st){openStar(st);return}const h=hit(wx,wy);if(h>=0){goTo(h,false)}}});
 /* 手機：水平滑動用 touch 事件，保留垂直捲動 */
 let tStart=null;
 cv.addEventListener('touchstart',e=>{const t=e.touches[0];tStart={x:t.clientX,y:t.clientY,cam:camX,lock:null}},{passive:true});
@@ -858,7 +1018,7 @@ function drawSky(h){
   if(h>=5.6&&h<=18.6){const p=(h-5.6)/13;const x=camX+viewW*(.08+.84*p),y=G-30-Math.sin(Math.PI*p)*(G-110);
     glow(x,y,120,[255,220,160],.45*(WEATHER==='sun'?1:.5));ctx.fillStyle=rgba(mixc([255,246,214],[255,170,110],Math.abs(p-.5)*1.6));C(x,y,26);ctx.fill()}
   else{const p=((h-18.6+24)%24)/11;const x=camX+viewW*(.1+.8*p),y=G-60-Math.sin(Math.PI*clamp(p,0,1))*(G-140);
-    glow(x,y,90,[200,215,255],.25);ctx.fillStyle='#F3F1E4';C(x,y,20);ctx.fill();ctx.fillStyle='rgba(180,180,170,.35)';C(x-6,y-4,4);ctx.fill();C(x+5,y+6,3);ctx.fill()}
+    const mr=FK==='midautumn'?34:20;glow(x,y,mr*4.5,[200,215,255],FK==='midautumn'?.42:.25);ctx.fillStyle='#F3F1E4';C(x,y,mr);ctx.fill();ctx.fillStyle='rgba(180,180,170,.35)';C(x-6,y-4,4);ctx.fill();C(x+5,y+6,3);ctx.fill()}
   // 雨後彩虹
   if(WEATHER==='rain'&&N<.5){const cx=camX+viewW*.62,cy=G+40,a=.16*(1-N*2);['#E5553F','#F0883A','#F2B33D','#3FB8A6','#4E9FE0','#8A7FD8'].forEach((c,i)=>{ctx.strokeStyle=rgba(R(c),a);ctx.lineWidth=7;ctx.beginPath();ctx.arc(cx,cy,340-i*7,Math.PI,0);ctx.stroke()})}
 }
@@ -984,10 +1144,6 @@ function drawWarm(cx){
   // 頂樓水塔
   const wt=H[1];ctx.fillStyle=sh('#E6E9EE',.55);ctx.fillRect(wt.x+46,G-wt.h-34,26,26);ctx.beginPath();ctx.ellipse(wt.x+59,G-wt.h-34,13,4,0,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle=sh('#9097A6',.5);ctx.lineWidth=2;L(wt.x+48,G-wt.h-8,wt.x+48,G-wt.h);L(wt.x+70,G-wt.h-8,wt.x+70,G-wt.h);
-  // 屋頂上的貓
-  const kx=1318,ky=G-134;ctx.fillStyle=sh('#F0883A',.35);ctx.beginPath();ctx.ellipse(kx,ky,10,6,0,0,Math.PI*2);ctx.fill();C(kx+9,ky-6,5);ctx.fill();
-  ctx.beginPath();ctx.moveTo(kx+5,ky-9);ctx.lineTo(kx+7,ky-15);ctx.lineTo(kx+10,ky-10);ctx.moveTo(kx+10,ky-10);ctx.lineTo(kx+13,ky-15);ctx.lineTo(kx+14,ky-8);ctx.fill();
-  ctx.strokeStyle=sh('#F0883A',.35);ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(kx-9,ky);ctx.quadraticCurveTo(kx-18,ky-4+Math.sin(T*2)*6,kx-16,ky-14+Math.sin(T*2)*4);ctx.stroke();
   // 燈籠串
   const p0=[1300,G-118],p1=[1566,G-72],pc=[1430,G-60];ctx.strokeStyle=sh('#3A3F58',.2,.7);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(...p0);ctx.quadraticCurveTo(...pc,...p1);ctx.stroke();
   for(let i=1;i<8;i++){const t=i/8,x=(1-t)**2*p0[0]+2*(1-t)*t*pc[0]+t*t*p1[0],y=(1-t)**2*p0[1]+2*(1-t)*t*pc[1]+t*t*p1[1];
@@ -1001,7 +1157,9 @@ function drawWarm(cx){
   ctx.fillStyle=sh('#DADDE6',.5);ctx.fillRect(sx+2,G-86,2,46);ctx.fillRect(sx+52,G-86,2,46);
   for(let k=0;k<6;k++){ctx.fillStyle=k%2?sh('#FFFFFF',.5):sh('#E5553F',.35);ctx.beginPath();ctx.moveTo(sx-4+k*11,G-90);ctx.lineTo(sx+7+k*11,G-90);ctx.lineTo(sx+7+k*11,G-80);ctx.quadraticCurveTo(sx+1.5+k*11,G-74,sx-4+k*11,G-80);ctx.fill()}
   ctx.fillStyle=sh('#9097A6',.4);RR(sx+16,G-52,22,12,3);ctx.fill();if(N>.2)glow(sx+27,G-58,40,WARM,.4*N);
-  person(sx+66,G,sh('#3FB8A6',.3),0,false,.95);
+  person(sx-8,G,sh('#E5553F',.3),0,false,1);ctx.fillStyle=sh('#FFFFFF',.4);ctx.fillRect(sx-11,G-13,6,6);
+  if(FK==='dongzhi'||FK==='dragon'){ctx.fillStyle='#D9412E';RR(sx+10,G-104,34,14,3);ctx.fill();ctx.fillStyle='#FFF3D6';ctx.font='700 10px "Noto Serif TC",serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(FK==='dragon'?'粽子':'湯圓',sx+27,G-96.5)}
+  if(FK==='cny'){for(const hx of [1310,1384,1470]){ctx.fillStyle='#D9412E';ctx.fillRect(hx,G-30,4,26);ctx.fillRect(hx+(hx===1384?54:40),G-30,4,26)}}
 }
 function drawPromenade(){
   ctx.fillStyle=sh('#C7CBD6',.72);ctx.fillRect(camX-4,G,viewW+8,W0-G);
@@ -1025,6 +1183,9 @@ function reflect(){
   ctx.strokeStyle=N>.4?'rgba(255,220,160,.22)':'rgba(255,255,255,.28)';ctx.lineWidth=1.2;
   for(const r of RIPPLES){if(r.x<camX-40||r.x>camX+viewW+40)continue;const x=r.x+Math.sin(T*.6+r.ph)*10,a=.5+.5*Math.sin(T*1.3+r.ph);ctx.globalAlpha=a;L(x,r.y,x+r.w,r.y)}ctx.globalAlpha=1;
   // 小船
+  if(FK==='dragon'){const dx=WW+160-((T*22)%(WW+400)),dy=W0+64;ctx.fillStyle=sh('#D9412E',.4);ctx.beginPath();ctx.moveTo(dx-70,dy);ctx.lineTo(dx+70,dy);ctx.lineTo(dx+60,dy+8);ctx.lineTo(dx-62,dy+8);ctx.fill();
+    ctx.beginPath();ctx.moveTo(dx-70,dy);ctx.quadraticCurveTo(dx-86,dy-10,dx-80,dy-20);ctx.lineTo(dx-72,dy-12);ctx.fill();ctx.fillStyle='#F2C14E';C(dx-79,dy-17,2);ctx.fill();
+    for(let k=0;k<8;k++){const px=dx-52+k*15,st=Math.sin(T*6+k*.3);person(px,dy,sh(PAL[k%6],.3),0,false,.7);ctx.strokeStyle=sh('#6E4B3A',.4);ctx.lineWidth=1.5;L(px-2,dy-8,px-8+st*5,dy+8)}}
   const bx=((T*9)%(WW+240))-120,by=W0+70;ctx.fillStyle=sh('#F1E6D6',.5);ctx.beginPath();ctx.moveTo(bx-24,by);ctx.lineTo(bx+24,by);ctx.lineTo(bx+16,by+9);ctx.lineTo(bx-16,by+9);ctx.fill();
   person(bx+4,by,sh('#4E9FE0',.3),0,false,.8);if(N>.2){glow(bx-14,by-10,30,WARM,.55*N);ctx.fillStyle='#FFE3A8';C(bx-14,by-10,2.6);ctx.fill()}
 }
@@ -1033,12 +1194,12 @@ function updateParticles(dt){
   for(let i=balloons.length-1;i>=0;i--){const b=balloons[i];b.y-=24*dt;b.x+=(Math.sin(T*.9+b.ph)*8+WIND*10)*dt;if(b.y<-30)balloons.splice(i,1)}
   tPetal-=dt;if(tPetal<=0){tPetal=.18;const p=CANOPY[Math.floor(Math.random()*CANOPY.length)];petals.push({x:1180+p.dx,y:G-186+p.dy,r:Math.random()*6,vr:(Math.random()-.5)*4,ph:Math.random()*6})}
   for(let i=petals.length-1;i>=0;i--){const p=petals[i];p.x+=(16+WIND*24+Math.sin(T*1.5+p.ph)*10)*dt;p.y+=(16+Math.sin(T*2+p.ph)*8)*dt;p.r+=p.vr*dt;if(p.y>WH||p.x>WW+60)petals.splice(i,1)}
-  tSteam-=dt;if(tSteam<=0){tSteam=.14;steam.push({x:1565+Math.random()*6,y:G-54,a:.5,r:4,ph:Math.random()*6})}
+  tSteam-=dt;if(tSteam<=0){tSteam=.14;steam.push({x:1565+Math.random()*6,y:G-54,a:.5,r:4,ph:Math.random()*6});if(FK==='midautumn')steam.push({x:1020+Math.random()*10,y:G+6,a:.4,r:5,ph:Math.random()*6})}
   for(let i=steam.length-1;i>=0;i--){const s=steam[i];s.y-=18*dt;s.x+=Math.sin(T*2+s.ph)*6*dt+WIND*4*dt;s.r+=6*dt;s.a-=.22*dt;if(s.a<=0)steam.splice(i,1)}
   tFlock-=dt;if(tFlock<=0){tFlock=14+Math.random()*10;flocks.push({x:camX-80,y:70+Math.random()*140,sp:46+Math.random()*20,n:5+Math.floor(Math.random()*5),ph:Math.random()*6})}
   for(let i=flocks.length-1;i>=0;i--){const f=flocks[i];f.x+=f.sp*dt;f.y+=Math.sin(T*.7+f.ph)*4*dt;if(f.x>camX+viewW+160||f.x>WW+400)flocks.splice(i,1)}
   if(N>.7){tNight-=dt;if(tNight<=0){if(NIGHT_EVENT==='fireworks'){tNight=2.2+Math.random()*3;const x=60+Math.random()*420,y=70+Math.random()*130,c=R(PAL[Math.floor(Math.random()*6)]);for(let k=0;k<46;k++){const a=k/46*Math.PI*2,v=50+Math.random()*50;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c,life:1.6})}}
-    else{tNight=5+Math.random()*5;lanterns.push({x:1330+Math.random()*200,y:G-80,ph:Math.random()*6})}}}
+    else{tNight=FK==='lantern'?.7+Math.random()*1.2:5+Math.random()*5;lanterns.push({x:1330+Math.random()*200,y:G-80,ph:Math.random()*6})}}}
   for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=34*dt;s.vx*=.985;s.life-=dt;if(s.life<=0)sparks.splice(i,1)}
   for(let i=lanterns.length-1;i>=0;i--){const l=lanterns[i];l.y-=13*dt;l.x+=(Math.sin(T*.5+l.ph)*4+WIND*6)*dt;if(l.y<-40)lanterns.splice(i,1)}
   if(burstAt>=0){burstT+=dt;if(burstT>2.2)burstAt=-1}
@@ -1052,7 +1213,7 @@ function drawParticles(){
   ctx.save();ctx.globalCompositeOperation='lighter';for(const s of sparks){ctx.fillStyle=rgba(s.c,Math.min(1,s.life));C(s.x,s.y,1.8);ctx.fill()}ctx.restore();
   for(const l of lanterns){glow(l.x,l.y,40,[255,170,90],.55);ctx.fillStyle='#FFD38A';ctx.beginPath();ctx.moveTo(l.x-7,l.y-10);ctx.lineTo(l.x+7,l.y-10);ctx.lineTo(l.x+5,l.y+9);ctx.lineTo(l.x-5,l.y+9);ctx.fill()}
 }
-function drawPetals(){for(const p of petals){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=sh('#F6B8CF',.35,.9);ctx.beginPath();ctx.ellipse(0,0,3.6,2,0,0,Math.PI*2);ctx.fill();ctx.restore()}}
+function drawPetals(){for(const p of petals){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=sh(BLOSSOM.petal,.35,.9);ctx.beginPath();ctx.ellipse(0,0,3.6,2,0,0,Math.PI*2);ctx.fill();ctx.restore()}}
 function drawRain(){if(WEATHER!=='rain')return;ctx.strokeStyle=N>.5?'rgba(200,210,240,.35)':'rgba(255,255,255,.45)';ctx.lineWidth=1;for(const d of RAIN){const x=camX+d.fx*viewW,y=(d.fy*WH+T*d.sp)%WH;L(x,y,x-4,y+12)}}
 function drawLabels(){
   ctx.textAlign='center';ctx.textBaseline='middle';
@@ -1078,15 +1239,62 @@ function frame(ts){
   updateParticles(dt);
   const px=scale*dpr;ctx.setTransform(px,0,0,px,-camX*px,0);
   drawSky(h);drawMyStars();drawClouds();drawMountains();drawSkyline();drawViaduct();halo();
-  drawJoy(LM[0].cx);drawFree(LM[1].cx);drawTrue(LM[2].cx);drawBrave(LM[3].cx);drawBeauty(LM[4].cx);drawWarm(LM[5].cx);
-  drawParticles();drawPromenade();drawWalkers(dt);
+  drawJoy(LM[0].cx);drawFree(LM[1].cx);drawTrue(LM[2].cx);drawBrave(LM[3].cx);drawBeauty(LM[4].cx);drawWarm(LM[5].cx);drawFestBack();drawResBack();
+  drawParticles();drawPromenade();drawWalkers(dt);drawResFront(dt);drawFestFront();
   reflect();
   ctx.setTransform(px,0,0,px,-camX*px,0);
-  drawPetals();drawRain();if(!CALM)drawLabels();
+  drawPetals();drawRain();if(!CALM){drawLabels();drawResMark()}
   Sound.update();calmTick();
   }catch(err){if(!frame.warned){frame.warned=1;console.error(err)}}
   requestAnimationFrame(frame);
 }
+/* ═════════ 4. 城裡的人（畫面） ═════════ */
+const CAT_XY=[[1318,G-128],[624,G],[1236,G],null,[112,G],[112,G],[952,G-305],[1522,G],[1318,G-128],[470,G],[1396,G-164],[1318,G-128]];
+let resHov=-1,HL=null;const bubbles=[];let tBubble=0;
+function fuPos(){const u=(T*5)%1800,x=520+(u<900?u:1800-u);return{x,y:G+18,dir:u<900?1:-1}}
+function catPos(){const c=CAT_XY[CH];if(c)return{x:c[0],y:c[1]};const f=fuPos();return{x:f.x+16*f.dir,y:G+18}}
+function resPos(i){if(i===0)return catPos();if(i===1)return{x:1530,y:G};if(i===2)return fuPos();return{x:198,y:G}}
+function drawCat(x,y){const kx=x,ky=y-6,sw=Math.sin(T*2);ctx.fillStyle=sh('#F0883A',.35);ctx.beginPath();ctx.ellipse(kx,ky,10,6,0,0,Math.PI*2);ctx.fill();C(kx+9,ky-6,5);ctx.fill();
+  ctx.beginPath();ctx.moveTo(kx+5,ky-9);ctx.lineTo(kx+7,ky-15);ctx.lineTo(kx+10,ky-10);ctx.moveTo(kx+10,ky-10);ctx.lineTo(kx+13,ky-15);ctx.lineTo(kx+14,ky-8);ctx.fill();
+  ctx.strokeStyle=sh('#F0883A',.35);ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(kx-9,ky);ctx.quadraticCurveTo(kx-18,ky-4+sw*6,kx-16,ky-14+sw*4);ctx.stroke();
+  ctx.strokeStyle=sh('#B85A20',.3,.7);ctx.lineWidth=1;L(kx-3,ky-5,kx-3,ky+4);L(kx+1,ky-6,kx+1,ky+5)}
+function drawResBack(){if(CAT_XY[CH])drawCat(...CAT_XY[CH])}
+function drawResFront(dt){
+  const f=fuPos();person(f.x,f.y,sh('#5D6B80',.3),T*3,true,1.02,f.dir*1.2);ctx.fillStyle=sh('#E4E4E4',.3);ctx.beginPath();ctx.arc(f.x+f.dir*1.2,f.y-22.5,3.4,Math.PI,0);ctx.fill();
+  ctx.strokeStyle=sh('#7A5A40',.3);ctx.lineWidth=1.4;L(f.x+5*f.dir,f.y-11,f.x+8*f.dir,f.y);
+  if(!CAT_XY[CH]){const c=catPos();drawCat(c.x,c.y)}
+  tBubble-=dt;if(tBubble<=0){tBubble=.5+Math.random()*.6;bubbles.push({x:192,y:G-19,r:2.5+Math.random()*4,ph:Math.random()*6,t:0})}
+  for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];b.t+=dt;b.y-=14*dt;b.x+=(8+Math.sin(T*1.3+b.ph)*10+WIND*6)*dt;if(b.t>5){bubbles.splice(i,1);continue}
+    const a=Math.min(1,b.t*2)*(1-b.t/5);ctx.strokeStyle=`rgba(255,255,255,${.75*a})`;ctx.lineWidth=1;C(b.x,b.y,b.r);ctx.stroke();ctx.fillStyle=`rgba(200,230,255,${.18*a})`;ctx.fill();ctx.fillStyle=`rgba(255,255,255,${.8*a})`;C(b.x-b.r*.35,b.y-b.r*.35,b.r*.22);ctx.fill()}}
+function resHit(wx,wy){let best=-1,bd=20;for(let i=0;i<RESIDENTS.length;i++){const p=resPos(i),d=Math.hypot(wx-p.x,wy-(p.y-10));if(d<bd){bd=d;best=i}}return best}
+function drawResMark(){const now=performance.now();const list=[];if(resHov>=0)list.push(resHov);if(HL&&now<HL.until&&HL.i!==resHov)list.push(HL.i);
+  for(const i of list){const p=resPos(i),r=RESIDENTS[i],pulse=Math.sin(now/180);
+    if(HL&&HL.i===i&&now<HL.until){ctx.strokeStyle=rgba(R(r.color),.9);ctx.lineWidth=2.5;C(p.x,p.y-10,22+pulse*4);ctx.stroke();ctx.strokeStyle=rgba(R(r.color),.35);ctx.lineWidth=6;C(p.x,p.y-10,30+pulse*5);ctx.stroke()}
+    ctx.font='700 13px "Noto Serif TC",serif';ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(r.name).width+18,y=p.y-46;
+    ctx.fillStyle='rgba(12,18,40,.78)';RR(p.x-w/2,y-11,w,22,11);ctx.fill();ctx.fillStyle='#FFF';ctx.fillText(r.name,p.x,y+1)}}
+function findResident(i){document.querySelector('.stage').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});const[a,b]=camBounds();camTarget=clamp(resPos(i).x-viewW/2,a,b);HL={i,until:performance.now()+7000}}
+let rcLast=null;
+function openRes(i){const r=RESIDENTS[i],rc=$('rcard');rc.style.setProperty('--qc',r.color);
+  $('rc-date').textContent=`城市的第 ${STORY_DAY} 天・第 ${CH+1} 篇`;$('rc-theme').innerHTML=`城裡的人　<b>${r.name}</b>`;
+  const m=$('rc-mark');m.textContent=r.glyph;m.classList.add('glyph-mark');$('rc-t').textContent=r.chapters[CH];$('rc-note').textContent=`今天在：${RES_WHERE(i)}。明天，故事會繼續。`;
+  rcLast=document.activeElement;rc.hidden=false;document.documentElement.style.overflow='hidden';setTimeout(()=>{try{$('rc-close').focus({preventScroll:true})}catch(_){}} ,50)}
+function closeRes(){const rc=$('rcard');if(rc.hidden)return;rc.hidden=true;if(!CALM)document.documentElement.style.overflow='';if(rcLast&&rcLast.focus)rcLast.focus({preventScroll:true})}
+$('rc-x').addEventListener('click',closeRes);$('rc-close').addEventListener('click',closeRes);$('rcard').addEventListener('click',e=>{if(e.target===$('rcard'))closeRes()});
+$('rc-more').addEventListener('click',()=>{closeRes();document.querySelector('.residents').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})});
+
+/* ═════════ 5. 節日的城市 ═════════ */
+function drawFestBack(){
+  if(FK==='xmas'){const x=548,y=G;ctx.fillStyle=sh('#2F7A4A',.45);for(let k=0;k<3;k++){const w=44-k*10,top=y-30-k*24;ctx.beginPath();ctx.moveTo(x,top-26);ctx.lineTo(x+w/2,top+8);ctx.lineTo(x-w/2,top+8);ctx.fill()}
+    ctx.fillStyle=sh('#6E4B3A',.4);ctx.fillRect(x-3,y-22,6,22);
+    for(let k=0;k<14;k++){const a=k*2.4,lx=x+Math.sin(a)*(18-k),ly=y-28-k*5.5;const on=Math.sin(T*3+k)>0;ctx.fillStyle=on?PAL[k%6]:'rgba(255,255,255,.3)';C(lx,ly,1.8);ctx.fill();if(on&&N>.2)glow(lx,ly,8,R(PAL[k%6]),.5*N)}
+    ctx.fillStyle='#FFE27A';sparkle(x,y-112,3.2);glow(x,y-112,20,[255,226,122],.6)}
+  if(FK==='qixi'&&N>.3){const a={x:camX+viewW*.3,y:90},b={x:camX+viewW*.7,y:80};for(const s of [a,b]){glow(s.x,s.y,24,[220,230,255],.7*N);ctx.fillStyle='#FFF';sparkle(s.x,s.y,3.5)}
+    ctx.strokeStyle=`rgba(255,255,255,${.25*N})`;ctx.lineWidth=1.2;ctx.setLineDash([3,6]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo((a.x+b.x)/2,40,b.x,b.y);ctx.stroke();ctx.setLineDash([])}}
+function drawFestFront(){
+  if(FK==='peace'){for(let k=0;k<10;k++){const x=330+k*20,y=G+22,fl=Math.sin(T*8+k)*.8;ctx.fillStyle='#F4EFE6';ctx.fillRect(x-2,y-8,4,8);glow(x,y-11,14,[255,210,140],.55+.15*N);ctx.fillStyle='#FFD37A';ctx.beginPath();ctx.ellipse(x+fl*.4,y-11,1.6,3,0,0,Math.PI*2);ctx.fill()}}
+  if(FK==='midautumn'){ctx.fillStyle=sh('#3A3F58',.2);ctx.fillRect(1010,G+8,26,6);ctx.fillRect(1014,G+14,2,8);ctx.fillRect(1030,G+14,2,8);if(N>.2)glow(1023,G+8,26,[255,140,60],.5*N);
+    person(1000,G+22,sh('#4E9FE0',.3),0,false,.95);person(1048,G+22,sh('#E87FAE',.3),0,false,.9)}}
+
 /* ═════════ 1. 日記星星 ═════════ */
 const STAR_BIRTH={};let starHov=null,myStars=[],starKey='';
 function hash32(str){let h=2166136261;for(const ch of str){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
@@ -1178,7 +1386,7 @@ function calmTick(){if(!CALM||!calm||!calm.started||calm.done)return;const now=p
 $('calm-open').addEventListener('click',enterCalm);
 $('calm-x').addEventListener('click',exitCalm);$('calm-back').addEventListener('click',exitCalm);
 $('calm-pick').addEventListener('click',e=>{const b=e.target.closest('[data-min]');if(b)startCalm(+b.dataset.min)});
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('scard').hidden){closeStar();return}if(CALM)exitCalm()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('rcard').hidden){closeRes();return}if(!$('scard').hidden){closeStar();return}if(CALM)exitCalm()}});
 
 resize();
 {const[a,b]=camBounds();camX=clamp(LM[FEATURED].cx-viewW/2,a,b)}
