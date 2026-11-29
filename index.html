@@ -220,6 +220,8 @@ html.calm-lock,html.calm-lock body{overflow:hidden;overscroll-behavior:none;back
 .rs-cap{position:absolute;left:10px;bottom:8px;background:rgba(10,14,32,.62);color:#F5EFE2;font-size:12px;letter-spacing:.04em;padding:3px 10px;border-radius:999px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);pointer-events:none}
 .res-scene::after{content:"在城市裡找 →";position:absolute;right:10px;bottom:8px;font-size:11px;color:#F5EFE2;background:rgba(10,14,32,.45);padding:2px 9px;border-radius:999px;opacity:0;transition:opacity .2s}
 .res-scene:hover::after{opacity:1}
+.rc-scene{width:100%;height:clamp(130px,22vh,170px);margin:12px 0 6px;border-radius:12px;border-color:rgba(255,255,255,.15)}
+.rc-scene .rs-cap{font-family:var(--f-ui)}
 .nav{display:flex;gap:8px;overflow-x:auto;padding-block:14px;scrollbar-width:none}
 .nav button{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 16px 7px 12px;font-family:var(--f-display);font-weight:600;letter-spacing:.1em}
 .nav button i{width:12px;height:12px;border-radius:50%}
@@ -345,7 +347,7 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
     <button class="qc-x" id="rc-x" type="button" aria-label="關閉">×</button>
     <p class="qc-date fx" id="rc-date"></p>
     <p class="qc-theme fx" id="rc-theme"></p>
-    <div class="qc-mark fx" id="rc-mark" aria-hidden="true"></div>
+    <div class="res-scene rc-scene fx" id="rc-scene" role="button" tabindex="0"><canvas data-i="0" aria-hidden="true"></canvas><span class="rs-cap" id="rc-cap"></span></div>
     <blockquote class="fx" id="rc-t"></blockquote>
     <p class="qc-src fx" id="rc-note"></p>
     <div class="qc-btns fx"><button type="button" id="rc-more">看之前的故事</button><button type="button" id="rc-close">回到城市</button></div>
@@ -1425,13 +1427,15 @@ function drawResMark(){const now=performance.now();const list=[];if(resHov>=0)li
     ctx.font='700 13px "Noto Serif TC",serif';ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(r.name).width+18,y=p.y-46;
     ctx.fillStyle='rgba(12,18,40,.78)';RR(p.x-w/2,y-11,w,22,11);ctx.fill();ctx.fillStyle='#FFF';ctx.fillText(r.name,p.x,y+1)}}
 function findResident(i){document.querySelector('.stage').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});const[a,b]=camBounds();camTarget=clamp(resPos(i).x-viewW/2,a,b);HL={i,until:performance.now()+7000}}
-let rcLast=null;
+let rcLast=null,rcIdx=0;
 function openRes(i){const r=RESIDENTS[i],rc=$('rcard');rc.style.setProperty('--qc',r.color);
   $('rc-date').textContent=`城市的第 ${STORY_DAY} 天・第 ${CH+1} 篇`;$('rc-theme').innerHTML=`城裡的人　<b>${r.name}</b>`;
-  const m=$('rc-mark');m.textContent=r.glyph;m.classList.add('glyph-mark');$('rc-t').textContent=r.chapters[CH];$('rc-note').textContent=`今天在：${RES_WHERE(i)}。明天，故事會繼續。`;
+  $('rc-t').textContent=r.chapters[CH];$('rc-note').textContent='明天，故事會繼續。';$('rc-cap').textContent=`今天在：${RES_WHERE(i)}`;$('rc-scene').setAttribute('aria-label',`在城市裡找${r.name}：今天在${RES_WHERE(i)}`);
+  const rs=scenes.find(x=>x.cv.parentElement.id==='rc-scene');if(rs){rs.i=i;rs.drawn=false;rs.vis=true}rcIdx=i;
   rcLast=document.activeElement;rc.hidden=false;document.documentElement.style.overflow='hidden';setTimeout(()=>{try{$('rc-close').focus({preventScroll:true})}catch(_){}} ,50)}
 function closeRes(){const rc=$('rcard');if(rc.hidden)return;rc.hidden=true;if(!CALM)document.documentElement.style.overflow='';if(rcLast&&rcLast.focus)rcLast.focus({preventScroll:true})}
-$('rc-x').addEventListener('click',closeRes);$('rc-close').addEventListener('click',closeRes);$('rcard').addEventListener('click',e=>{if(e.target===$('rcard'))closeRes()});
+$('rc-x').addEventListener('click',closeRes);
+$('rc-scene').addEventListener('click',()=>{closeRes();findResident(rcIdx)});$('rc-scene').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();closeRes();findResident(rcIdx)}});$('rc-close').addEventListener('click',closeRes);$('rcard').addEventListener('click',e=>{if(e.target===$('rcard'))closeRes()});
 $('rc-more').addEventListener('click',()=>{closeRes();document.querySelector('.residents').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})});
 
 /* ═════════ 8. 晚安城市 ═════════ */
