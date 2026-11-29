@@ -46,6 +46,8 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .clock{position:absolute;right:max(12px,env(safe-area-inset-right,0px));bottom:12px;display:flex;align-items:center;gap:8px;background:var(--overlay);color:var(--overlay-ink);padding:6px 8px 6px 14px;border-radius:999px;font-size:13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-variant-numeric:tabular-nums}
 .clock input{width:min(34vw,180px);accent-color:#F2B33D}
 .clock button{background:transparent;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:2px 10px;color:var(--overlay-ink)}
+.clock button,.clock label{white-space:nowrap}
+@media (max-width:760px){.clock{flex-wrap:wrap;justify-content:center;border-radius:18px;row-gap:8px}.clock input{width:min(48vw,200px)}}
 .hint{position:absolute;left:max(12px,env(safe-area-inset-left,0px));bottom:12px;background:var(--overlay);color:var(--overlay-ink);font-size:12px;padding:6px 12px;border-radius:999px;max-width:46%}
 
 .sq{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);width:min(780px,calc(100% - 48px));margin:0;text-align:center;color:#F6F0E3;padding:10px 22px 8px;isolation:isolate;text-shadow:0 1px 10px rgba(0,0,0,.65);animation:sqin 2.4s ease both}
@@ -1167,6 +1169,12 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 
 /* ═════════ 城市動畫 ═════════ */
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* 當機保護：上次載入後不到 20 秒就中斷（多半是手機記憶體不足），今天改用輕量模式 */
+const COARSE=matchMedia('(pointer: coarse)').matches;
+let LITE=false;try{const lt=localStorage.getItem('cv.lite');const bt=localStorage.getItem('cv.boot');
+  if(lt===TODAY)LITE=true;else if(bt&&Date.now()-(+bt)<60000){LITE=true;localStorage.setItem('cv.lite',TODAY)}
+  localStorage.setItem('cv.boot',String(Date.now()));setTimeout(()=>{try{localStorage.removeItem('cv.boot')}catch(e){}},20000);
+  addEventListener('pagehide',()=>{try{localStorage.removeItem('cv.boot')}catch(e){}})}catch(e){}
 const cv=$('city'),ctx=cv.getContext('2d');
 const WW=1600,WH=700,G=470,W0=G+28;
 const LM=[{cx:150,hw:135,ly:G-318},{cx:420,hw:150,ly:G-340},{cx:680,hw:95,ly:G-376},{cx:930,hw:130,ly:G-396},{cx:1180,hw:135,ly:G-322},{cx:1420,hw:150,ly:G-214}];
@@ -1225,8 +1233,8 @@ function resize(){
   const want=cssW*WH/WW, minH=Math.min(440,innerHeight*.62), maxH=Math.max(minH,innerHeight*.8);
   cssH=CALM?Math.round(stage.getBoundingClientRect().height||innerHeight):Math.round(clamp(want,minH,maxH));
   cv.style.height=cssH+'px';
-  dpr=Math.min(2,devicePixelRatio||1);
-  cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);
+  dpr=Math.min(LITE?1:COARSE?1.5:2,devicePixelRatio||1);
+  const nw=Math.round(cssW*dpr),nh=Math.round(cssH*dpr);if(cv.width!==nw)cv.width=nw;if(cv.height!==nh)cv.height=nh;
   scale=cssH/WH;viewW=cssW/scale;clampCam();
 }
 function camBounds(){return viewW>=WW?[(WW-viewW)/2,(WW-viewW)/2]:[0,WW-viewW]}
@@ -1421,10 +1429,14 @@ function drawWalkers(dt){
     if(w.x<camX-20||w.x>camX+viewW+20)continue;const y=G+18;person(w.x,y,sh(w.c,.35),w.ph,true,w.s);
     if(WEATHER==='rain'&&!w.pair){ctx.fillStyle=sh(w.c,.2);ctx.beginPath();ctx.arc(w.x,y-26,10,Math.PI,0);ctx.fill();ctx.strokeStyle=sh('#3A3F58',.2);ctx.lineWidth=1;L(w.x,y-26,w.x,y-16)}}
 }
+const reflCv=document.createElement('canvas'),reflCtx=reflCv.getContext('2d');
 function reflect(){
-  const px=scale*dpr,s=3,Rh=WH-W0;
+  const px=scale*dpr,s=LITE?6:3,Rh=WH-W0;
+  const top=Math.floor((W0-Rh)*px),hh=Math.ceil(Rh*px);
+  if(reflCv.width!==cv.width)reflCv.width=cv.width;if(reflCv.height!==hh)reflCv.height=hh;
+  reflCtx.clearRect(0,0,reflCv.width,hh);reflCtx.drawImage(cv,0,top,cv.width,hh,0,0,cv.width,hh);
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=.42;
-  for(let i=0;i<Rh;i+=s){const sy=(W0-i-s)*px,dy=(W0+i)*px;if(sy<0)break;const off=Math.sin(T*1.6+i*.22)*(1+i*.035)*px;ctx.drawImage(cv,0,sy,cv.width,s*px,off,dy,cv.width,s*px+1)}
+  for(let i=0;i<Rh;i+=s){const sy=(Rh-i-s)*px,dy=(W0+i)*px;if(sy<0)break;const off=LITE?0:Math.sin(T*1.6+i*.22)*(1+i*.035)*px;ctx.drawImage(reflCv,0,sy,reflCv.width,s*px,off,dy,cv.width,s*px+1)}
   ctx.restore();
   const g=ctx.createLinearGradient(0,W0,0,WH);const wc=mixc(mixc(SKYB,[40,80,120],.5),[8,14,36],N*.7);g.addColorStop(0,rgba(wc,.45));g.addColorStop(1,rgba(mixc(wc,[6,10,28],.5),.88));
   ctx.fillStyle=g;ctx.fillRect(camX-4,W0,viewW+8,WH-W0);
@@ -1641,8 +1653,8 @@ function drawScene(sc,t){const c=sc.c,W=sc.W,GY=104,cx=W/2,n=SN,type=RES_SCENE(s
     const catx=shx-18-Math.sin(t*1.2)*6;mCat(c,catx,GY+8,t*1.5,Math.cos(t*.6)>=0?1:-1,1.2)}
 }
 let sceneLast=0;
-function drawScenes(now){if(!scenes.length)return;if(RM&&now-sceneLast<1000)return;sceneLast=now;SN=N;const t=now/1000;
-  for(const sc of scenes){if(!sc.vis&&sc.drawn)continue;sc.drawn=true;const w=sc.cv.clientWidth,h=sc.cv.clientHeight;if(!w||!h)continue;const d=Math.min(2,devicePixelRatio||1);
+function drawScenes(now){if(!scenes.length)return;if(now-sceneLast<((RM||LITE)?1000:33))return;sceneLast=now;SN=N;const t=now/1000;
+  for(const sc of scenes){if(!sc.vis&&sc.drawn)continue;sc.drawn=true;const w=sc.cv.clientWidth,h=sc.cv.clientHeight;if(!w||!h)continue;const d=Math.min(LITE?1:COARSE?1.5:2,devicePixelRatio||1);
     if(sc.w!==w||sc.h!==h){sc.w=w;sc.h=h;sc.cv.width=Math.round(w*d);sc.cv.height=Math.round(h*d)}const k=sc.cv.height/130;sc.W=sc.cv.width/k;sc.c.setTransform(k,0,0,k,0,0);
     try{drawScene(sc,t)}catch(e){if(!drawScenes.warned){drawScenes.warned=1;console.error(e)}}}}
 
