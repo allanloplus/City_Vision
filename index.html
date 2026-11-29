@@ -158,6 +158,62 @@ html.calm-lock,html.calm-lock body{overflow:hidden;overscroll-behavior:none;back
 .prev ol{margin:8px 0 0;padding-left:1.6em;font-family:var(--f-story);font-size:15px;line-height:1.8;color:var(--paper-ink)}
 .prev li{margin-bottom:6px}
 .qc-mark.glyph-mark{font-size:44px;line-height:1;margin-top:12px;width:72px;height:72px;display:grid;place-items:center;border-radius:50%;border:2px solid var(--qc);color:var(--qc)}
+@keyframes toastin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* 8. 晚安 */
+.sq-night{margin:0 0 10px;animation:toastin 2s ease both}
+.nn-t{margin:0;font-family:var(--f-display);font-weight:900;font-size:clamp(17px,2vw,21px);letter-spacing:.3em;color:#FFE3A8}
+.nn-s{margin:2px 0 0;font-family:var(--f-story);font-size:14px;color:#D9DDF0}
+.stage.calm .toast{display:none}
+/* 9. 陪伴 toast */
+.toast{position:absolute;left:max(12px,env(safe-area-inset-left,0px));bottom:56px;z-index:4;display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;max-width:min(520px,calc(100% - 24px));background:rgba(10,14,32,.78);color:#F5EFE2;border:1px solid rgba(255,214,140,.5);border-radius:14px;padding:10px 12px 10px 16px;font-size:14px;box-shadow:0 0 24px rgba(255,190,90,.25);animation:toastin .8s ease both;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.toast b{color:#FFD38A;font-weight:600;margin:0 2px}
+.toast button{background:transparent;border:1px solid rgba(245,239,226,.45);color:#F5EFE2;border-radius:999px;padding:2px 12px;font-size:13px}
+.toast .tx{border:0;font-size:18px;line-height:1;padding:2px 6px;opacity:.75}
+@media (max-width:760px){.toast{position:absolute;top:10px;bottom:auto}}
+/* 7. 心事信箱 */
+.mailbox{margin-top:44px}
+.mail-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:760px){.mail-wrap{grid-template-columns:minmax(0,1fr)}}
+.mail-form{display:flex;flex-direction:column;gap:10px}
+.mail-form textarea{min-height:150px}
+.primary:disabled{opacity:.5;cursor:wait}
+.mail-empty{border:1px dashed var(--line);border-radius:12px;padding:16px 18px;color:var(--muted);font-size:14px;line-height:1.8}
+.mail-empty p{margin:0}
+.letter{background:var(--paper);color:var(--paper-ink);border:1px solid var(--paper-edge);border-radius:6px;padding:18px 20px 14px;box-shadow:0 14px 28px -22px rgba(40,28,18,.6);display:flex;flex-direction:column;gap:8px}
+.letter.fresh{animation:qrise .8s ease both}
+.letter .eyebrow{color:var(--postmark);margin:0}
+.letter-t{margin:0;font-family:var(--f-story);font-size:18px;line-height:1.9}
+.letter-q{font-size:13px;color:var(--postmark)}
+.letter-q summary{cursor:pointer}
+.letter-q p{margin:6px 0 0;font-family:var(--f-story);font-size:15px;color:var(--paper-ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.mail-help{background:var(--surface);border:1px solid var(--accent);border-radius:10px;padding:12px 14px;color:var(--ink);font-size:14px;line-height:1.7}
+.mail-help p{margin:4px 0 0}
+.mail-help strong{color:var(--accent);font-size:16px}
+.mail-hist{margin-top:14px}
+.mail-hist ol{list-style:none;padding-left:0}
+.mail-hist li{border-bottom:1px dashed var(--line);padding:8px 0;font-size:14px;color:var(--ink);font-family:var(--f-story);overflow-wrap:anywhere}
+.mh-d{display:block;font-family:var(--f-ui);font-size:12px;color:var(--muted)}
+/* 6. 心情天氣月曆 */
+.mcal{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 14px 10px}
+.mc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.mc-title{font-family:var(--f-display);font-weight:600;letter-spacing:.1em;font-size:15px}
+.mc-nav{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;width:30px;height:30px;font-size:18px;line-height:1}
+.mc-week,.mc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.mc-week span{text-align:center;font-size:11px;color:var(--muted)}
+.mc-day{position:relative;aspect-ratio:1;border:1px solid transparent;border-radius:10px;background:var(--surface-2);padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0}
+.mc-day:disabled{cursor:default;background:transparent}
+.mc-day.visited:disabled{background:var(--surface-2)}
+.mc-day.is-today{border-color:var(--ink)}
+.mc-day.sel{box-shadow:0 0 0 2px var(--accent)}
+.mc-n{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1}
+.mc-m{display:grid;place-items:center;width:min(24px,70%);aspect-ratio:1;border-radius:50%;color:#1E1A2E;font-family:var(--f-display);font-size:11px;font-weight:900;line-height:1}
+.mc-m.rainbow{background:conic-gradient(#E5553F,#F2B33D,#3FB8A6,#4E9FE0,#8A7FD8,#E5553F)}
+.mc-dot{width:7px;height:7px;border-radius:50%}
+.mc-sum{margin:10px 2px 4px;font-size:13px;color:var(--muted)}
+.mc-detail{border-top:1px dashed var(--line);margin-top:6px;padding-top:8px}
+.mc-detail p{margin:0 0 8px;font-family:var(--f-story);font-size:15px;line-height:1.7;overflow-wrap:anywhere}
+.mc-detail i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.mc-detail span{font-family:var(--f-ui);font-size:12px;color:var(--muted);margin-right:8px}
 .nav{display:flex;gap:8px;overflow-x:auto;padding-block:14px;scrollbar-width:none}
 .nav button{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 16px 7px 12px;font-family:var(--f-display);font-weight:600;letter-spacing:.1em}
 .nav button i{width:12px;height:12px;border-radius:50%}
@@ -304,6 +360,7 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
 <section class="stage" aria-label="城市全景動畫">
   <canvas id="city" role="img" aria-label="一座有摩天輪、風箏廣場、玻璃燈塔、勇氣之塔、花園與老街的城市，隨著真實時間從清晨走到夜晚。"></canvas>
   <button type="button" class="calm-open" id="calm-open"><span class="calm-dot" aria-hidden="true"></span>在河邊坐一下</button>
+  <div class="toast" id="toast" role="status" hidden></div>
   <figure class="sq" id="sq" aria-labelledby="sq-h"></figure>
   <div class="hint" id="hint">點建築看故事、點星星讀日記、點名言看卡片。左右拖曳可以走走看。</div>
   <div class="clock">
@@ -352,6 +409,19 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
       <div class="grid res-grid" id="res"></div>
     </section>
 
+    <section class="mailbox" aria-labelledby="mail-h">
+      <div class="sec-h"><h2 id="mail-h">心事信箱</h2><p>寫給城裡的人，會有人回信。信只存在你這台裝置上。</p></div>
+      <div class="mail-wrap">
+        <form id="mail-form" class="mail-form">
+          <label for="mail-text" class="eyebrow">有什麼心事，想寫給這座城市？</label>
+          <textarea id="mail-text" maxlength="500" placeholder="例如：最近工作好累，覺得自己做什麼都不夠好。"></textarea>
+          <div class="row"><span class="saved" id="mail-msg" aria-live="polite"></span><button class="primary" type="submit">投進信箱</button></div>
+        </form>
+        <div class="mail-side" id="mail-side"></div>
+      </div>
+      <details class="prev mail-hist" id="mail-hist" hidden></details>
+    </section>
+
     <div class="lower">
       <section aria-labelledby="notice-h">
         <div class="sec-h"><h2 id="notice-h">市政公告</h2><p id="notice-date"></p></div>
@@ -369,11 +439,12 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
           <textarea id="diary-text" maxlength="300" placeholder="例如：捷運上有人讓位給抱小孩的爸爸，他笑得好開心。"></textarea>
           <div class="row"><span class="saved" id="saved" aria-live="polite"></span><button class="primary" type="submit">收進今天</button></div>
         </form>
+        <div class="mcal" id="mcal"></div>
         <ul class="entries" id="entries"></ul>
         <p class="empty" id="empty">還沒有日記。寫下第一件讓你想起這座城市的小事吧。</p>
         <div class="backup">
           <h3>備份與載入</h3>
-          <p>日記只存在這個瀏覽器裡。換電腦、換手機或清除瀏覽資料之前，先下載一份備份檔；之後在任何裝置上載入，日記就會回來。重複的日記會自動略過。</p>
+          <p>日記、星星與心事信箱的信只存在這個瀏覽器裡。換電腦、換手機或清除瀏覽資料之前，先下載一份備份檔；之後在任何裝置上載入，日記就會回來。重複的日記會自動略過。</p>
           <div class="btns">
             <button class="ghost" type="button" id="bk-export">下載備份檔</button>
             <button class="ghost" type="button" id="bk-copy">複製備份文字</button>
@@ -663,7 +734,14 @@ const NIGHT_EVENT=FK==='lantern'?'lanterns':(FK==='newyear'||FK==='cny'||WEEKEND
 
 let visits=store.get('cv.visits',[]);
 if(!Array.isArray(visits))visits=[];
-if(!visits.includes(TODAY)){visits.push(TODAY);store.set('cv.visits',visits)}
+const NEW_VISIT=!visits.includes(TODAY);if(NEW_VISIT){visits.push(TODAY);store.set('cv.visits',visits)}
+/* ───────── 9. 陪伴你的城市 ───────── */
+const COMP=[{t:'bench',x:300,name:'河堤邊的一張長椅'},{t:'tree',x:522,name:'一棵小樹'},{t:'pot',x:598,name:'一盆紅色的花'},{t:'mailbox',x:765,name:'一對紅綠郵筒'},
+{t:'bike',x:1032,name:'一台停著的腳踏車'},{t:'lamp',x:28,name:'一盞掛著小旗子的路燈'},{t:'tree',x:334,name:'第二棵小樹'},{t:'bowl',x:1512,name:'橘子專用的小碗'},
+{t:'pot2',x:1008,name:'一盆向日葵'},{t:'bench',x:1262,name:'花園旁的另一張長椅'},{t:'lamp',x:575,name:'風箏廣場邊的路燈'},{t:'board',x:1290,name:'一塊社區公告欄'}];
+const VISIT_N=visits.length;
+
+
 let streak=0;{const s=new Set(visits);const d=new Date(NOW);while(s.has(keyOf(d))){streak++;d.setDate(d.getDate()-1)}}
 let moved=store.get('cv.moved',{});if(typeof moved!=='object'||!moved)moved={};
 const movedKey=vi=>TODAY+':'+vi;
@@ -676,7 +754,7 @@ function renderMeta(){let sk=0;{const s=new Set(visits);const d=new Date(NOW);wh
 $('meta').innerHTML=`<b>${NOW.getFullYear()} 年 ${NOW.getMonth()+1} 月 ${NOW.getDate()} 日　星期${WEEK[NOW.getDay()]}</b><br>
 <span class="birth">烏托邦城市創造日：2026/11/29${CITY_AGE>0?`・今天是城市的第 ${CITY_AGE} 天`:''}</span><br>
 今日天氣 ${WEATHER_TXT}・${TEMP}°C　今日主題「${VALUES[FEATURED].name}」<br>
-你第 ${visits.length} 天來看這座城市${sk>1?`，已連續 ${sk} 天`:''}`}
+你第 ${visits.length} 天來看這座城市${sk>1?`，已連續 ${sk} 天`:''}・城市因為你多了 ${Math.min(visits.length,COMP.length)} 樣東西`}
 renderMeta();
 
 /* 今日頭條 */
@@ -829,6 +907,60 @@ $('res').innerHTML=RESIDENTS.map((r,i)=>`<article class="card res-card">
 </article>`).join('');
 $('res').addEventListener('click',e=>{const b=e.target.closest('[data-find]');if(b)findResident(+b.dataset.find)});
 
+/* ───────── 7. 心事信箱 ───────── */
+const LETTER_CAT=[['crisis',/想死|自殺|不想活|活不下去|結束生命|輕生|傷害自己/],['tired',/累|疲|撐不|好忙|沒力|睡不好|失眠|倦/],['sad',/難過|哭|傷心|心痛|失去|想念|分手|心碎/],
+['afraid',/怕|不安|焦慮|擔心|緊張|恐懼|慌/],['lonely',/孤單|寂寞|一個人|沒有人|沒朋友|孤獨/],['work',/工作|老闆|主管|失業|考試|壓力|業績|面試|同事|加班/]];
+const REPLIES={
+tired:[['阿月姨','累了就坐下來吧。湯圓我幫你留一碗，不用急著吃完，也不用急著好起來。'],['阿福伯','我送了四十年報紙，學到一件事：再長的路，也是一步一步走完的。今天走到這裡，已經很好了。'],
+['燈塔守夜人','今晚我替你醒著。你只要負責睡覺，城市我會看好。'],['小宇與阿公','阿公說，泡泡吹太用力會破掉，要輕輕的。小宇說：那你今天也要輕輕的。']],
+sad:[['阿月姨','想哭就哭吧，眼淚跟湯一樣，是熱的。哭完了，記得來吃點東西。'],['阿福伯','我也失去過很重要的人。後來我發現，想念不會消失，但它會慢慢變成一種溫柔。'],
+['橘子（阿月姨代筆）','橘子今天在你的信上睡著了。阿月姨說，牠大概是想陪你。'],['燈塔守夜人','再暗的夜，燈塔都會亮。你不用馬上好起來，只要記得，這裡有光。']],
+afraid:[['阿福伯','那年颱風把河堤淹了，我也很怕。後來我學會：怕的時候，就先做好眼前那一件小事。'],['小宇與阿公','小宇第一次騎腳踏車也很怕。阿公說：「我在後面。」你不知道我什麼時候放手，但你其實一直都可以。'],
+['阿月姨','擔心的事，大部分都不會發生。真的發生了，這條街的人會陪你一起面對。'],['燈塔守夜人','害怕的時候，就朝著光的方向走。不用看很遠，看得到下一步就夠了。']],
+lonely:[['阿月姨','一個人的時候，就來攤子坐坐。不用說話，我會多放兩顆湯圓。'],['橘子（阿福伯代筆）','橘子選了你。牠每天都會在屋頂上，等你回來。'],
+['阿福伯','我每天清晨都在河堤。如果你也睡不著，可以來一起走，不說話也沒關係。'],['小宇與阿公','小宇說，他願意分你一半的泡泡水。阿公說，這是他最大的誠意了。']],
+work:[['阿月姨','我年輕時也被辭退過。後來才知道，那不是結束，只是換一條路走。'],['阿福伯','工作是為了生活，不是生活為了工作。今天下班後，記得抬頭看看天空。'],
+['燈塔守夜人','你做得已經夠多了。剩下的，明天的你會接手。今晚，先休息。'],['小宇與阿公','阿公說，他放牛的時候也常被罵。後來，那些牛都很喜歡他。慢慢來，你也會被看見的。']],
+other:[['阿月姨','謝謝你願意寫信來。說出來的心事，就輕了一半。另一半，我幫你放進湯圓裡煮掉。'],['阿福伯','你的信我讀了兩遍。不管是什麼事，明天清晨的河堤，還是一樣會很好看。'],
+['燈塔守夜人','我把你的信放在燈塔最高的地方，讓光每轉一圈，就照到它一次。'],['小宇與阿公','小宇幫你吹了一個很大的泡泡，說要把你的煩惱裝進去，讓它飛走。']],
+crisis:[['燈塔守夜人','謝謝你願意說出來。你很重要，現在的你，值得被好好陪著。請現在就打給願意聽你說話的人，你不必一個人撐著。']]};
+const HELP_HTML=`<div class="mail-help"><b>現在就可以找人說說話（台灣）</b><p>安心專線 <strong>1925</strong>（24 小時、免付費）・生命線 <strong>1995</strong>・張老師 <strong>1980</strong></p><p>如果有立即的危險，請撥 <strong>119</strong>，或請身邊的人陪你。</p></div>`;
+let letters=store.get('cv.letters',[]);if(!Array.isArray(letters))letters=[];
+const escT=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hashS(str){let h=2166136261;for(const ch of str){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function replyHTML(L,fresh){const help=L.c==='crisis'?HELP_HTML:'';
+  return `<article class="letter${fresh?' fresh':''}"><p class="eyebrow">回信・${escT(L.d)}</p><p class="letter-t">${escT(L.text)}</p><p class="sign">—— ${escT(L.who)}</p>${help}
+  <details class="letter-q"><summary>你寫的信</summary><p>${escT(L.q)}</p></details></article>`}
+function renderMail(){const side=$('mail-side');const last=letters[letters.length-1];
+  side.innerHTML=last?replyHTML(last,false):`<div class="mail-empty"><p class="eyebrow">回信會出現在這裡</p><p>寫什麼都可以：累了、想念誰、害怕明天，或只是今天有點悶。城裡的人會讀你的信，然後回你一封。</p></div>`;
+  const h=$('mail-hist');if(letters.length>1){h.hidden=false;h.innerHTML=`<summary>之前的信（${letters.length-1} 封）</summary><ol>${letters.slice(0,-1).reverse().map(L=>`<li><span class="mh-d">${escT(L.d)}</span>你寫：${escT(L.q.length>40?L.q.slice(0,40)+'…':L.q)}<br>${escT(L.who)} 回：${escT(L.text)}</li>`).join('')}</ol>`}else h.hidden=true}
+renderMail();
+$('mail-form').addEventListener('submit',e=>{e.preventDefault();const q=$('mail-text').value.trim();if(!q){$('mail-msg').textContent='先寫下一點點心事，再投進信箱。';return}
+  const cat=(LETTER_CAT.find(([,re])=>re.test(q))||['other'])[0],pool=REPLIES[cat],r=pool[hashS(q+TODAY)%pool.length];
+  const L={id:Date.now().toString(36),d:TODAY,q,c:cat,who:r[0],text:r[1]};
+  $('mail-text').value='';$('mail-msg').textContent='信件寄出中……';const btn=e.submitter||$('mail-form').querySelector('button');btn.disabled=true;
+  if(cat==='crisis'){$('mail-side').innerHTML=HELP_HTML}
+  setTimeout(()=>{letters.push(L);const ok=store.set('cv.letters',letters);renderMail();$('mail-side').innerHTML=replyHTML(L,true);btn.disabled=false;
+    $('mail-msg').textContent=ok?`${L.who.replace(/（.*）/,'')}回信了。`:'回信了。這個瀏覽器不允許儲存，關掉頁面後信會消失。'},cat==='crisis'?300:1800)});
+
+/* ───────── 6. 心情天氣月曆 ───────── */
+const MOOD_C=['#F2B33D','#8FC9B9','#A9B3C6','#6F9BD1','#8A7FD8',''];const MOOD_S=['晴','風','雲','雨','雷','虹'];
+let calY=NOW.getFullYear(),calM=NOW.getMonth(),calSel=null;
+function renderCal(){const el=$('mcal');if(!el)return;const ym=`${calY}-${pad(calM+1)}`;
+  const start=new Date(calY,calM,1).getDay(),days=new Date(calY,calM+1,0).getDate(),byDay={},vset=new Set(visits),count=[0,0,0,0,0,0];
+  for(const e of diary)if(e.d.startsWith(ym))(byDay[e.d]=byDay[e.d]||[]).push(e);
+  let cells='';for(let i=0;i<start;i++)cells+='<span class="mc-empty" aria-hidden="true"></span>';
+  for(let d=1;d<=days;d++){const k=`${ym}-${pad(d)}`,es=byDay[k]||[],wm=es.filter(e=>MOOD_S[e.m]),last=wm[wm.length-1];if(last)count[last.m]++;
+    const mood=last?`<b class="mc-m${last.m===5?' rainbow':''}" style="${last.m===5?'':'background:'+MOOD_C[last.m]}">${MOOD_S[last.m]}</b>`:(es.length?`<i class="mc-dot" style="background:${VALUES[es[es.length-1].v].color}"></i>`:'');
+    cells+=`<button type="button" class="mc-day${k===TODAY?' is-today':''}${vset.has(k)?' visited':''}${calSel===k?' sel':''}" data-day="${k}"${es.length?'':' disabled'} aria-label="${calM+1} 月 ${d} 日${last?'，心情'+MOODS[last.m]:''}${es.length?'，'+es.length+' 則日記':''}"><span class="mc-n">${d}</span>${mood}</button>`}
+  const sum=count.map((c,i)=>c?`${MOODS[i]} ${c} 天`:'').filter(Boolean).join('、');
+  const det=calSel&&byDay[calSel]?`<div class="mc-detail">${byDay[calSel].map(e=>`<p><i style="background:${VALUES[e.v].color}"></i><span>${esc(e.d.slice(5).replace('-','/'))} ${esc(e.at||'')}・${VALUES[e.v].name}${MOODS[e.m]?'・'+MOODS[e.m]:''}</span>${esc(e.t)}</p>`).join('')}</div>`:'';
+  el.innerHTML=`<div class="mc-head"><button type="button" class="mc-nav" data-nav="-1" aria-label="上個月">‹</button><span class="mc-title">${calY} 年 ${calM+1} 月的心情天氣</span><button type="button" class="mc-nav" data-nav="1" aria-label="下個月">›</button></div>
+  <div class="mc-week" aria-hidden="true">${[...'日一二三四五六'].map(w=>`<span>${w}</span>`).join('')}</div><div class="mc-grid">${cells}</div>
+  <p class="mc-sum">${sum?`這個月：${sum}。點有顏色的日子，可以讀到那天的日記。`:'這個月還沒有心情紀錄。寫日記時選一個心情天氣，這裡就會亮起來。'}</p>${det}`}
+document.addEventListener('click',e=>{const n=e.target.closest('#mcal [data-nav]');if(n){calM+=+n.dataset.nav;if(calM<0){calM=11;calY--}if(calM>11){calM=0;calY++}calSel=null;renderCal();return}
+  const d=e.target.closest('#mcal [data-day]');if(d){calSel=calSel===d.dataset.day?null:d.dataset.day;renderCal()}});
+
 /* 導覽列 */
 $('nav').innerHTML=VALUES.map((v,i)=>`<button type="button" data-go="${i}"><i style="background:${v.color}"></i>${v.name}</button>`).join('');
 $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)goTo(+b.dataset.go,false)});
@@ -863,6 +995,7 @@ let armed=null,armTimer=0;
 function renderDiary(){
   const items=diary.slice().reverse();
   $('empty').hidden=items.length>0;
+  renderCal();
   $('star-count').textContent=items.length?`✦ 你的夜空裡有 ${items.length} 顆星星。到城市的夜空點一點，就能讀到那天寫下的話。`:'✦ 每寫下一則日記，城市的夜空就會多一顆屬於你的星星。';
   $('entries').innerHTML=items.map(e=>{const v=VALUES[e.v];const mood=MOODS[e.m]?`<span class="mood">心情・${MOODS[e.m]}</span>`:'';
     return `<li><div class="when"><i style="background:${v.color}"></i>${esc(e.d)}${e.at?' '+esc(e.at):''}・${v.name}${mood}<button type="button" class="del${armed===e.id?' armed':''}" data-del="${esc(e.id)}">${armed===e.id?'確定刪除？':'刪除'}</button></div><p>${esc(e.t)}</p></li>`}).join('');
@@ -880,7 +1013,7 @@ $('diary-form').addEventListener('submit',e=>{
   $('saved').textContent=ok?'收好了。這一句化成一盞天燈，升上城市的夜空，成為你的一顆星星。':'這個瀏覽器不允許儲存，請馬上用下方的「下載備份檔」保存。';
 });
 /* 備份與載入 */
-const backupText=()=>JSON.stringify({app:'utopia-city-diary',name:'烏托邦城市心情日記',version:1,exported:new Date().toISOString(),diary,visits,moved},null,1);
+const backupText=()=>JSON.stringify({app:'utopia-city-diary',name:'烏托邦城市心情日記',version:1,exported:new Date().toISOString(),diary,visits,moved,letters},null,1);
 $('bk-export').addEventListener('click',()=>{const txt=backupText();$('bk-text').value=txt;
   try{const url=URL.createObjectURL(new Blob([txt],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`烏托邦城市心情日記-${TODAY}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)}catch(e){}
   $('bk-msg').textContent=`已備份 ${diary.length} 則日記。如果沒看到下載的檔案，請改按「複製備份文字」，貼到記事本或寄給自己保存。`});
@@ -896,6 +1029,7 @@ function importText(txt){let data;
     const n={id:uid(),d:String(e.d||TODAY).slice(0,10),at:String(e.at||'').slice(0,5),v:validV(e.v),m:Number.isInteger(e.m)&&e.m>=0&&e.m<MOODS.length?e.m:-1,t:e.t.slice(0,300)};
     const k=n.d+'|'+n.v+'|'+n.t;if(seen.has(k)){skip++;continue}seen.add(k);diary.push(n);add++}
   if(data&&Array.isArray(data.visits)){for(const d of data.visits)if(typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&!visits.includes(d))visits.push(d);visits.sort();store.set('cv.visits',visits)}
+  if(data&&Array.isArray(data.letters)){const ks=new Set(letters.map(L=>L.d+'|'+L.q));for(const L of data.letters)if(L&&typeof L.q==='string'&&typeof L.text==='string'&&!ks.has(L.d+'|'+L.q)){letters.push({id:String(L.id||Date.now()),d:String(L.d||'').slice(0,10),q:L.q.slice(0,500),c:String(L.c||'other'),who:String(L.who||''),text:L.text});ks.add(L.d+'|'+L.q)}letters.sort((a,b)=>a.d.localeCompare(b.d));store.set('cv.letters',letters);renderMail()}
   if(data&&data.moved&&typeof data.moved==='object'){for(const k in data.moved)if(/^\d{4}-\d{2}-\d{2}:[0-5]$/.test(k))moved[k]=1;store.set('cv.moved',moved)}
   sortDiary();saveDiary();renderDiary();renderCards();renderMeta();
   $('bk-msg').textContent=`載入完成：新增 ${add} 則日記${skip?`，略過 ${skip} 則重複的`:''}。`}
@@ -1049,7 +1183,7 @@ function drawSkyline(){
   const day=mixc(SKYB,[120,138,170],.55),night=[24,31,62];
   for(const b of SKYLINE){const x=b.u+off;if(x>camX+viewW+10||x+b.w<camX-10)continue;
     const col=mixc(mixc(day,[96,112,148],b.tone*.5),night,N);ctx.fillStyle=rgba(col);ctx.fillRect(x,G-b.h,b.w,b.h);
-    if(N>.05){for(const w of b.wins){const on=w[2]<.85||Math.sin(T*.3+w[2]*40)>0;if(!on)continue;ctx.fillStyle=rgba(WARM,N*(.45+w[2]*.5));ctx.fillRect(x+w[0],G-b.h+w[1],4,5)}}
+    if(N>.05){for(const w of b.wins){const on=w[2]<.85-.62*LATE||(LATE<.5&&Math.sin(T*.3+w[2]*40)>0);if(!on)continue;ctx.fillStyle=rgba(WARM,N*(.45+w[2]*.5));ctx.fillRect(x+w[0],G-b.h+w[1],4,5)}}
     else{ctx.fillStyle='rgba(255,255,255,.12)';for(let i=0;i<b.wins.length;i+=3){const w=b.wins[i];ctx.fillRect(x+w[0],G-b.h+w[1],4,5)}}}
   // 遠方的高塔
   const tx=1080+off,col=mixc(mixc(day,[90,104,140],.5),[30,38,72],N);ctx.fillStyle=rgba(col);
@@ -1236,7 +1370,7 @@ function drawLabels(){
 let last=performance.now();
 function frame(ts){
   const rdt=clamp(((ts-last)/1000)||0,0,.05);last=ts;try{const dt=rdt*(RM?.3:1);T+=dt;
-  const h=hourNow();let[st,sb]=skyAt(h);
+  const h=hourNow();LATE=h>=23?1:h>=22.5?(h-22.5)/.5:h<4?1:h<4.5?(4.5-h)/.5:0;nightNote();let[st,sb]=skyAt(h);
   if(WEATHER!=='sun'){const k=WEATHER==='rain'?.45:.28;st=mixc(st,[128,138,156],k*(1-nightAt(h)));sb=mixc(sb,[160,168,182],k*(1-nightAt(h)))}
   SKYT=st;SKYB=sb;N=nightAt(h);WIND=.8+.5*Math.sin(T*.13)+(WEATHER==='rain'?.3:0);
   if(clockOverride==null)clockEl.value=h.toFixed(2);
@@ -1248,11 +1382,12 @@ function frame(ts){
   updateParticles(dt);
   const px=scale*dpr;ctx.setTransform(px,0,0,px,-camX*px,0);
   drawSky(h);drawMyStars();drawClouds();drawMountains();drawSkyline();drawViaduct();halo();
-  drawJoy(LM[0].cx);drawFree(LM[1].cx);drawTrue(LM[2].cx);drawBrave(LM[3].cx);drawBeauty(LM[4].cx);drawWarm(LM[5].cx);drawFestBack();drawResBack();
+  drawJoy(LM[0].cx);drawFree(LM[1].cx);drawTrue(LM[2].cx);drawBrave(LM[3].cx);drawBeauty(LM[4].cx);drawWarm(LM[5].cx);drawFestBack();drawResBack();drawComp();
   drawParticles();drawPromenade();drawWalkers(dt);drawResFront(dt);drawFestFront();
   reflect();
   ctx.setTransform(px,0,0,px,-camX*px,0);
-  drawPetals();drawRain();if(!CALM){drawLabels();drawResMark()}
+  if(LATE>0){ctx.fillStyle=`rgba(4,6,18,${(.24*LATE).toFixed(3)})`;ctx.fillRect(camX-4,0,viewW+8,WH)}
+  drawPetals();drawRain();if(!CALM){drawLabels();drawResMark();drawCompMark()}
   Sound.update();calmTick();
   }catch(err){if(!frame.warned){frame.warned=1;console.error(err)}}
   requestAnimationFrame(frame);
@@ -1290,6 +1425,35 @@ function openRes(i){const r=RESIDENTS[i],rc=$('rcard');rc.style.setProperty('--q
 function closeRes(){const rc=$('rcard');if(rc.hidden)return;rc.hidden=true;if(!CALM)document.documentElement.style.overflow='';if(rcLast&&rcLast.focus)rcLast.focus({preventScroll:true})}
 $('rc-x').addEventListener('click',closeRes);$('rc-close').addEventListener('click',closeRes);$('rcard').addEventListener('click',e=>{if(e.target===$('rcard'))closeRes()});
 $('rc-more').addEventListener('click',()=>{closeRes();document.querySelector('.residents').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})});
+
+/* ═════════ 8. 晚安城市 ═════════ */
+let LATE=0,nightShown=null;
+const NIGHT_LINES=['阿月姨收攤了，她對著屋頂說：「明天見。」','阿福伯已經睡了，他明天五點還要去河堤。','小宇抱著泡泡水睡著了，阿公幫他把被子蓋好。','橘子在屋頂上捲成一團，尾巴蓋住了鼻子。','燈塔還亮著，替每一個還沒睡的人守夜。','最後一班捷運開走了，河面安靜得像一面鏡子。'];
+function nightNote(){const show=LATE>.5;if(show===nightShown)return;nightShown=show;let el=$('sq-night');
+  if(!el){el=document.createElement('div');el.id='sq-night';el.className='sq-night';$('sq').prepend(el)}
+  if(show){el.innerHTML=`<p class="nn-t">晚安。今天辛苦了。</p><p class="nn-s">${NIGHT_LINES[((DAY%NIGHT_LINES.length)+NIGHT_LINES.length)%NIGHT_LINES.length]}</p>`;el.hidden=false}else el.hidden=true}
+
+/* ═════════ 9. 陪伴你的城市（畫面） ═════════ */
+let compHL=null;
+function drawComp(){const n=Math.min(VISIT_N,COMP.length);for(let i=0;i<n;i++){const it=COMP[i],x=it.x,y=G;
+  if(it.t==='bench'){ctx.fillStyle=sh('#8A6A52',.5);ctx.fillRect(x-11,y-9,22,3);ctx.fillRect(x-11,y-15,22,2.5);ctx.fillRect(x-10,y-6,2,6);ctx.fillRect(x+8,y-6,2,6)}
+  else if(it.t==='tree'){const sw=Math.sin(T*.9+x)*1.2*WIND;ctx.fillStyle=sh('#6E4B3A',.5);ctx.fillRect(x-1.5,y-16,3,16);ctx.fillStyle=sh('#5FA86A',.55);C(x+sw,y-24,9);ctx.fill();C(x-6+sw,y-19,6.5);ctx.fill();C(x+6+sw,y-19,6.5);ctx.fill()}
+  else if(it.t==='pot'||it.t==='pot2'){const fc=it.t==='pot2'?'#F2C14E':'#E5553F';ctx.strokeStyle=sh('#5FA86A',.5);ctx.lineWidth=1.3;for(const dx of [-3,0,3])L(x+dx,y-8,x+dx*1.4,y-17-Math.abs(dx));ctx.fillStyle=sh(fc,.35);for(const dx of [-3,0,3]){C(x+dx*1.4,y-18-Math.abs(dx),2.6);ctx.fill()}
+    ctx.fillStyle=sh('#B8623A',.5);ctx.beginPath();ctx.moveTo(x-6,y-9);ctx.lineTo(x+6,y-9);ctx.lineTo(x+4.5,y);ctx.lineTo(x-4.5,y);ctx.fill()}
+  else if(it.t==='mailbox'){for(const [dx,c] of [[-6,'#D9412E'],[6,'#2F8A5A']]){ctx.fillStyle=sh('#3A3F58',.3);ctx.fillRect(x+dx-1,y-6,2,6);ctx.fillStyle=sh(c,.35);RR(x+dx-4.5,y-20,9,14,2);ctx.fill();ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(x+dx-3,y-16,6,1.5)}}
+  else if(it.t==='bike'){ctx.strokeStyle=sh('#4E9FE0',.35);ctx.lineWidth=1.4;C(x-7,y-5,5);ctx.stroke();C(x+7,y-5,5);ctx.stroke();ctx.beginPath();ctx.moveTo(x-7,y-5);ctx.lineTo(x-1,y-12);ctx.lineTo(x+5,y-12);ctx.lineTo(x+7,y-5);ctx.moveTo(x-1,y-12);ctx.lineTo(x+1,y-5);ctx.lineTo(x-7,y-5);ctx.moveTo(x+5,y-12);ctx.lineTo(x+4,y-15);ctx.stroke()}
+  else if(it.t==='lamp'){ctx.strokeStyle=sh('#6F7689',.5);ctx.lineWidth=2;L(x,y,x,y-40);ctx.fillStyle=N>.15?'#FFE3A8':sh('#D6DAE2',.4);C(x,y-42,3.4);ctx.fill();if(N>.15)glow(x,y-40,40,WARM,.45*N);
+    const fw=Math.sin(T*3+x)*2;ctx.fillStyle=sh(PAL[(i*2)%6],.3);ctx.beginPath();ctx.moveTo(x+1,y-34);ctx.lineTo(x+13,y-31+fw);ctx.lineTo(x+1,y-27);ctx.fill()}
+  else if(it.t==='bowl'){ctx.fillStyle=sh('#F0883A',.35);ctx.beginPath();ctx.ellipse(x,y-2.5,6,3,0,0,Math.PI);ctx.fill();ctx.fillStyle=sh('#FFF3D6',.4);ctx.beginPath();ctx.ellipse(x,y-3,5,1.4,0,0,Math.PI*2);ctx.fill()}
+  else if(it.t==='board'){ctx.fillStyle=sh('#7A5A40',.45);ctx.fillRect(x-10,y-8,2,8);ctx.fillRect(x+8,y-8,2,8);ctx.fillRect(x-12,y-26,24,18);ctx.fillStyle=sh('#FFF8E8',.45);ctx.fillRect(x-9,y-23,8,6);ctx.fillRect(x+1,y-24,8,9);ctx.fillRect(x-8,y-15,6,5)}}}
+function drawCompMark(){if(!compHL||performance.now()>compHL.until)return;const p=Math.sin(performance.now()/180);ctx.strokeStyle='rgba(255,226,150,.95)';ctx.lineWidth=2.5;C(compHL.x,G-14,22+p*4);ctx.stroke();ctx.strokeStyle='rgba(255,226,150,.35)';ctx.lineWidth=6;C(compHL.x,G-14,30+p*5);ctx.stroke()}
+function showCompToast(){const n=VISIT_N;const it=COMP[n-1];const t=$('toast');
+  t.innerHTML=it?`<span>因為你今天來了，城市多了<b>${it.name}</b>。</span><button type="button" id="toast-go">去看看</button><button type="button" class="tx" id="toast-x" aria-label="關閉">×</button>`
+    :`<span>你已經陪這座城市走了 <b>${n}</b> 天。謝謝你。</span><button type="button" class="tx" id="toast-x" aria-label="關閉">×</button>`;
+  t.hidden=false;const hide=()=>{t.hidden=true};const timer=setTimeout(hide,12000);
+  $('toast-x').addEventListener('click',()=>{clearTimeout(timer);hide()});
+  if(it)$('toast-go').addEventListener('click',()=>{clearTimeout(timer);hide();const[a,b]=camBounds();camTarget=clamp(it.x-viewW/2,a,b);compHL={x:it.x,until:performance.now()+7000}})}
+if(NEW_VISIT)setTimeout(showCompToast,1800);
 
 /* ═════════ 5. 節日的城市 ═════════ */
 function drawFestBack(){
