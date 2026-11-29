@@ -452,7 +452,7 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
         <p class="empty" id="empty">還沒有日記。寫下第一件讓你想起這座城市的小事吧。</p>
         <div class="backup">
           <h3>備份與載入</h3>
-          <p>日記、星星與心事信箱的信只存在這個瀏覽器裡。換電腦、換手機或清除瀏覽資料之前，先下載一份備份檔；之後在任何裝置上載入，日記就會回來。重複的日記會自動略過。</p>
+          <p>日記、星星、心事信箱的信和名言收藏，都只存在這個瀏覽器裡。換電腦、換手機或清除瀏覽資料之前，先下載一份備份檔；之後在任何裝置上載入，日記就會回來。重複的日記會自動略過。</p>
           <div class="btns">
             <button class="ghost" type="button" id="bk-export">下載備份檔</button>
             <button class="ghost" type="button" id="bk-copy">複製備份文字</button>
@@ -770,7 +770,7 @@ const fv=VALUES[FEATURED];
 $('lead').innerHTML=`<div><p class="eyebrow">今日城市來信</p><div class="day" style="color:${fv.color}" id="lead-h">${fv.name}<small>${fv.place}</small></div></div>
 <div><blockquote>${storyFor(FEATURED,DAY)}</blockquote><p class="sign lead-sign">—— ${SIGNS[FEATURED]}</p><p class="vision">${fv.vision}　六個價值輪流當主角，明天輪到「${VALUES[(FEATURED+1)%6].name}」。</p></div>`;
 
-let TODAY_QUOTE=null;
+let TODAY_QUOTE=null,refreshSeen=()=>{};
 /* 今日一句＋隨機換一句（收集名言） */
 (()=>{const pool=QUOTES[FEATURED],turn=Math.floor(DAY/6),n=pool.length;
   const todayQ={...pool[shuffled(n,Math.floor(turn/n)*53+FEATURED*211+9)[turn%n]],vi:FEATURED};
@@ -778,6 +778,7 @@ let TODAY_QUOTE=null;
   const ALL=QUOTES.flatMap((arr,vi)=>arr.map(q=>({...q,vi})));
   let seen=store.get('cv.seenq',[]);if(!Array.isArray(seen))seen=[];
   const seenSet=new Set(seen.filter(t=>ALL.some(x=>x.q===t)));
+  refreshSeen=()=>{const a=store.get('cv.seenq',[]);if(Array.isArray(a))for(const t of a)if(ALL.some(x=>x.q===t))seenSet.add(t);render(false)};
   const markSeen=q=>{if(!seenSet.has(q.q)){seenSet.add(q.q);store.set('cv.seenq',[...seenSet])}};
   let cur=todayQ,isToday=true;
   const sq=$('sq'),qc=$('qcard');
@@ -1073,7 +1074,7 @@ $('diary-form').addEventListener('submit',e=>{
   $('saved').textContent=ok?'收好了。這一句化成一盞天燈，升上城市的夜空，成為你的一顆星星。':'這個瀏覽器不允許儲存，請馬上用下方的「下載備份檔」保存。';
 });
 /* 備份與載入 */
-const backupText=()=>JSON.stringify({app:'utopia-city-diary',name:'烏托邦城市心情日記',version:1,exported:new Date().toISOString(),diary,visits,moved,letters},null,1);
+const backupText=()=>JSON.stringify({app:'utopia-city-diary',name:'烏托邦城市心情日記',version:1,exported:new Date().toISOString(),diary,visits,moved,letters,quotes:store.get('cv.seenq',[])},null,1);
 $('bk-export').addEventListener('click',()=>{const txt=backupText();$('bk-text').value=txt;
   try{const url=URL.createObjectURL(new Blob([txt],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`烏托邦城市心情日記-${TODAY}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)}catch(e){}
   $('bk-msg').textContent=`已備份 ${diary.length} 則日記。如果沒看到下載的檔案，請改按「複製備份文字」，貼到記事本或寄給自己保存。`});
@@ -1090,9 +1091,10 @@ function importText(txt){let data;
     const k=n.d+'|'+n.v+'|'+n.t;if(seen.has(k)){skip++;continue}seen.add(k);diary.push(n);add++}
   if(data&&Array.isArray(data.visits)){for(const d of data.visits)if(typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&!visits.includes(d))visits.push(d);visits.sort();store.set('cv.visits',visits)}
   if(data&&Array.isArray(data.letters)){const ks=new Set(letters.map(L=>L.d+'|'+L.q));for(const L of data.letters)if(L&&typeof L.q==='string'&&typeof L.text==='string'&&!ks.has(L.d+'|'+L.q)){letters.push({id:String(L.id||Date.now()),d:String(L.d||'').slice(0,10),q:L.q.slice(0,500),c:String(L.c||'other'),who:String(L.who||''),text:L.text});ks.add(L.d+'|'+L.q)}letters.sort((a,b)=>a.d.localeCompare(b.d));store.set('cv.letters',letters);renderMail()}
+  let qAdd=0;if(data&&Array.isArray(data.quotes)){const cur=store.get('cv.seenq',[]),set=new Set(Array.isArray(cur)?cur:[]);for(const t of data.quotes)if(typeof t==='string'&&t.length<300&&!set.has(t)){set.add(t);qAdd++}store.set('cv.seenq',[...set]);refreshSeen()}
   if(data&&data.moved&&typeof data.moved==='object'){for(const k in data.moved)if(/^\d{4}-\d{2}-\d{2}:[0-5]$/.test(k))moved[k]=1;store.set('cv.moved',moved)}
   sortDiary();saveDiary();renderDiary();renderCards();renderMeta();
-  $('bk-msg').textContent=`載入完成：新增 ${add} 則日記${skip?`，略過 ${skip} 則重複的`:''}。`}
+  $('bk-msg').textContent=`載入完成：新增 ${add} 則日記${skip?`，略過 ${skip} 則重複的`:''}${qAdd?`；名言收藏多了 ${qAdd} 句`:''}。`}
 $('bk-import').addEventListener('click',()=>{const t=$('bk-text').value.trim();if(!t){$('bk-msg').textContent='請先把備份文字貼進上面的框框。';return}importText(t)});
 $('bk-file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{importText(String(r.result));e.target.value=''};r.onerror=()=>{$('bk-msg').textContent='無法讀取這個檔案，請再選一次。'};r.readAsText(f)});
 document.querySelector('label[for="bk-file"]').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('bk-file').click()}});
