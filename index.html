@@ -108,13 +108,16 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .calm-dot{width:10px;height:10px;border-radius:50%;background:#FFF6DE;box-shadow:0 0 8px 3px rgba(255,255,255,.9);animation:breathe 10s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:scale(.7);opacity:.7}40%{transform:scale(1.25);opacity:1}}
 .stage.calm .calm-open{display:none}
-.stage.calm{position:fixed;inset:0;z-index:55}
+.stage.calm{position:fixed;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;height:100dvh;z-index:55;margin:0;padding:0}
+.stage.calm #city{width:100%;height:100%!important}
+html.calm-lock,html.calm-lock body{overflow:hidden;overscroll-behavior:none}
 .stage.calm .sq,.stage.calm .hint,.stage.calm .clock{display:none}
 .stage.calm #city{cursor:default}
 .calm-ui{position:absolute;inset:0;pointer-events:none;color:#F5EFE2;font-family:var(--f-display)}
 .calm-ui>*{pointer-events:auto}
 .calm-x{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));background:rgba(8,12,34,.5);border:1px solid rgba(245,239,226,.35);color:#F5EFE2;border-radius:999px;padding:6px 18px;letter-spacing:.2em;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.calm-panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 32px));text-align:center;padding:30px 26px;border-radius:22px;background:rgba(8,12,34,.62);border:1px solid rgba(245,239,226,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:qrise .7s ease both}
+.calm-panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 32px));text-align:center;padding:30px 26px;border-radius:22px;background:rgba(8,12,34,.62);border:1px solid rgba(245,239,226,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:calmin .7s ease both;max-height:calc(100% - 32px);overflow:auto}
+@keyframes calmin{from{opacity:0;transform:translate(-50%,-46%)}to{opacity:1;transform:translate(-50%,-50%)}}
 .calm-t{margin:0 0 6px;font-size:26px;font-weight:900;letter-spacing:.24em}
 .calm-s{margin:0;font-family:var(--f-story);font-size:17px;color:#D9DDF0;line-height:1.8}
 .calm-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}
@@ -973,9 +976,9 @@ let tBalloon=0,tPetal=0,tSteam=0,tFlock=4,tNight=3;
 
 /* 尺寸 */
 function resize(){
-  cssW=cv.clientWidth||innerWidth;
+  if(CALM){const r=stage.getBoundingClientRect();cssW=Math.round(r.width)||innerWidth}else cssW=cv.clientWidth||innerWidth;
   const want=cssW*WH/WW, minH=Math.min(440,innerHeight*.62), maxH=Math.max(minH,innerHeight*.8);
-  cssH=CALM?Math.round(innerHeight):Math.round(clamp(want,minH,maxH));
+  cssH=CALM?Math.round(stage.getBoundingClientRect().height||innerHeight):Math.round(clamp(want,minH,maxH));
   cv.style.height=cssH+'px';
   dpr=Math.min(2,devicePixelRatio||1);
   cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);
@@ -983,7 +986,7 @@ function resize(){
 }
 function camBounds(){return viewW>=WW?[(WW-viewW)/2,(WW-viewW)/2]:[0,WW-viewW]}
 function clampCam(){const[a,b]=camBounds();camX=clamp(camX,a,b)}
-addEventListener('resize',resize);
+addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,250));if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(CALM)resize()});
 function goTo(vi,scroll){const[a,b]=camBounds();camTarget=clamp(LM[vi].cx-viewW/2,a,b);openSheet(vi);if(scroll)document.querySelector('.stage').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})}
 
 /* 互動 */
@@ -1369,10 +1372,10 @@ sndBtn.addEventListener('click',()=>setSnd(!Sound.on));
 /* ═════════ 3. 在河邊坐一下 ═════════ */
 let CALM=false,calm=null;
 const stage=document.querySelector('.stage');
-function enterCalm(){if(CALM)return;CALM=true;closeSheet();stage.classList.add('calm');$('calm-ui').hidden=false;$('calm-pick').hidden=false;$('calm-breath').hidden=true;$('calm-end').hidden=true;
+function enterCalm(){if(CALM)return;CALM=true;closeSheet();stage.classList.add('calm');document.documentElement.classList.add('calm-lock');$('calm-ui').hidden=false;$('calm-pick').hidden=false;$('calm-breath').hidden=true;$('calm-end').hidden=true;
   document.documentElement.style.overflow='hidden';calm={started:false,soundByCalm:false};hover=-1;starHov=null;resize();camTarget=null;autoPause=0;
   setTimeout(()=>{try{$('calm-pick').querySelector('button').focus({preventScroll:true})}catch(e){}},60)}
-function exitCalm(){if(!CALM)return;CALM=false;stage.classList.remove('calm');$('calm-ui').hidden=true;document.documentElement.style.overflow='';
+function exitCalm(){if(!CALM)return;CALM=false;stage.classList.remove('calm');document.documentElement.classList.remove('calm-lock');$('calm-ui').hidden=true;document.documentElement.style.overflow='';
   if(calm&&calm.soundByCalm)setSnd(false);calm=null;resize();try{$('calm-open').focus({preventScroll:true})}catch(e){}}
 function startCalm(min){calm.started=true;calm.t0=performance.now();calm.end=calm.t0+min*60000;$('calm-pick').hidden=true;$('calm-breath').hidden=false;
   if($('calm-snd').checked&&!Sound.on){setSnd(true);calm.soundByCalm=true}}
