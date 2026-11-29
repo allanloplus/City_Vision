@@ -86,9 +86,16 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .qcard .qc-theme{animation-delay:.15s}.qcard .qc-mark{animation-delay:.3s}.qcard blockquote{animation-delay:.4s;animation-duration:1.4s}.qcard .qc-src{animation-delay:1s}.qcard .qc-btns{animation-delay:1.3s}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .sq .sq-open{cursor:pointer;border-radius:8px}
+.sq .sq-btns{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.sq .sq-count{margin:4px 0 0;font-size:11px;letter-spacing:.12em;color:#C9CEE6;opacity:.85}
+#sq-rand{border-color:var(--qc);color:#FFF}
+.qc-count{margin:12px 0 0;font-size:12px;letter-spacing:.14em;color:var(--i-dim)}
+#qc-rand{border-color:var(--qc,#F2B33D)}
+.swap{animation:swapin .7s ease both}
+@keyframes swapin{from{opacity:0;transform:translateY(8px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
 .sq .sq-open:hover{text-decoration:underline;text-decoration-color:rgba(246,240,227,.35);text-underline-offset:6px}
 .sq .sq-open:focus-visible{outline:2px solid var(--qc);outline-offset:4px}
-@media (prefers-reduced-motion:reduce){.qwrap,.qcard,.qcard .fx,.qcard::before{animation:none}}
+@media (prefers-reduced-motion:reduce){.qwrap,.qcard,.qcard .fx,.qcard::before,.swap{animation:none}}
 .nav{display:flex;gap:8px;overflow-x:auto;padding-block:14px;scrollbar-width:none}
 .nav button{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 16px 7px 12px;font-family:var(--f-display);font-weight:600;letter-spacing:.1em}
 .nav button i{width:12px;height:12px;border-radius:50%}
@@ -192,7 +199,8 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
     <div class="qc-mark fx" aria-hidden="true">「</div>
     <blockquote class="fx" id="qc-q"></blockquote>
     <p class="qc-src fx" id="qc-src"></p>
-    <div class="qc-btns fx"><button type="button" id="qc-copy">複製這句話</button><button type="button" id="qc-close">回到城市</button></div>
+    <div class="qc-btns fx"><button type="button" id="qc-rand">換一句</button><button type="button" id="qc-today" hidden>回到今日</button><button type="button" id="qc-copy">複製這句話</button><button type="button" id="qc-close">回到城市</button></div>
+    <p class="qc-count fx" id="qc-count"></p>
   </div>
 </div>
 
@@ -209,7 +217,7 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
 <section class="stage" aria-label="城市全景動畫">
   <canvas id="city" role="img" aria-label="一座有摩天輪、風箏廣場、玻璃燈塔、勇氣之塔、花園與老街的城市，隨著真實時間從清晨走到夜晚。"></canvas>
   <figure class="sq" id="sq" aria-labelledby="sq-h"></figure>
-  <div class="hint" id="hint">點建築看今天的故事，點名言看卡片。左右拖曳可以走走看。</div>
+  <div class="hint" id="hint">點建築看今天的故事，點名言看卡片，按「換一句」抽名言。左右拖曳可以走走看。</div>
   <div class="clock">
     <label for="clock" id="clock-label">現在</label>
     <input type="range" id="clock" min="0" max="23.99" step="0.05" aria-describedby="clock-label">
@@ -513,31 +521,53 @@ const fv=VALUES[FEATURED];
 $('lead').innerHTML=`<div><p class="eyebrow">今日城市來信</p><div class="day" style="color:${fv.color}" id="lead-h">${fv.name}<small>${fv.place}</small></div></div>
 <div><blockquote>${storyFor(FEATURED,DAY)}</blockquote><p class="sign lead-sign">—— ${SIGNS[FEATURED]}</p><p class="vision">${fv.vision}　六個價值輪流當主角，明天輪到「${VALUES[(FEATURED+1)%6].name}」。</p></div>`;
 
-/* 今日一句 */
+/* 今日一句＋隨機換一句（收集名言） */
 (()=>{const pool=QUOTES[FEATURED],turn=Math.floor(DAY/6),n=pool.length;
-  const q=pool[shuffled(n,Math.floor(turn/n)*53+FEATURED*211+9)[turn%n]];const v=VALUES[FEATURED];
-  const sq=$('sq');sq.style.setProperty('--qc',v.color);
-  sq.innerHTML=`<p class="sq-h" id="sq-h">今日一句・<b>${v.name}</b></p><blockquote class="sq-open" id="sq-open" tabindex="0" role="button" aria-label="打開今日名言卡片：${q.q}">${q.q}</blockquote>
-  <figcaption><span>—— ${q.who?`<b>${q.who}</b>，`:''}${q.src}</span><button type="button" id="sq-card">看卡片</button><button type="button" id="quote-copy">複製</button></figcaption>`;
-  /* 名言卡片 */
-  const qc=$('qcard');qc.style.setProperty('--qc',v.color);
+  const todayQ={...pool[shuffled(n,Math.floor(turn/n)*53+FEATURED*211+9)[turn%n]],vi:FEATURED};
+  const ALL=QUOTES.flatMap((arr,vi)=>arr.map(q=>({...q,vi})));
+  let seen=store.get('cv.seenq',[]);if(!Array.isArray(seen))seen=[];
+  const seenSet=new Set(seen.filter(t=>ALL.some(x=>x.q===t)));
+  const markSeen=q=>{if(!seenSet.has(q.q)){seenSet.add(q.q);store.set('cv.seenq',[...seenSet])}};
+  let cur=todayQ,isToday=true;
+  const sq=$('sq'),qc=$('qcard');
+  sq.innerHTML=`<p class="sq-h" id="sq-h"></p><blockquote class="sq-open" id="sq-open" tabindex="0" role="button"></blockquote>
+  <figcaption><span id="sq-src"></span><span class="sq-btns"><button type="button" id="sq-rand" title="隨機抽一句名言">換一句</button><button type="button" id="sq-today" hidden>回到今日</button><button type="button" id="sq-card">看卡片</button><button type="button" id="quote-copy">複製</button></span></figcaption>
+  <p class="sq-count" id="sq-count"></p>`;
+  const srcHTML=q=>`—— ${q.who?`<b>${q.who}</b>，`:''}${q.src}`;
+  const replay=el=>{el.classList.remove('swap');void el.offsetWidth;el.classList.add('swap')};
+  function render(anim){const v=VALUES[cur.vi];
+    for(const el of [sq,qc])el.style.setProperty('--qc',v.color);
+    $('sq-h').innerHTML=isToday?`今日一句・<b>${v.name}</b>`:`隨機一句・<b>${v.name}</b>`;
+    $('sq-open').textContent=cur.q;$('sq-open').setAttribute('aria-label','打開名言卡片：'+cur.q);
+    $('sq-src').innerHTML=srcHTML(cur);
+    $('sq-today').hidden=isToday;
+    $('qc-theme').innerHTML=isToday?`今日主題　<b>${v.name}</b>`:`隨機一句　<b>${v.name}</b>`;
+    $('qc-q').textContent=cur.q;$('qc-src').innerHTML=srcHTML(cur);
+    $('qc-today').hidden=isToday;
+    markSeen(cur);const c=seenSet.size,t=ALL.length;
+    const msg=c>=t?`你已經收集了全部 ${t} 句名言 ✦`:`已收集 ${c}／${t} 句名言`;
+    $('sq-count').textContent=msg;$('qc-count').textContent=msg;
+    if(anim){replay($('sq-open'));if(!qc.hidden){replay($('qc-q'));replay($('qc-src'))}}
+  }
+  function randomQ(){const unseen=ALL.filter(x=>!seenSet.has(x.q)&&x.q!==cur.q);const list=unseen.length?unseen:ALL.filter(x=>x.q!==cur.q);
+    cur=list[Math.floor(Math.random()*list.length)];isToday=false;render(true)}
+  function backToday(){cur=todayQ;isToday=true;render(true)}
   $('qc-date').textContent=`${NOW.getFullYear()}．${NOW.getMonth()+1}．${NOW.getDate()}　星期${WEEK[NOW.getDay()]}${CITY_AGE>0?`　城市的第 ${CITY_AGE} 天`:''}`;
-  $('qc-theme').innerHTML=`今日主題　<b>${v.name}</b>`;
-  $('qc-q').textContent=q.q;
-  $('qc-src').innerHTML=`—— ${q.who?`<b>${q.who}</b>，`:''}${q.src}`;
+  render(false);
   let lastFocus=null;
   const openQ=()=>{lastFocus=document.activeElement;qc.hidden=false;document.documentElement.style.overflow='hidden';setTimeout(()=>{try{$('qc-close').focus({preventScroll:true})}catch(e){}},50)};
   const closeQ=()=>{if(qc.hidden)return;qc.hidden=true;document.documentElement.style.overflow='';if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true})};
   $('sq-open').addEventListener('click',openQ);$('sq-card').addEventListener('click',openQ);
   $('sq-open').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openQ()}});
+  $('sq-rand').addEventListener('click',randomQ);$('qc-rand').addEventListener('click',randomQ);
+  $('sq-today').addEventListener('click',backToday);$('qc-today').addEventListener('click',backToday);
   $('qc-x').addEventListener('click',closeQ);$('qc-close').addEventListener('click',closeQ);
   qc.addEventListener('click',e=>{if(e.target===qc)closeQ()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeQ()});
-  $('qc-copy').addEventListener('click',()=>{const b=$('qc-copy');const txt=`「${q.q}」—— ${q.who?q.who+'，':''}${q.src}\n（${TODAY}・Allan's 城市烏托邦・今日主題：${v.name}）`;
-    try{navigator.clipboard.writeText(txt).then(()=>{b.textContent='已複製 ✓';setTimeout(()=>b.textContent='複製這句話',2000)},()=>{b.textContent='請手動選取文字複製'})}catch(e){b.textContent='請手動選取文字複製'}});
-  $('quote-copy').addEventListener('click',()=>{const txt=`「${q.q}」—— ${q.who?q.who+'，':''}${q.src}\n（${TODAY}・Allan's 城市烏托邦・今日主題：${v.name}）`;const b=$('quote-copy');
-    const done=()=>{b.textContent='已複製 ✓';setTimeout(()=>b.textContent='複製',2000)};
-    try{navigator.clipboard.writeText(txt).then(done,()=>{b.textContent='請手動選取文字複製'})}catch(e){b.textContent='請手動選取文字複製'}});
+  const copy=(b,label)=>{const v=VALUES[cur.vi];const txt=`「${cur.q}」${srcHTML(cur).replace(/<\/?b>/g,'')}\n（${TODAY}・Allan's 城市烏托邦・${isToday?'今日主題':'隨機一句'}：${v.name}）`;
+    try{navigator.clipboard.writeText(txt).then(()=>{b.textContent='已複製 ✓';setTimeout(()=>b.textContent=label,2000)},()=>{b.textContent='請手動選取文字複製'})}catch(e){b.textContent='請手動選取文字複製'}};
+  $('qc-copy').addEventListener('click',()=>copy($('qc-copy'),'複製這句話'));
+  $('quote-copy').addEventListener('click',()=>copy($('quote-copy'),'複製'));
 })();
 
 /* 六張卡片 */
