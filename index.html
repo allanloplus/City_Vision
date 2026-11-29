@@ -96,6 +96,34 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .sq .sq-open:hover{text-decoration:underline;text-decoration-color:rgba(246,240,227,.35);text-underline-offset:6px}
 .sq .sq-open:focus-visible{outline:2px solid var(--qc);outline-offset:4px}
 @media (prefers-reduced-motion:reduce){.qwrap,.qcard,.qcard .fx,.qcard::before,.swap{animation:none}}
+/* 日記星星 */
+.star-count{margin:-8px 0 14px;font-size:13px;color:var(--accent);letter-spacing:.04em}
+.sc-mood{margin-left:10px;font-size:12px;letter-spacing:.1em;border:1px solid rgba(245,239,226,.35);border-radius:999px;padding:1px 10px;font-family:var(--f-ui);font-weight:400;vertical-align:3px}
+/* 聲音按鈕 */
+#snd[aria-pressed="true"]{background:rgba(242,179,61,.25);border-color:#F2B33D}
+/* 在河邊坐一下：刻意固定為夜色的單一外觀 */
+.nav .calm-open{margin-left:auto;background:#18203A;color:#F5EFE2;border-color:#18203A;font-family:var(--f-display);letter-spacing:.14em}
+.stage.calm{position:fixed;inset:0;z-index:55}
+.stage.calm .sq,.stage.calm .hint,.stage.calm .clock{display:none}
+.stage.calm #city{cursor:default}
+.calm-ui{position:absolute;inset:0;pointer-events:none;color:#F5EFE2;font-family:var(--f-display)}
+.calm-ui>*{pointer-events:auto}
+.calm-x{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));background:rgba(8,12,34,.5);border:1px solid rgba(245,239,226,.35);color:#F5EFE2;border-radius:999px;padding:6px 18px;letter-spacing:.2em;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.calm-panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 32px));text-align:center;padding:30px 26px;border-radius:22px;background:rgba(8,12,34,.62);border:1px solid rgba(245,239,226,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:qrise .7s ease both}
+.calm-t{margin:0 0 6px;font-size:26px;font-weight:900;letter-spacing:.24em}
+.calm-s{margin:0;font-family:var(--f-story);font-size:17px;color:#D9DDF0;line-height:1.8}
+.calm-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}
+.calm-btns button{background:transparent;color:#F5EFE2;border:1px solid rgba(245,239,226,.45);border-radius:999px;padding:8px 22px;font-family:var(--f-display);font-weight:600;letter-spacing:.18em}
+.calm-btns button:hover{background:rgba(245,239,226,.12)}
+.calm-ui button:focus-visible{outline:3px solid #F2B33D;outline-offset:3px}
+.calm-snd{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-family:var(--f-ui);font-size:13px;color:#C9CEE6}
+.calm-panel blockquote{margin:14px 0 0;font-family:var(--f-story);font-size:clamp(20px,3vw,28px);line-height:1.65}
+.calm-src{margin:8px 0 0;font-family:var(--f-ui);font-size:14px;color:#C9CEE6}
+.calm-breath{position:absolute;left:0;right:0;bottom:calc(9% + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+.orb{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(255,236,190,.95) 0,rgba(255,206,128,.55) 35%,rgba(255,180,100,.12) 65%,rgba(255,180,100,0) 72%);filter:blur(1px);will-change:transform}
+.calm-word{margin:4px 0 0;font-size:22px;letter-spacing:.6em;padding-left:.6em;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.calm-left{margin:0;font-family:var(--f-ui);font-size:12px;letter-spacing:.2em;color:#D9DDF0;opacity:.8;font-variant-numeric:tabular-nums;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+@media (max-width:600px){.nav .calm-open{margin-left:0}}
 .nav{display:flex;gap:8px;overflow-x:auto;padding-block:14px;scrollbar-width:none}
 .nav button{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 16px 7px 12px;font-family:var(--f-display);font-weight:600;letter-spacing:.1em}
 .nav button i{width:12px;height:12px;border-radius:50%}
@@ -204,6 +232,18 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
   </div>
 </div>
 
+<div class="qwrap" id="scard" role="dialog" aria-modal="true" aria-labelledby="sc-t" hidden>
+  <div class="qcard">
+    <button class="qc-x" id="sc-x" type="button" aria-label="關閉">×</button>
+    <p class="qc-date fx" id="sc-date"></p>
+    <p class="qc-theme fx" id="sc-theme"></p>
+    <div class="qc-mark fx" aria-hidden="true">✦</div>
+    <blockquote class="fx" id="sc-t"></blockquote>
+    <p class="qc-src fx" id="sc-note"></p>
+    <div class="qc-btns fx"><button type="button" id="sc-close">回到城市</button></div>
+  </div>
+</div>
+
 <header class="mast">
   <div class="wrap">
     <div>
@@ -217,11 +257,32 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
 <section class="stage" aria-label="城市全景動畫">
   <canvas id="city" role="img" aria-label="一座有摩天輪、風箏廣場、玻璃燈塔、勇氣之塔、花園與老街的城市，隨著真實時間從清晨走到夜晚。"></canvas>
   <figure class="sq" id="sq" aria-labelledby="sq-h"></figure>
-  <div class="hint" id="hint">點建築看今天的故事，點名言看卡片，按「換一句」抽名言。左右拖曳可以走走看。</div>
+  <div class="hint" id="hint">點建築看故事、點星星讀日記、點名言看卡片。左右拖曳可以走走看。</div>
   <div class="clock">
     <label for="clock" id="clock-label">現在</label>
     <input type="range" id="clock" min="0" max="23.99" step="0.05" aria-describedby="clock-label">
     <button id="clock-now" type="button">回到現在</button>
+    <button id="snd" type="button" aria-pressed="false">聆聽城市</button>
+  </div>
+  <div class="calm-ui" id="calm-ui" hidden>
+    <button class="calm-x" id="calm-x" type="button">離開</button>
+    <div class="calm-panel" id="calm-pick">
+      <p class="calm-t">在河邊坐一下</p>
+      <p class="calm-s">什麼都不用做。看著河面的光，跟著它慢慢呼吸。</p>
+      <div class="calm-btns"><button type="button" data-min="1">1 分鐘</button><button type="button" data-min="3">3 分鐘</button><button type="button" data-min="5">5 分鐘</button></div>
+      <label class="calm-snd" for="calm-snd"><input type="checkbox" id="calm-snd" checked> 一起聽城市的聲音</label>
+    </div>
+    <div class="calm-breath" id="calm-breath" hidden>
+      <div class="orb" id="orb" aria-hidden="true"></div>
+      <p class="calm-word" id="calm-word" aria-live="polite">吸氣</p>
+      <p class="calm-left" id="calm-left"></p>
+    </div>
+    <div class="calm-panel" id="calm-end" hidden>
+      <p class="calm-s">謝謝你，在這裡坐了一會兒。</p>
+      <blockquote id="calm-q"></blockquote>
+      <p class="calm-src" id="calm-src"></p>
+      <div class="calm-btns"><button type="button" id="calm-back">回到城市</button></div>
+    </div>
   </div>
 </section>
 
@@ -243,6 +304,7 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
       </section>
       <section class="diary" aria-labelledby="diary-h">
         <div class="sec-h"><h2 id="diary-h">烏托邦城市心情日記</h2><p>存在這台裝置上，記得偶爾備份</p></div>
+        <p class="star-count" id="star-count"></p>
         <form id="diary-form">
           <p class="eyebrow" id="mood-label">今天的心情天氣</p>
           <div class="pick" id="mood" role="radiogroup" aria-labelledby="mood-label"></div>
@@ -521,9 +583,11 @@ const fv=VALUES[FEATURED];
 $('lead').innerHTML=`<div><p class="eyebrow">今日城市來信</p><div class="day" style="color:${fv.color}" id="lead-h">${fv.name}<small>${fv.place}</small></div></div>
 <div><blockquote>${storyFor(FEATURED,DAY)}</blockquote><p class="sign lead-sign">—— ${SIGNS[FEATURED]}</p><p class="vision">${fv.vision}　六個價值輪流當主角，明天輪到「${VALUES[(FEATURED+1)%6].name}」。</p></div>`;
 
+let TODAY_QUOTE=null;
 /* 今日一句＋隨機換一句（收集名言） */
 (()=>{const pool=QUOTES[FEATURED],turn=Math.floor(DAY/6),n=pool.length;
   const todayQ={...pool[shuffled(n,Math.floor(turn/n)*53+FEATURED*211+9)[turn%n]],vi:FEATURED};
+  TODAY_QUOTE=todayQ;
   const ALL=QUOTES.flatMap((arr,vi)=>arr.map(q=>({...q,vi})));
   let seen=store.get('cv.seenq',[]);if(!Array.isArray(seen))seen=[];
   const seenSet=new Set(seen.filter(t=>ALL.some(x=>x.q===t)));
@@ -591,7 +655,7 @@ function toggleMoved(vi,btn){const k=movedKey(vi);if(moved[k])delete moved[k];el
 function heartBurst(btn){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=btn.getBoundingClientRect();for(let k=0;k<7;k++){const s=document.createElement('span');s.className='fly';s.textContent='♥';s.style.left=(r.left+r.width/2-8+(Math.random()*30-15))+'px';s.style.top=(r.top-4)+'px';s.style.setProperty('--dx',(Math.random()*70-35)+'px');s.style.animationDelay=(k*.07)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),1800)}}
 
 /* 導覽列 */
-$('nav').innerHTML=VALUES.map((v,i)=>`<button type="button" data-go="${i}"><i style="background:${v.color}"></i>${v.name}</button>`).join('');
+$('nav').innerHTML=VALUES.map((v,i)=>`<button type="button" data-go="${i}"><i style="background:${v.color}"></i>${v.name}</button>`).join('')+'<button type="button" class="calm-open" id="calm-open">在河邊坐一下</button>';
 $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)goTo(+b.dataset.go,false)});
 
 /* 公告 */
@@ -623,6 +687,7 @@ let armed=null,armTimer=0;
 function renderDiary(){
   const items=diary.slice().reverse();
   $('empty').hidden=items.length>0;
+  $('star-count').textContent=items.length?`✦ 你的夜空裡有 ${items.length} 顆星星。到城市的夜空點一點，就能讀到那天寫下的話。`:'✦ 每寫下一則日記，城市的夜空就會多一顆屬於你的星星。';
   $('entries').innerHTML=items.map(e=>{const v=VALUES[e.v];const mood=MOODS[e.m]?`<span class="mood">心情・${MOODS[e.m]}</span>`:'';
     return `<li><div class="when"><i style="background:${v.color}"></i>${esc(e.d)}${e.at?' '+esc(e.at):''}・${v.name}${mood}<button type="button" class="del${armed===e.id?' armed':''}" data-del="${esc(e.id)}">${armed===e.id?'確定刪除？':'刪除'}</button></div><p>${esc(e.t)}</p></li>`}).join('');
 }
@@ -633,10 +698,10 @@ sortDiary();renderDiary();
 $('diary-form').addEventListener('submit',e=>{
   e.preventDefault();const t=$('diary-text').value.trim();
   if(!t){$('saved').textContent='先寫一句話，再收進今天。';return}
-  const n=new Date();diary.push({id:uid(),d:TODAY,at:pad(n.getHours())+':'+pad(n.getMinutes()),v:pickVi,m:moodI,t});const ok=saveDiary();
+  const n=new Date(),nid=uid();STAR_BIRTH[nid]=performance.now();diary.push({id:nid,d:TODAY,at:pad(n.getHours())+':'+pad(n.getMinutes()),v:pickVi,m:moodI,t});const ok=saveDiary();
   $('diary-text').value='';renderDiary();
   lanterns.push({x:1360+Math.random()*120,y:G-80,ph:Math.random()*6});
-  $('saved').textContent=ok?'收好了。這一句化成一盞天燈，正從老街升起。':'這個瀏覽器不允許儲存，請馬上用下方的「下載備份檔」保存。';
+  $('saved').textContent=ok?'收好了。這一句化成一盞天燈，升上城市的夜空，成為你的一顆星星。':'這個瀏覽器不允許儲存，請馬上用下方的「下載備份檔」保存。';
 });
 /* 備份與載入 */
 const backupText=()=>JSON.stringify({app:'utopia-city-diary',name:'烏托邦城市心情日記',version:1,exported:new Date().toISOString(),diary,visits,moved},null,1);
@@ -743,7 +808,7 @@ let tBalloon=0,tPetal=0,tSteam=0,tFlock=4,tNight=3;
 function resize(){
   cssW=cv.clientWidth||innerWidth;
   const want=cssW*WH/WW, minH=Math.min(440,innerHeight*.62), maxH=Math.max(minH,innerHeight*.8);
-  cssH=Math.round(clamp(want,minH,maxH));
+  cssH=CALM?Math.round(innerHeight):Math.round(clamp(want,minH,maxH));
   cv.style.height=cssH+'px';
   dpr=Math.min(2,devicePixelRatio||1);
   cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);
@@ -761,10 +826,10 @@ function hit(wx,wy){let best=-1,bd=1e9;LM.forEach((l,i)=>{const d=Math.abs(wx-l.
 cv.addEventListener('pointerdown',e=>{down={x:e.clientX,cam:camX,moved:false};camTarget=null});
 addEventListener('pointermove',e=>{
   if(down){const dx=e.clientX-down.x;if(Math.abs(dx)>6)down.moved=true;if(down.moved&&e.pointerType!=='touch'){camX=down.cam-dx/scale;clampCam();autoPause=8}}
-  if(e.target===cv){const[wx,wy]=toWorld(e);hover=hit(wx,wy);cv.classList.toggle('hot',hover>=0)}else if(hover>=0){hover=-1;cv.classList.remove('hot')}
+  if(e.target===cv){const[wx,wy]=toWorld(e);hover=CALM?-1:hit(wx,wy);starHov=CALM?null:starHit(wx,wy);cv.classList.toggle('hot',hover>=0||!!starHov)}else if(hover>=0){hover=-1;cv.classList.remove('hot')}
 });
 addEventListener('pointercancel',()=>{down=null});
-addEventListener('pointerup',e=>{if(!down)return;const d=down;down=null;if(!d.moved&&e.target===cv){const[wx,wy]=toWorld(e);const h=hit(wx,wy);if(h>=0){goTo(h,false)}}});
+addEventListener('pointerup',e=>{if(!down)return;const d=down;down=null;if(!d.moved&&e.target===cv&&!CALM){const[wx,wy]=toWorld(e);const st=starHit(wx,wy);if(st){openStar(st);return}const h=hit(wx,wy);if(h>=0){goTo(h,false)}}});
 /* 手機：水平滑動用 touch 事件，保留垂直捲動 */
 let tStart=null;
 cv.addEventListener('touchstart',e=>{const t=e.touches[0];tStart={x:t.clientX,y:t.clientY,cam:camX,lock:null}},{passive:true});
@@ -820,7 +885,7 @@ function drawViaduct(){
   const y=G-60;ctx.fillStyle=sh('#B9C1D2',.7);
   ctx.fillRect(camX-4,y,viewW+8,7);
   for(let x=Math.floor(camX/90)*90;x<camX+viewW+90;x+=90)ctx.fillRect(x,y+7,7,G-y-7);
-  const P=32,p=(T%P)/P,len=4*70,tx=WW+300-p*(WW+300+len+300);
+  const P=32,p=(T%P)/P,len=4*70,tx=WW+300-p*(WW+300+len+300);TRAIN_X=tx+140;
   for(let i=0;i<4;i++){const x=tx+i*72;ctx.fillStyle=sh('#F1F3F7',.6);RR(x,y-22,68,21,6);ctx.fill();ctx.fillStyle=sh('#4E9FE0',.4);ctx.fillRect(x+2,y-8,64,3);
     ctx.fillStyle=N>.2?rgba(WARM,.5+N*.5):'rgba(60,80,110,.55)';for(let k=0;k<5;k++)ctx.fillRect(x+6+k*12,y-18,8,7)}
 }
@@ -1001,19 +1066,113 @@ function frame(ts){
   $('clock-label').textContent=(clockOverride==null?'現在 ':'時光 ')+fmtH(h);
   // 鏡頭
   if(camTarget!=null){camX+=(camTarget-camX)*Math.min(1,rdt*3);if(Math.abs(camTarget-camX)<.5){camX=camTarget;camTarget=null;autoPause=10}}
-  else if(!down&&!tStart&&!RM){if(autoPause>0)autoPause-=rdt;else{const[a,b]=camBounds();camX+=autoDir*11*rdt;if(camX>=b){camX=b;autoDir=-1;autoPause=4}if(camX<=a){camX=a;autoDir=1;autoPause=4}}}
+  else if(!down&&!tStart&&(!RM||CALM)){if(autoPause>0)autoPause-=rdt;else{const[a,b]=camBounds();camX+=autoDir*(CALM?5:11)*rdt;if(camX>=b){camX=b;autoDir=-1;autoPause=4}if(camX<=a){camX=a;autoDir=1;autoPause=4}}}
   clampCam();
   updateParticles(dt);
   const px=scale*dpr;ctx.setTransform(px,0,0,px,-camX*px,0);
-  drawSky(h);drawClouds();drawMountains();drawSkyline();drawViaduct();halo();
+  drawSky(h);drawMyStars();drawClouds();drawMountains();drawSkyline();drawViaduct();halo();
   drawJoy(LM[0].cx);drawFree(LM[1].cx);drawTrue(LM[2].cx);drawBrave(LM[3].cx);drawBeauty(LM[4].cx);drawWarm(LM[5].cx);
   drawParticles();drawPromenade();drawWalkers(dt);
   reflect();
   ctx.setTransform(px,0,0,px,-camX*px,0);
-  drawPetals();drawRain();drawLabels();
+  drawPetals();drawRain();if(!CALM)drawLabels();
+  Sound.update();calmTick();
   }catch(err){if(!frame.warned){frame.warned=1;console.error(err)}}
   requestAnimationFrame(frame);
 }
+/* ═════════ 1. 日記星星 ═════════ */
+const STAR_BIRTH={};let starHov=null,myStars=[],starKey='';
+function hash32(str){let h=2166136261;for(const ch of str){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function refreshStars(){const k=diary.length+':'+diary.map(e=>e.id).join(',').length+':'+(diary.length?diary[diary.length-1].id:'');if(k===starKey)return;starKey=k;
+  myStars=diary.map((e,i)=>{const a=hash32(e.id),b=hash32(e.id+'✦');return{e,i,x:50+(a%10000)/10000*(WW-100),y:34+(b%10000)/10000*(G-260),c:R(VALUES[e.v].color)}})}
+function sparkle(x,y,r){ctx.beginPath();ctx.moveTo(x,y-r*2);ctx.quadraticCurveTo(x,y,x+r*2,y);ctx.quadraticCurveTo(x,y,x,y+r*2);ctx.quadraticCurveTo(x,y,x-r*2,y);ctx.quadraticCurveTo(x,y,x,y-r*2);ctx.fill()}
+function drawMyStars(){refreshStars();if(!myStars.length)return;const now=performance.now(),vis=.35+.65*N;
+  for(const s of myStars){if(s.x<camX-30||s.x>camX+viewW+30)continue;
+    let k=1;const b=STAR_BIRTH[s.e.id];if(b){const t=(now-b)/1000;k=clamp((t-1.2)/2.4,0,1);if(k<=0)continue;if(t<6)glow(s.x,s.y,70*(1-k)+20,s.c,.5*(1-k*.5))}
+    const hov=s===starHov,tw=.7+.3*Math.sin(T*1.4+s.x*.07);
+    glow(s.x,s.y,(hov?36:24)*k,s.c,.65*vis*tw);
+    ctx.fillStyle=rgba(mixc(s.c,[255,255,255],.6),Math.min(1,vis+.15));sparkle(s.x,s.y,(hov?5.2:3.8)*k*(.9+.15*tw));}}
+function starHit(wx,wy){let best=null,bd=16;for(const s of myStars){const d=Math.hypot(wx-s.x,wy-s.y);if(d<bd&&s.x>camX-30&&s.x<camX+viewW+30){bd=d;best=s}}return best}
+let scLast=null;
+function openStar(s){const e=s.e,v=VALUES[e.v];const sc=$('scard');sc.style.setProperty('--qc',v.color);
+  $('sc-date').textContent=`${e.d.replace(/-/g,'．')}${e.at?'　'+e.at:''}`;
+  $('sc-theme').innerHTML=`你的星星　<b>${v.name}</b>${MOODS[e.m]?`<span class="sc-mood">心情・${MOODS[e.m]}</span>`:''}`;
+  $('sc-t').textContent=e.t;
+  const order=diary.slice().sort((a,b)=>(a.d+a.at).localeCompare(b.d+b.at)).findIndex(x=>x.id===e.id)+1;
+  $('sc-note').textContent=`這是你在這座城市的第 ${order} 顆星星，共 ${diary.length} 顆。`;
+  scLast=document.activeElement;sc.hidden=false;document.documentElement.style.overflow='hidden';setTimeout(()=>{try{$('sc-close').focus({preventScroll:true})}catch(_){}} ,50)}
+function closeStar(){const sc=$('scard');if(sc.hidden)return;sc.hidden=true;if(!CALM)document.documentElement.style.overflow='';if(scLast&&scLast.focus)scLast.focus({preventScroll:true})}
+$('sc-x').addEventListener('click',closeStar);$('sc-close').addEventListener('click',closeStar);
+$('scard').addEventListener('click',e=>{if(e.target===$('scard'))closeStar()});
+
+/* ═════════ 2. 城市的聲音（全部即時合成） ═════════ */
+let TRAIN_X=-9999;
+const Sound={ctx:null,on:false,
+  start(){try{if(!this.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;this.ctx=new AC();this.build()}
+    this.ctx.resume();this.on=true;const t=this.ctx.currentTime;this.master.gain.cancelScheduledValues(t);this.master.gain.setTargetAtTime(.85,t,.9);return true}catch(e){return false}},
+  stop(){if(!this.ctx)return;this.on=false;const t=this.ctx.currentTime;this.master.gain.cancelScheduledValues(t);this.master.gain.setTargetAtTime(0,t,.35);setTimeout(()=>{if(!this.on)try{this.ctx.suspend()}catch(e){}},1600)},
+  build(){const c=this.ctx,sr=c.sampleRate;
+    this.master=c.createGain();this.master.gain.value=0;const comp=c.createDynamicsCompressor();comp.threshold.value=-18;this.master.connect(comp);comp.connect(c.destination);
+    const mk=(fill)=>{const len=sr*4,b=c.createBuffer(1,len,sr),d=b.getChannelData(0);fill(d,len);return b};
+    const white=mk((d,n)=>{for(let i=0;i<n;i++)d[i]=Math.random()*2-1});
+    const brown=mk((d,n)=>{let l=0;for(let i=0;i<n;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}});
+    const loop=b=>{const s=c.createBufferSource();s.buffer=b;s.loop=true;s.start(0,Math.random()*3);return s};
+    const filt=(type,f,q)=>{const x=c.createBiquadFilter();x.type=type;x.frequency.value=f;if(q)x.Q.value=q;return x};
+    const gain=v=>{const g=c.createGain();g.gain.value=v;return g};
+    const lfo=(f,amt,param)=>{const o=c.createOscillator();o.frequency.value=f;const g=gain(amt);o.connect(g);g.connect(param);o.start()};
+    // 雨
+    this.rain=gain(0);loop(white).connect(filt('highpass',1000)).connect(filt('lowpass',8000)).connect(this.rain).connect(this.master);
+    // 河水
+    this.river=gain(.05);loop(brown).connect(filt('lowpass',520)).connect(this.river).connect(this.master);lfo(.07,.02,this.river.gain);
+    // 風
+    this.wind=gain(0);const wf=filt('bandpass',420,.6);loop(white).connect(wf).connect(this.wind).connect(this.master);lfo(.05,180,wf.frequency);
+    // 捷運
+    this.train=gain(0);loop(brown).connect(filt('lowpass',160)).connect(this.train).connect(this.master);
+    // 風鈴的空間感
+    this.fx=c.createDelay(1);this.fx.delayTime.value=.33;const fb=gain(.38);this.fx.connect(fb);fb.connect(this.fx);const wet=gain(.5);this.fx.connect(wet);wet.connect(this.master);
+    this.cricketG=gain(1);this.cricketG.connect(this.master);
+    this.timer=setInterval(()=>this.tick(),250);},
+  bell(freq,vol){const c=this.ctx,t=c.currentTime;const o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain();o.type='sine';o2.type='sine';o.frequency.value=freq;o2.frequency.value=freq*2.76;
+    const g2=c.createGain();g2.gain.value=.18;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+3.2);
+    o.connect(g);o2.connect(g2);g2.connect(g);g.connect(this.master);g.connect(this.fx);o.start(t);o2.start(t);o.stop(t+3.3);o2.stop(t+3.3)},
+  chirp(t0,f0,f1,dur,vol){const c=this.ctx;const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(f0,t0);o.frequency.exponentialRampToValueAtTime(f1,t0+dur);
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+dur*.3);g.gain.linearRampToValueAtTime(0,t0+dur);o.connect(g);g.connect(this.master);o.start(t0);o.stop(t0+dur+.02)},
+  tick(){if(!this.on||!this.ctx)return;const t=this.ctx.currentTime;
+    if(Math.random()<.05){const P=[523.25,587.33,659.25,783.99,880,1046.5];const n=1+Math.floor(Math.random()*3);for(let i=0;i<n;i++)setTimeout(()=>{if(this.on)this.bell(P[Math.floor(Math.random()*P.length)],.05)},i*(220+Math.random()*300))}
+    if(N<.5&&WEATHER!=='rain'&&Math.random()<.045*(1-N*2)){const k=2+Math.floor(Math.random()*3),b=2600+Math.random()*900;for(let i=0;i<k;i++)this.chirp(t+i*.14,b,b*1.35,.1,.03)}
+    if(N>.35&&Math.random()<.6){for(let i=0;i<3;i++){const o=this.ctx.createOscillator(),g=this.ctx.createGain();o.frequency.value=4300+Math.random()*200;const t0=t+Math.random()*.2+i*.06;
+      g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.012*N,t0+.012);g.gain.linearRampToValueAtTime(0,t0+.04);o.connect(g);g.connect(this.cricketG);o.start(t0);o.stop(t0+.05)}}},
+  update(){if(!this.on||!this.ctx)return;const t=this.ctx.currentTime;
+    this.rain.gain.setTargetAtTime(WEATHER==='rain'?.2:0,t,.6);
+    this.wind.gain.setTargetAtTime((1-N*.6)*.035*WIND,t,.8);
+    const near=clamp(1-Math.abs(TRAIN_X-(camX+viewW/2))/(viewW*.9),0,1);this.train.gain.setTargetAtTime(near*.22,t,.3)}
+};
+const sndBtn=$('snd');
+function setSnd(on){if(on){if(!Sound.start()){sndBtn.textContent='無法播放聲音';return}}else Sound.stop();sndBtn.setAttribute('aria-pressed',on);sndBtn.textContent=on?'關閉聲音':'聆聽城市'}
+sndBtn.addEventListener('click',()=>setSnd(!Sound.on));
+
+/* ═════════ 3. 在河邊坐一下 ═════════ */
+let CALM=false,calm=null;
+const stage=document.querySelector('.stage');
+function enterCalm(){if(CALM)return;CALM=true;closeSheet();stage.classList.add('calm');$('calm-ui').hidden=false;$('calm-pick').hidden=false;$('calm-breath').hidden=true;$('calm-end').hidden=true;
+  document.documentElement.style.overflow='hidden';calm={started:false,soundByCalm:false};hover=-1;starHov=null;resize();camTarget=null;autoPause=0;
+  setTimeout(()=>{try{$('calm-pick').querySelector('button').focus({preventScroll:true})}catch(e){}},60)}
+function exitCalm(){if(!CALM)return;CALM=false;stage.classList.remove('calm');$('calm-ui').hidden=true;document.documentElement.style.overflow='';
+  if(calm&&calm.soundByCalm)setSnd(false);calm=null;resize();try{$('calm-open').focus({preventScroll:true})}catch(e){}}
+function startCalm(min){calm.started=true;calm.t0=performance.now();calm.end=calm.t0+min*60000;$('calm-pick').hidden=true;$('calm-breath').hidden=false;
+  if($('calm-snd').checked&&!Sound.on){setSnd(true);calm.soundByCalm=true}}
+function calmTick(){if(!CALM||!calm||!calm.started||calm.done)return;const now=performance.now();
+  const ph=((now-calm.t0)%10000)/1000,inh=ph<4,p=inh?ph/4:(ph-4)/6,e=.5-.5*Math.cos(Math.PI*p),sc=inh?.55+.6*e:1.15-.6*e;
+  const orb=$('orb');orb.style.transform=`scale(${sc.toFixed(3)})`;orb.style.opacity=(.55+.4*(sc-.55)/.6).toFixed(3);
+  const w=inh?'吸氣':'吐氣';if($('calm-word').textContent!==w)$('calm-word').textContent=w;
+  const left=Math.max(0,calm.end-now),m=Math.floor(left/60000),s=Math.floor(left/1000)%60;$('calm-left').textContent=`還有 ${m}:${pad(s)}`;
+  if(left<=0){calm.done=true;$('calm-breath').hidden=true;const q=TODAY_QUOTE;$('calm-q').textContent=q?q.q:'';$('calm-src').innerHTML=q?`—— ${q.who?q.who+'，':''}${q.src}`:'';$('calm-end').hidden=false;
+    setTimeout(()=>{try{$('calm-back').focus({preventScroll:true})}catch(e){}},60)}}
+$('calm-open').addEventListener('click',enterCalm);
+$('calm-x').addEventListener('click',exitCalm);$('calm-back').addEventListener('click',exitCalm);
+$('calm-pick').addEventListener('click',e=>{const b=e.target.closest('[data-min]');if(b)startCalm(+b.dataset.min)});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('scard').hidden){closeStar();return}if(CALM)exitCalm()}});
+
 resize();
 {const[a,b]=camBounds();camX=clamp(LM[FEATURED].cx-viewW/2,a,b)}
 requestAnimationFrame(frame);
