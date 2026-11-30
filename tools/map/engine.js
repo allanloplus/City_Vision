@@ -186,6 +186,8 @@ function drawBase(){const c=bctx,z=bcam.z;c.setTransform(1,0,0,1,0,0);
     list.sort((a,b)=>a.d-b.d);for(const e of list){if(e.it)e.it.fn(c);else drawLot(c,e.L,low)}
   }catch(e){if(!drawBase.w){drawBase.w=1;console.error(e)}}}
 function placeBase(){const k=cam.z/bcam.z,tx=(bcam.x-cam.x)*cam.z+cssW/2-k*BW/2,ty=(bcam.y-cam.y)*cam.z+cssH/2-k*BH/2;const tf=`translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${k.toFixed(4)})`;if(tf!==lastTf){lastTf=tf;baseCv.style.transform=tf}}
+/* 舞台不可捲動（底圖比畫面大，焦點移動時瀏覽器可能把 overflow:hidden 的舞台捲開，點擊位置就會偏掉） */
+stage.addEventListener('scroll',()=>{if(stage.scrollLeft||stage.scrollTop){stage.scrollLeft=0;stage.scrollTop=0}},{passive:true});
 function syncBase(now){const key=Math.round(N*40)+'|'+Math.round(LATE*8)+'|'+BW+'x'+BH;const k=cam.z/bcam.z;
   const hw=BW/2/bcam.z,hh=BH/2/bcam.z,vw=cssW/2/cam.z,vh=cssH/2/cam.z,out=cam.x-vw<bcam.x-hw-1||cam.x+vw>bcam.x+hw+1||cam.y-vh<bcam.y-hh-1||cam.y+vh>bcam.y+hh+1;
   const idle=!gesture&&!camAnim&&now-gestureEnd>140;
