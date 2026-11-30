@@ -189,7 +189,7 @@ html.calm-lock,html.calm-lock body{overflow:hidden;overscroll-behavior:none;back
 .toast b{color:#FFD38A;font-weight:600;margin:0 2px}
 .toast button{background:transparent;border:1px solid rgba(245,239,226,.45);color:#F5EFE2;border-radius:999px;padding:2px 12px;font-size:13px}
 .toast .tx{border:0;font-size:18px;line-height:1;padding:2px 6px;opacity:.75}
-@media (max-width:760px){.toast{position:absolute;top:10px;bottom:auto}}
+@media (max-width:760px){.toast{position:absolute;top:54px;bottom:auto}}
 /* 7. 心事信箱 */
 .mailbox{margin-top:44px}
 .mail-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -242,6 +242,58 @@ html.calm-lock,html.calm-lock body{overflow:hidden;overscroll-behavior:none;back
 .res-scene:hover::after{opacity:1}
 .rc-scene{width:100%;height:clamp(130px,22vh,170px);margin:12px 0 6px;border-radius:12px;border-color:rgba(255,255,255,.15)}
 .rc-scene .rs-cap{font-family:var(--f-ui)}
+/* 市政府・陪伴 */
+.act-chip{position:absolute;top:14px;left:max(14px,env(safe-area-inset-left,0px));z-index:3;display:inline-flex;align-items:center;gap:8px;background:rgba(10,14,32,.62);color:#F5EFE2;border:1px solid rgba(255,214,140,.45);border-radius:999px;padding:6px 14px;font-size:13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);max-width:calc(100% - 28px)}
+.act-chip i{width:8px;height:8px;border-radius:50%;background:#7CE0A3;box-shadow:0 0 8px 2px rgba(124,224,163,.7);animation:breathe 2.4s ease-in-out infinite;flex:0 0 auto}
+.stage.calm .act-chip{display:none}
+@media (max-width:760px){.act-chip{top:10px;font-size:12px}}
+.gov{margin-top:44px}
+.gov-promise{background:var(--paper);color:var(--paper-ink);border:1px solid var(--paper-edge);border-radius:6px;padding:22px 26px;box-shadow:0 14px 28px -22px rgba(40,28,18,.6);margin-bottom:20px}
+.gov-promise .eyebrow{color:var(--postmark);margin:0 0 6px}
+.gp-1{margin:0;font-family:var(--f-display);font-weight:900;font-size:clamp(20px,2.6vw,28px);line-height:1.5;letter-spacing:.04em;text-wrap:balance}
+.gp-list{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.gp-list li{font-family:var(--f-story);font-size:18px;line-height:1.8;padding-left:1.2em;position:relative}
+.gp-list li::before{content:"・";position:absolute;left:0;color:var(--postmark)}
+.gp-sign{margin:12px 0 0;font-family:var(--f-story);font-size:15px;color:var(--postmark)}
+.gov-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+@media (max-width:860px){.gov-grid{grid-template-columns:minmax(0,1fr)}}
+.gov-box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0}
+.gov-box h3{font-size:17px;letter-spacing:.1em;margin-bottom:10px}
+.acts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.act{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 14px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.act:last-child{border-bottom:0}
+.act-g{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-weight:900;font-size:18px;color:#1E1A2E;background:var(--ac)}
+.act.done .act-g{opacity:.45}
+.act-t{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.act-t b{font-family:var(--f-display);font-size:16px;letter-spacing:.06em}
+.act-st{font-size:12px;color:var(--muted)}
+.act.on .act-st{color:#1E8A4F;font-weight:600}
+.act.on .act-st::before{content:"● ";color:#2FBF71}
+.act-m{margin:2px 0 0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.act-d{margin:4px 0 0;font-family:var(--f-story);font-size:15px;line-height:1.7}
+.act-j{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;white-space:nowrap;color:var(--ink)}
+.act-j[aria-pressed="true"]{background:var(--ac);border-color:var(--ac);color:#1E1A2E;font-weight:600}
+.act-j:disabled{opacity:.5;cursor:default}
+@media (max-width:520px){.act{grid-template-columns:auto minmax(0,1fr)}.act-j{grid-column:2;justify-self:start}}
+.passport{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 6px}
+.stampx{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.stampx span{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-weight:900;font-size:19px;border:2px dashed var(--line);color:var(--line);transform:rotate(-8deg)}
+.stampx.got span{border:2px solid var(--ac);color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)}
+.stampx i{position:absolute;top:-4px;right:calc(50% - 30px);font-style:normal;font-size:10px;background:var(--ac);color:#1E1A2E;border-radius:999px;padding:0 5px;font-weight:700}
+.stampx small{font-size:10px;color:var(--muted);line-height:1.3}
+.stampx.pop span{animation:stamp .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes stamp{0%{transform:rotate(-8deg) scale(1.8);opacity:0}100%{transform:rotate(-8deg) scale(1);opacity:1}}
+.gp-note{margin:12px 0 0;font-size:13px;color:var(--muted)}
+.gov-h3{font-size:18px;letter-spacing:.1em;margin:26px 0 12px}
+.policy{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.pol{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0}
+.pol-h{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.pol-g{width:42px;height:42px;flex:0 0 auto;border-radius:12px;display:grid;place-items:center;background:var(--ac);color:#1E1A2E;font-family:var(--f-display);font-weight:900;font-size:20px}
+.pol h4{margin:0;font-family:var(--f-display);font-size:16px;letter-spacing:.08em}
+.pol-h p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.pol ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.pol li{font-family:var(--f-story);font-size:15px;line-height:1.7}
+@media (prefers-reduced-motion:reduce){.act-chip i,.stampx.pop span{animation:none}}
 .nav{display:flex;gap:8px;overflow-x:auto;padding-block:14px;scrollbar-width:none}
 .nav button{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 16px 7px 12px;font-family:var(--f-display);font-weight:600;letter-spacing:.1em}
 .nav button i{width:12px;height:12px;border-radius:50%}
@@ -399,6 +451,7 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
   <canvas id="city" role="img" aria-label="一座有摩天輪、風箏廣場、玻璃燈塔、勇氣之塔、花園與老街的城市，隨著真實時間從清晨走到夜晚。"></canvas>
   <button type="button" class="calm-open" id="calm-open"><span class="calm-dot" aria-hidden="true"></span>在河邊坐一下</button>
   <div class="toast" id="toast" role="status" hidden></div>
+  <button type="button" class="act-chip" id="act-chip" hidden></button>
   <figure class="sq" id="sq" aria-labelledby="sq-h"></figure>
   <div class="hint" id="hint">點建築看故事、點星星讀日記、點名言看卡片、按「☆ 收藏」留下喜歡的句子。左右拖曳可以走走看。</div>
   <div class="clock">
@@ -445,6 +498,22 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
     <section class="residents" aria-labelledby="res-h">
       <div class="sec-h"><h2 id="res-h">城裡的人</h2><p id="res-sub"></p></div>
       <div class="grid res-grid" id="res"></div>
+    </section>
+
+    <section class="gov" id="gov" aria-labelledby="gov-h">
+      <div class="sec-h"><h2 id="gov-h">市政府・陪伴</h2><p>這座城市的市政府，最重要的工作是陪伴。</p></div>
+      <div class="gov-promise">
+        <p class="eyebrow">市府的承諾</p>
+        <p class="gp-1">一座城市最珍貴的，除了建設，還有陪伴我們生活的人。</p>
+        <ul class="gp-list"><li>孩子的童年、長者的老年、與朋友相聚的時光。</li><li>能和心愛的人一起運動、看比賽、分享開心與難過，都是珍貴的時刻。</li></ul>
+        <p class="gp-sign">這就是「陪伴」，也是這座城市每一天的日常。</p>
+      </div>
+      <div class="gov-grid">
+        <div class="gov-box"><h3 id="acts-h">今天的陪伴活動</h3><ul class="acts" id="acts" aria-labelledby="acts-h"></ul></div>
+        <div class="gov-box"><h3>我的陪伴護照</h3><div class="passport" id="passport"></div><p class="gp-note" id="pass-note"></p></div>
+      </div>
+      <h3 class="gov-h3">市府的陪伴政策</h3>
+      <div class="policy" id="policy"></div>
     </section>
 
     <section class="mailbox" aria-labelledby="mail-h">
@@ -1067,6 +1136,46 @@ function renderCal(){const el=$('mcal');if(!el)return;const ym=`${calY}-${pad(ca
 document.addEventListener('click',e=>{const n=e.target.closest('#mcal [data-nav]');if(n){calM+=+n.dataset.nav;if(calM<0){calM=11;calY--}if(calM>11){calM=0;calY++}calSel=null;renderCal();return}
   const d=e.target.closest('#mcal [data-day]');if(d){calSel=calSel===d.dataset.day?null:d.dataset.day;renderCal()}});
 
+/* ───────── 市政府・陪伴 ───────── */
+const ACTS={
+walk:{name:'河濱晨走',place:'河堤步道',host:'阿福伯帶隊',from:6,to:8,g:'走',c:'#4E9FE0',desc:'沿著河堤慢慢走一段，走不動就坐下來看船。'},
+call:{name:'問候電話',place:'市府陪伴專線',host:'市府志工',from:9,to:12,g:'問',c:'#3FB8A6',desc:'志工打電話給每一位獨居的長輩，只是問一聲：今天好嗎？'},
+picnic:{name:'河濱野餐日',place:'花園旁的河堤',host:'市府準備野餐墊',from:10,to:16,g:'野',c:'#8FC9B9',desc:'帶上心愛的人和一點點食物，躺下來看雲。'},
+meal:{name:'長者共餐',place:'老街長桌',host:'阿月姨掌廚',from:11.5,to:13.5,g:'餐',c:'#F0883A',desc:'一起吃一頓熱的。一個人住的長輩，這裡有你的位子。'},
+tea:{name:'午後茶敘',place:'玻璃燈塔一樓',host:'燈塔守夜人',from:14,to:16,g:'茶',c:'#A9B3C6',desc:'有話想說，或什麼都不想說，都可以來坐一下。'},
+kids:{name:'親子泡泡日',place:'摩天輪公園',host:'小宇與阿公示範',from:15.5,to:17.5,g:'童',c:'#F2B33D',desc:'放學後來吹泡泡。大人負責陪，不負責催。'},
+friends:{name:'朋友長桌',place:'風箏廣場',host:'社區志工',from:18.5,to:21.5,g:'友',c:'#E87FAE',desc:'帶一道菜或一個故事來。好久不見的朋友，今晚約在這裡。'},
+match:{name:'河岸一起看比賽',place:'河上大螢幕',host:'市府轉播',from:19,to:22,g:'賽',c:'#E5553F',desc:'一個人看比賽太安靜。贏了一起歡呼，輸了一起嘆氣。'},
+movie:{name:'露天電影夜',place:'河上大螢幕',host:'市府放映',from:19,to:21.5,g:'影',c:'#8A7FD8',desc:'帶一條毯子來。笑點和哭點，都有人陪你。'},
+run:{name:'河濱夜跑',place:'河堤步道',host:'市府夜跑團',from:19.5,to:21,g:'跑',c:'#6F9BD1',desc:'跑多快都可以，跑不動就用走的，大家會等你。'}};
+const WEEK_ACTS=[['walk','picnic','movie'],['walk','call','meal'],['walk','tea','run'],['walk','meal','kids'],['walk','call','friends'],['walk','kids','match'],['walk','picnic','match']];
+const ACT_TODAY=WEEK_ACTS[NOW.getDay()];
+const fmtT=x=>`${pad(Math.floor(x))}:${pad(Math.round((x%1)*60))}`;
+let joined=store.get('cv.join',{});if(typeof joined!=='object'||!joined)joined={};
+let pass=store.get('cv.pass',{});if(typeof pass!=='object'||!pass)pass={};
+const jKey=k=>TODAY+':'+k;
+function renderActs(){const now=new Date(),h=now.getHours()+now.getMinutes()/60;
+  $('acts').innerHTML=ACT_TODAY.map(k=>{const a=ACTS[k],j=!!joined[jKey(k)],st=h>=a.to?'done':h>=a.from?'on':'soon';
+    const stTxt=st==='on'?'進行中':st==='soon'?`${fmtT(a.from)} 開始`:'今天已結束';
+    return `<li class="act ${st}" style="--ac:${a.c}"><span class="act-g" aria-hidden="true">${a.g}</span><div class="act-b"><p class="act-t"><b>${a.name}</b><span class="act-st">${stTxt}</span></p>
+    <p class="act-m">${fmtT(a.from)}–${fmtT(a.to)}・${a.place}・${a.host}</p><p class="act-d">${a.desc}</p></div>
+    <button type="button" class="act-j" data-act="${k}" aria-pressed="${j}"${st==='done'&&!j?' disabled':''}>${j?'已參加 ✓':st==='done'?'下次再來':'我要參加'}</button></li>`}).join('')}
+function renderPass(){const keys=Object.keys(ACTS);let got=0;
+  $('passport').innerHTML=keys.map(k=>{const a=ACTS[k],n=pass[k]||0;if(n)got++;return `<div class="stampx${n?' got':''}" style="--ac:${a.c}" title="${a.name}${n?`：參加 ${n} 次`:'：還沒參加'}"><span>${a.g}</span>${n>1?`<i>${n}</i>`:''}<small>${a.name}</small></div>`}).join('');
+  $('pass-note').textContent=got?`已蓋了 ${got}／${keys.length} 種章。參加一次活動，就蓋一個章。`:'參加一次活動，就蓋一個章。集滿十種，你就是這座城市最好的陪伴。'}
+$('acts').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const k=b.dataset.act,key=jKey(k);
+  if(joined[key]){delete joined[key];pass[k]=Math.max(0,(pass[k]||1)-1)}else{joined[key]=1;pass[k]=(pass[k]||0)+1}
+  store.set('cv.join',joined);store.set('cv.pass',pass);renderActs();renderPass();
+  if(joined[key]){const st=document.querySelector(`.stampx[title^="${ACTS[k].name}"]`);if(st){st.classList.remove('pop');void st.offsetWidth;st.classList.add('pop')}}});
+renderActs();renderPass();setInterval(renderActs,60000);
+const POLICY=[
+{g:'童',c:'#F2B33D',name:'童年陪伴局',motto:'讓每個孩子，都有人陪著長大。',items:['放學後的「大朋友時間」：每個社區都有大人陪孩子寫功課、玩遊戲。','每週三、五的親子泡泡日，大人負責陪，不負責催。','每個社區一座「慢慢玩」遊戲場，不趕時間，也不比賽。']},
+{g:'老',c:'#F0883A',name:'長者陪伴局',motto:'讓老年，不再是一個人的事。',items:['每週一、三的長者共餐，阿月姨掌廚，一個人住的長輩都有位子。','問候電話：志工每週打給每一位獨居長輩，只問一聲「今天好嗎」。','陪走志工：去醫院、去市場、去看老朋友，都有人陪。']},
+{g:'聚',c:'#E87FAE',name:'相聚陪伴局',motto:'讓朋友，常常見面。',items:['每週四的朋友長桌：帶一道菜或一個故事來。','週末河濱野餐日，市府準備野餐墊和熱茶。','每年一天「朋友節」，公司放半天假，去見一個好久不見的人。']},
+{g:'動',c:'#E5553F',name:'運動與比賽陪伴局',motto:'一起流汗，一起歡呼。',items:['週二河濱夜跑團，跑多快都可以，大家會等你。','週五、六晚上，河上架起大螢幕，一起看比賽。','社區球隊誰都可以加入，沒有人坐冷板凳。']},
+{g:'心',c:'#8A7FD8',name:'喜怒哀樂陪伴局',motto:'開心有人分享，難過有人接住。',items:['心事信箱：寫給城裡的人，一定會收到回信。','週二的午後茶敘，想說話或不想說話，都可以來坐一下。','燈塔整夜亮著，守夜人替每一個還沒睡的人醒著。']}];
+$('policy').innerHTML=POLICY.map(p=>`<article class="pol" style="--ac:${p.c}"><div class="pol-h"><span class="pol-g" aria-hidden="true">${p.g}</span><div><h4>${p.name}</h4><p>${p.motto}</p></div></div><ul>${p.items.map(i=>`<li>${i}</li>`).join('')}</ul></article>`).join('');
+
 /* 導覽列 */
 $('nav').innerHTML=VALUES.map((v,i)=>`<button type="button" data-go="${i}"><i style="background:${v.color}"></i>${v.name}</button>`).join('');
 $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)goTo(+b.dataset.go,false)});
@@ -1076,6 +1185,7 @@ $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b
   const r=rng(DAY*31+5);const idx=shuffled(NOTICES.length,DAY*17+3).slice(0,3);
   const list=idx.map(i=>NOTICES[i].replace('{n}',80+Math.floor(r()*120)));
   if(WEATHER==='rain')list.unshift('今天有雨。公車站的「借你傘」已經補滿，雨停之後記得抬頭找彩虹。');
+  list.unshift(`市府今天的陪伴活動：${ACT_TODAY.map(k=>`${ACTS[k].name}（${fmtT(ACTS[k].from)}，${ACTS[k].place}）`).join('、')}。`);
   if(FEST)list.unshift(`今天是${FEST.name}。${FEST.line}`);
   list.push(NIGHT_EVENT==='fireworks'?'今晚天黑以後，摩天輪上空會有小小的煙火。':'今晚天黑以後，老街會放起天燈，寫上你想對誰說的話。');
   const times=['06:30','08:00','12:00','15:00','18:30'];
@@ -1119,7 +1229,7 @@ $('diary-form').addEventListener('submit',e=>{
   $('saved').textContent=ok?'收好了。這一句化成一盞天燈，升上城市的夜空，成為你的一顆星星。':'這個瀏覽器不允許儲存，請馬上用下方的「下載備份檔」保存。';
 });
 /* 備份與載入 */
-const backupText=()=>JSON.stringify({app:'utopia-city-diary',name:'烏托邦城市心情日記',version:1,exported:new Date().toISOString(),diary,visits,moved,letters,favQuotes:store.get('cv.favq',[])},null,1);
+const backupText=()=>JSON.stringify({app:'utopia-city-diary',name:'烏托邦城市心情日記',version:1,exported:new Date().toISOString(),diary,visits,moved,letters,favQuotes:store.get('cv.favq',[]),passport:pass,joined},null,1);
 $('bk-export').addEventListener('click',()=>{const txt=backupText();$('bk-text').value=txt;
   try{const url=URL.createObjectURL(new Blob([txt],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`烏托邦城市心情日記-${TODAY}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)}catch(e){}
   $('bk-msg').textContent=`已備份 ${diary.length} 則日記。如果沒看到下載的檔案，請改按「複製備份文字」，貼到記事本或寄給自己保存。`});
@@ -1136,6 +1246,8 @@ function importText(txt){let data;
     const k=n.d+'|'+n.v+'|'+n.t;if(seen.has(k)){skip++;continue}seen.add(k);diary.push(n);add++}
   if(data&&Array.isArray(data.visits)){for(const d of data.visits)if(typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&!visits.includes(d))visits.push(d);visits.sort();store.set('cv.visits',visits)}
   if(data&&Array.isArray(data.letters)){const ks=new Set(letters.map(L=>L.d+'|'+L.q));for(const L of data.letters)if(L&&typeof L.q==='string'&&typeof L.text==='string'&&!ks.has(L.d+'|'+L.q)){letters.push({id:String(L.id||Date.now()),d:String(L.d||'').slice(0,10),q:L.q.slice(0,500),c:String(L.c||'other'),who:String(L.who||''),text:L.text});ks.add(L.d+'|'+L.q)}letters.sort((a,b)=>a.d.localeCompare(b.d));store.set('cv.letters',letters);renderMail()}
+  if(data&&data.passport&&typeof data.passport==='object'){for(const k in data.passport)if(ACTS[k]&&Number.isFinite(+data.passport[k]))pass[k]=Math.max(pass[k]||0,+data.passport[k]);store.set('cv.pass',pass);renderPass()}
+  if(data&&data.joined&&typeof data.joined==='object'){for(const k in data.joined)if(/^\d{4}-\d{2}-\d{2}:\w+$/.test(k))joined[k]=1;store.set('cv.join',joined);renderActs()}
   let qAdd=0;if(data&&Array.isArray(data.favQuotes)){const cur=store.get('cv.favq',[]),arr=Array.isArray(cur)?cur.slice():[];for(const t of data.favQuotes)if(typeof t==='string'&&t.length<300&&!arr.includes(t)){arr.push(t);qAdd++}store.set('cv.favq',arr);refreshSeen()}
   if(data&&data.moved&&typeof data.moved==='object'){for(const k in data.moved)if(/^\d{4}-\d{2}-\d{2}:[0-5]$/.test(k))moved[k]=1;store.set('cv.moved',moved)}
   sortDiary();saveDiary();renderDiary();renderCards();renderMeta();
@@ -1487,7 +1599,7 @@ function drawLabels(){
 let last=performance.now();
 function frame(ts){
   const rdt=clamp(((ts-last)/1000)||0,0,.05);last=ts;try{const dt=rdt*(RM?.3:1);T+=dt;
-  const h=hourNow();LATE=h>=23?1:h>=22.5?(h-22.5)/.5:h<4?1:h<4.5?(4.5-h)/.5:0;nightNote();let[st,sb]=skyAt(h);
+  const h=hourNow();LATE=h>=23?1:h>=22.5?(h-22.5)/.5:h<4?1:h<4.5?(4.5-h)/.5:0;nightNote();ACT_H=h;actChip();let[st,sb]=skyAt(h);
   if(WEATHER!=='sun'){const k=WEATHER==='rain'?.45:.28;st=mixc(st,[128,138,156],k*(1-nightAt(h)));sb=mixc(sb,[160,168,182],k*(1-nightAt(h)))}
   SKYT=st;SKYB=sb;N=nightAt(h);WIND=.8+.5*Math.sin(T*.13)+(WEATHER==='rain'?.3:0);
   if(clockOverride==null)clockEl.value=h.toFixed(2);
@@ -1500,9 +1612,10 @@ function frame(ts){
   const px=scale*dpr;ctx.setTransform(px,0,0,px,-camX*px,0);
   drawSky(h);drawMyStars();drawClouds();drawMountains();drawSkyline();drawViaduct();halo();
   drawJoy(LM[0].cx);drawFree(LM[1].cx);drawTrue(LM[2].cx);drawBrave(LM[3].cx);drawBeauty(LM[4].cx);drawWarm(LM[5].cx);drawFestBack();drawResBack();drawComp();
-  drawParticles();drawPromenade();drawWalkers(dt);drawResFront(dt);drawFestFront();
+  drawParticles();drawPromenade();drawWalkers(dt);drawResFront(dt);drawFestFront();drawActsFront();
   reflect();
   ctx.setTransform(px,0,0,px,-camX*px,0);
+  drawActsWater();
   if(LATE>0){ctx.fillStyle=`rgba(4,6,18,${(.24*LATE).toFixed(3)})`;ctx.fillRect(camX-4,0,viewW+8,WH)}
   drawPetals();drawRain();if(!CALM){drawLabels();drawResMark();drawCompMark()}
   Sound.update();calmTick();if(!CALM)drawScenes(performance.now());
@@ -1526,7 +1639,7 @@ function drawResFront(dt){
   const f=fuPos();person(f.x,f.y,sh('#5D6B80',.3),T*3,true,1.02,f.dir*1.2);ctx.fillStyle=sh('#E4E4E4',.3);ctx.beginPath();ctx.arc(f.x+f.dir*1.2,f.y-22.5,3.4,Math.PI,0);ctx.fill();
   ctx.strokeStyle=sh('#7A5A40',.3);ctx.lineWidth=1.4;L(f.x+5*f.dir,f.y-11,f.x+8*f.dir,f.y);
   if(!CAT_XY[CH]){const c=catPos(),f=fuPos();drawCat(c.x,c.y);drawKits(c.x,c.y,f.dir)}
-  tBubble-=dt;if(tBubble<=0){tBubble=.5+Math.random()*.6;bubbles.push({x:192,y:G-19,r:2.5+Math.random()*4,ph:Math.random()*6,t:0})}
+  tBubble-=dt;if(tBubble<=0){tBubble=(actOn('kids')?.14:.5)+Math.random()*.5;bubbles.push({x:actOn('kids')?200+Math.random()*80:192,y:G-19,r:2.5+Math.random()*4,ph:Math.random()*6,t:0})}
   for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];b.t+=dt;b.y-=14*dt;b.x+=(8+Math.sin(T*1.3+b.ph)*10+WIND*6)*dt;if(b.t>5){bubbles.splice(i,1);continue}
     const a=Math.min(1,b.t*2)*(1-b.t/5);ctx.strokeStyle=`rgba(255,255,255,${.75*a})`;ctx.lineWidth=1;C(b.x,b.y,b.r);ctx.stroke();ctx.fillStyle=`rgba(200,230,255,${.18*a})`;ctx.fill();ctx.fillStyle=`rgba(255,255,255,${.8*a})`;C(b.x-b.r*.35,b.y-b.r*.35,b.r*.22);ctx.fill()}}
 function resHit(wx,wy){let best=-1,bd=20;for(let i=0;i<RESIDENTS.length;i++){if(i===0&&CAT_HIDDEN)continue;const p=resPos(i),d=Math.hypot(wx-p.x,wy-(p.y-10));if(d<bd){bd=d;best=i}}return best}
@@ -1657,6 +1770,36 @@ function drawScenes(now){if(!scenes.length)return;if(now-sceneLast<((RM||LITE)?1
   for(const sc of scenes){if(!sc.vis&&sc.drawn)continue;sc.drawn=true;const w=sc.cv.clientWidth,h=sc.cv.clientHeight;if(!w||!h)continue;const d=Math.min(LITE?1:COARSE?1.5:2,devicePixelRatio||1);
     if(sc.w!==w||sc.h!==h){sc.w=w;sc.h=h;sc.cv.width=Math.round(w*d);sc.cv.height=Math.round(h*d)}const k=sc.cv.height/130;sc.W=sc.cv.width/k;sc.c.setTransform(k,0,0,k,0,0);
     try{drawScene(sc,t)}catch(e){if(!drawScenes.warned){drawScenes.warned=1;console.error(e)}}}}
+
+/* ═════════ 市府活動（畫面） ═════════ */
+let ACT_H=12,chipKey=null;
+function actOn(k){return ACT_TODAY.includes(k)&&ACT_H>=ACTS[k].from&&ACT_H<ACTS[k].to}
+function actChip(){const on=ACT_TODAY.filter(actOn);const key=CALM?'':on.join(',');if(key===chipKey)return;chipKey=key;const el=$('act-chip');
+  if(!key){el.hidden=true;return}el.innerHTML=`<i aria-hidden="true"></i>市府活動進行中：${on.map(k=>ACTS[k].name).join('、')}`;el.hidden=false}
+$('act-chip').addEventListener('click',()=>$('gov').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}));
+function seated(x,y,col,s=.8,face=0){ctx.fillStyle=col;RR(x-3*s,y-12*s,6*s,9*s,2.5*s);ctx.fill();ctx.fillStyle=sh('#EFD2B8',.45);C(x+face,y-15*s,3.2*s);ctx.fill()}
+function longTable(x,lan){if(lan||N>.3){const p0=[x-74,G-30],p1=[x+74,G-30];ctx.strokeStyle=sh('#3A3F58',.2,.6);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(...p0);ctx.quadraticCurveTo(x,G-16,...p1);ctx.stroke();
+    for(let k=1;k<6;k++){const t=k/6,lx=(1-t)**2*p0[0]+2*(1-t)*t*x+t*t*p1[0],ly=(1-t)**2*p0[1]+2*(1-t)*t*(G-16)+t*t*p1[1];if(N>.1)glow(lx,ly+5,20,WARM,.55*N);ctx.fillStyle=N>.1?'#FFD38A':sh('#F2C14E',.3);C(lx,ly+5,3.2);ctx.fill()}}
+  for(let k=0;k<7;k++)seated(x-60+k*20,G+8,sh(PAL[(k+1)%6],.3),.85,Math.sin(T*.8+k)*1.2);
+  ctx.fillStyle=sh('#8A6A52',.5);ctx.fillRect(x-72,G+8,144,4);ctx.fillRect(x-68,G+12,3,10);ctx.fillRect(x+65,G+12,3,10);
+  for(let k=0;k<7;k++){ctx.fillStyle=sh('#FFF8E8',.4);ctx.beginPath();ctx.ellipse(x-60+k*20,G+7,5,1.8,0,0,Math.PI*2);ctx.fill();if(k%2===0){ctx.fillStyle='rgba(255,255,255,.4)';C(x-60+k*20,G+1-((T*12+k*7)%10),1.6+((T*12+k*7)%10)*.15);ctx.fill()}}}
+function drawActsFront(){
+  if(actOn('walk')){const f=fuPos();for(let k=0;k<5;k++)person(f.x-f.dir*(24+k*15),G+18,sh(PAL[(k+2)%6],.3),T*3+k,true,.9+(k%2)*.12,f.dir*.8)}
+  if(actOn('meal'))longTable(1350,false);
+  if(actOn('friends'))longTable(430,true);
+  if(actOn('kids'))for(let k=0;k<5;k++)person(232+k*16+Math.sin(T*1.6+k)*5,G+18,sh(PAL[k%6],.3),T*6+k,true,.68);
+  if(actOn('run'))for(let k=0;k<7;k++){const x=((T*68+k*58)%(WW+200))-100;person(x,G+20,sh(PAL[k%6],.3),T*15+k,true,1,1.3);if(N>.2)glow(x+2,G+2,16,[255,250,220],.55*N)}
+  if(actOn('picnic'))for(const [bx,c] of [[1088,'#E5553F'],[1168,'#4E9FE0'],[1250,'#F2B33D']]){ctx.fillStyle=sh(c,.4,.85);ctx.beginPath();ctx.moveTo(bx-20,G+20);ctx.lineTo(bx+20,G+20);ctx.lineTo(bx+16,G+12);ctx.lineTo(bx-16,G+12);ctx.fill();ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(bx-6,G+12,4,8);ctx.fillRect(bx+4,G+12,4,8);seated(bx-8,G+16,sh(PAL[(bx/10|0)%6],.3),.8,1);seated(bx+8,G+16,sh(PAL[((bx/10|0)+2)%6],.3),.8,-1)}
+  if(actOn('match')||actOn('movie'))for(let k=0;k<16;k++){const x=226+k*10+(k%2)*3,y=G+22+(k%2)*3,cheer=actOn('match')&&Math.sin(T*1.3)>.92?Math.abs(Math.sin(T*9+k))*4:0;seated(x,y-cheer,sh(PAL[k%6],.3),.8,0)}}
+function drawActsWater(){if(!(actOn('match')||actOn('movie')))return;const x=300,y=W0+22,w=156,hh=86;
+  ctx.fillStyle=sh('#3A3F58',.2);ctx.fillRect(x-60,y+hh,4,40);ctx.fillRect(x+56,y+hh,4,40);ctx.fillStyle='#1A2036';RR(x-w/2-4,y-4,w+8,hh+8,4);ctx.fill();
+  if(actOn('match')){ctx.fillStyle='#3E8F4E';ctx.fillRect(x-w/2,y,w,hh);ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1;ctx.strokeRect(x-w/2+6,y+6,w-12,hh-12);ctx.beginPath();ctx.moveTo(x,y+6);ctx.lineTo(x,y+hh-6);ctx.stroke();C(x,y+hh/2,12);ctx.stroke();
+    for(let k=0;k<10;k++){const px=x+Math.sin(T*.7+k*1.9)*(w/2-14),py=y+hh/2+Math.cos(T*.9+k*2.3)*(hh/2-12);ctx.fillStyle=k<5?'#F2B33D':'#4E9FE0';C(px,py,2.6);ctx.fill()}
+    ctx.fillStyle='#FFF';C(x+Math.sin(T*1.7)*(w/2-16),y+hh/2+Math.sin(T*2.3)*(hh/2-14),1.8);ctx.fill();
+    ctx.fillStyle='rgba(10,14,32,.75)';RR(x-24,y+3,48,14,3);ctx.fill();ctx.fillStyle='#FFF';ctx.font='700 10px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('1 : 1',x,y+10.5)}
+  else{const g=ctx.createLinearGradient(x-w/2,y,x+w/2,y+hh);const ph=(Math.sin(T*.3)+1)/2;g.addColorStop(0,rgba(mixc([255,170,110],[120,150,230],ph)));g.addColorStop(1,rgba(mixc([90,60,140],[30,40,90],ph)));ctx.fillStyle=g;ctx.fillRect(x-w/2,y,w,hh);
+    ctx.fillStyle='rgba(10,10,20,.8)';C(x-20,y+hh-22,7);ctx.fill();ctx.fillRect(x-25,y+hh-15,10,15);C(x+16,y+hh-20,6);ctx.fill();ctx.fillRect(x+12,y+hh-14,9,14)}
+  glow(x,y+hh/2,140,[200,220,255],.18+.25*N)}
 
 /* ═════════ 5. 節日的城市 ═════════ */
 function drawFestBack(){
