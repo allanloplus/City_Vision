@@ -446,7 +446,8 @@ function drawFocusRing(){if(!FOC)return;const p=P(FOC.px,FOC.py);ctx.save();ctx.
 function showCompToast(){const n=VISIT_N;const it=COMP[n-1];const t=$('toast');
   t.innerHTML=it?`<span>因為你今天來了，城市多了<b>${it.name}</b>。</span><button type="button" id="toast-go">去看看</button><button type="button" class="tx" id="toast-x" aria-label="關閉">×</button>`:`<span>你已經陪這座城市走了 <b>${n}</b> 天。謝謝你。</span><button type="button" class="tx" id="toast-x" aria-label="關閉">×</button>`;
   t.hidden=false;const hide=()=>{t.hidden=true};const timer=setTimeout(hide,12000);$('toast-x').addEventListener('click',()=>{clearTimeout(timer);hide()});
-  if(it)$('toast-go').addEventListener('click',()=>{clearTimeout(timer);hide();closePanel(true);setFocus(it.px,it.py,160,it.name);flyTo(it.x,it.y-20,Math.max(cam.z,FIT*2.8),900);compHL={x:it.x,until:performance.now()+7000}})}
+  if(it)$('toast-go').addEventListener('click',()=>{clearTimeout(timer);hide();goComp(it)})}
+function goComp(it){closePanel(true);setFocus(it.px,it.py,160,it.name);flyTo(it.x,it.y-20,Math.max(cam.z,FIT*2.8),900);compHL={x:it.x,until:performance.now()+7000}}
 /* ───── 晚安城市：顯示在地圖上 ───── */
 function nightNote(){const show=LATE>.5;if(show===nightShown)return;nightShown=show;let el=$('sq-night');
   if(!el){el=document.createElement('div');el.id='sq-night';el.className='sq-night map-night';stage.appendChild(el)}
@@ -466,7 +467,7 @@ const menu=document.createElement('section');menu.className='city-menu';menu.dat
 function renderMenu(){menu.innerHTML=`<div class="cm-meta">${$('meta').innerHTML}</div>
   <h3>六個街區</h3><div class="cm-row">${VALUES.map((v,i)=>`<button type="button" data-go="${i}"><i style="background:${v.color}"></i>${v.name}<small>${SHORT[v.k]}</small></button>`).join('')}</div>
   <h3>城市裡的地方</h3><div class="cm-list">${POIS.map((o,i)=>`<button type="button" data-poi="${i}"><b style="background:${o.c}">${o.g}</b>${o.name}</button>`).join('')}</div>
-  <h3>地圖</h3><div class="cm-row"><button type="button" data-act="all">全覽整座城市</button><button type="button" data-act="calm">在河邊坐一下</button><a class="ver-link" href="index.html">切換到天際線城市 →</a><a class="ver-link" href="guide.html">切換到手繪夜光地圖 →</a><a class="ver-link" href="birthday.html">🎂 生日陪伴：做一張賀卡</a></div>
+  <h3>地圖</h3><div class="cm-row"><button type="button" data-act="all">全覽整座城市</button><button type="button" data-act="calm">在河邊坐一下</button><button type="button" class="comp-open">🌱 城市為你多了的東西</button><a class="ver-link" href="index.html">切換到天際線城市 →</a><a class="ver-link" href="guide.html">切換到手繪夜光地圖 →</a><a class="ver-link" href="birthday.html">🎂 生日陪伴：做一張賀卡</a></div>
   <p class="cm-tip">拖曳可以移動地圖，滾輪或兩指可以縮放。點街區、建築與地圖上的圓形地標，會打開故事和小劇場。</p>`}
 menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go){goTo(+b.dataset.go)}else if(b.dataset.poi){poiGo(+b.dataset.poi)}else if(b.dataset.act==='all'){closePanel();overview()}else if(b.dataset.act==='calm'){closePanel();enterCalm()}});
 function openPanel(id){const p=PANELS[id];if(!p)return;if(id==='menu')renderMenu();Object.values(PANELS).forEach(([,el])=>{el.hidden=el!==p[1]});$('panel-t').textContent=p[0];PANEL=id;
