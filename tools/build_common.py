@@ -11,11 +11,15 @@ import pathlib, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
+# index.html 報頭的版本切換連結，與檢查連結是否上線的那一段（各版本用「完全相同的字串」替換；index.html 改了這兩處，這裡也要一起改）
+VER_OLD = '<a class="ver-link" id="ver-link" href="map.html" hidden>切換到街道地圖 →</a> <a class="ver-link" id="ver-link2" href="guide.html" hidden>切換到手繪夜光地圖 →</a>'
+FETCH_OLD = "[['map.html','ver-link'],['guide.html','ver-link2']].forEach("
+
 
 def build(tag, out_name, *, title, h1_sub, ver_old, ver_new, fetch_old, fetch_new,
           stage_label, canvas_label, css_path, engine_path):
     src = (ROOT / 'index.html').read_text(encoding='utf-8')
-    css = (ROOT / css_path).read_text(encoding='utf-8')
+    css = '\n'.join((ROOT / c).read_text(encoding='utf-8') for c in ([css_path] if isinstance(css_path, str) else css_path))
     engine = (ROOT / engine_path).read_text(encoding='utf-8')
     script = f'tools/build_{tag}.py'
 
