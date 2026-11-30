@@ -99,3 +99,13 @@ html.calm-lock .mast,html.calm-lock main#panel,.stage.calm .zoom-ctl,.stage.calm
 }
 @media (prefers-reduced-motion:reduce){main#panel{transition:none!important}}
 .stage.calm #calm-open{display:none!important}
+/* 陪伴地圖圖例：收起時只剩一個小按鈕 */
+.map-legend{cursor:pointer}
+.map-legend .ml-t::after{content:"  ▾";font-weight:400;opacity:.7}
+.map-legend.folded{padding:4px 12px;border-radius:999px}
+.map-legend.folded p:not(.ml-t){display:none}
+.map-legend.folded .ml-t{margin:0;font-size:12px}
+.map-legend.folded .ml-t::before{content:"ⓘ ";font-weight:400}
+.map-legend.folded .ml-t::after{content:"  ▸"}
+@media (max-width:860px){.map-legend{left:max(10px,env(safe-area-inset-left,0px));bottom:max(140px,calc(env(safe-area-inset-bottom,0px) + 140px));font-size:11px;padding:6px 10px;max-width:min(260px,calc(100% - 80px))}}
+.map-legend{pointer-events:auto}

@@ -481,6 +481,11 @@ Element.prototype.scrollIntoView=function(o){try{if(this===stage||stage.contains
   const fc=document.createElement('div');fc.className='foc-chip';fc.id='foc';fc.hidden=true;fc.innerHTML='<i aria-hidden="true"></i><span id="foc-t"></span><button type="button" id="foc-x" aria-label="收起小劇場">收起</button>';stage.appendChild(fc);
   $('foc-x').addEventListener('click',()=>{FOC=null;updFocus()});
   $('hint').textContent='點街區、建築或圓形地標，打開故事與小劇場。拖曳移動、滾輪或兩指縮放。';}
+/* 陪伴地圖的圖例：手機上縮成小按鈕，點一下展開，5 秒後自動收起 */
+{const lg=$('map-legend');lg.setAttribute('role','button');lg.tabIndex=0;let tm=0;const small=()=>innerWidth<=860;
+  const fold=f=>{lg.classList.toggle('folded',f);lg.setAttribute('aria-expanded',!f);clearTimeout(tm);if(!f&&small())tm=setTimeout(()=>fold(true),5000)};
+  lg.addEventListener('click',()=>fold(!lg.classList.contains('folded')));lg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();lg.click()}});
+  $('mapbtn').addEventListener('click',()=>{if(MAPON)fold(false)});if(small())fold(true);addEventListener('resize',()=>{if(!small())fold(false)})}
 /* ───── 每一格畫面 ───── */
 function drawWorld(dt){
   drawRiverFx();drawTram();drawScreen();drawPlaza();drawLighthouse();drawTower();drawOldStreet();drawFestBack();drawResBack();

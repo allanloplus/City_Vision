@@ -600,6 +600,16 @@ html.calm-lock .mast,html.calm-lock main#panel,.stage.calm .zoom-ctl,.stage.calm
 }
 @media (prefers-reduced-motion:reduce){main#panel{transition:none!important}}
 .stage.calm #calm-open{display:none!important}
+/* 陪伴地圖圖例：收起時只剩一個小按鈕 */
+.map-legend{cursor:pointer}
+.map-legend .ml-t::after{content:"  ▾";font-weight:400;opacity:.7}
+.map-legend.folded{padding:4px 12px;border-radius:999px}
+.map-legend.folded p:not(.ml-t){display:none}
+.map-legend.folded .ml-t{margin:0;font-size:12px}
+.map-legend.folded .ml-t::before{content:"ⓘ ";font-weight:400}
+.map-legend.folded .ml-t::after{content:"  ▸"}
+@media (max-width:860px){.map-legend{left:max(10px,env(safe-area-inset-left,0px));bottom:max(140px,calc(env(safe-area-inset-bottom,0px) + 140px));font-size:11px;padding:6px 10px;max-width:min(260px,calc(100% - 80px))}}
+.map-legend{pointer-events:auto}
 </style>
 
 <div class="qwrap" id="qcard" role="dialog" aria-modal="true" aria-labelledby="qc-q" hidden>
@@ -3252,6 +3262,11 @@ Element.prototype.scrollIntoView=function(o){try{if(this===stage||stage.contains
   const fc=document.createElement('div');fc.className='foc-chip';fc.id='foc';fc.hidden=true;fc.innerHTML='<i aria-hidden="true"></i><span id="foc-t"></span><button type="button" id="foc-x" aria-label="收起小劇場">收起</button>';stage.appendChild(fc);
   $('foc-x').addEventListener('click',()=>{FOC=null;updFocus()});
   $('hint').textContent='點街區、建築或圓形地標，打開故事與小劇場。拖曳移動、滾輪或兩指縮放。';}
+/* 陪伴地圖的圖例：手機上縮成小按鈕，點一下展開，5 秒後自動收起 */
+{const lg=$('map-legend');lg.setAttribute('role','button');lg.tabIndex=0;let tm=0;const small=()=>innerWidth<=860;
+  const fold=f=>{lg.classList.toggle('folded',f);lg.setAttribute('aria-expanded',!f);clearTimeout(tm);if(!f&&small())tm=setTimeout(()=>fold(true),5000)};
+  lg.addEventListener('click',()=>fold(!lg.classList.contains('folded')));lg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();lg.click()}});
+  $('mapbtn').addEventListener('click',()=>{if(MAPON)fold(false)});if(small())fold(true);addEventListener('resize',()=>{if(!small())fold(false)})}
 /* ───── 每一格畫面 ───── */
 function drawWorld(dt){
   drawRiverFx();drawTram();drawScreen();drawPlaza();drawLighthouse();drawTower();drawOldStreet();drawFestBack();drawResBack();
