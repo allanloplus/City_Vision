@@ -433,6 +433,12 @@ textarea{width:100%;min-height:88px;resize:vertical;background:var(--surface);co
 .saved{font-size:13px;color:var(--muted)}
 .entries{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
 .entries li{background:var(--paper);color:var(--paper-ink);border:1px solid var(--paper-edge);border-radius:6px;padding:10px 14px;min-width:0}
+.entries li.dy{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;align-items:start;padding:8px 12px 8px 8px}
+.dy-scene{display:block;height:84px;border-radius:6px;overflow:hidden}
+.dy-scene canvas,.dy-preview canvas{display:block;width:100%;height:100%}
+.dy-b{min-width:0}
+.dy-preview{position:relative;height:110px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+@media (max-width:460px){.entries li.dy{grid-template-columns:minmax(0,1fr)}.dy-scene{height:96px}}
 .entries .when{font-size:12px;color:var(--postmark);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
 .entries .when i{width:8px;height:8px;border-radius:50%}
 .entries .mood{border:1px solid var(--paper-line);border-radius:999px;padding:0 8px}
@@ -659,6 +665,7 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
           <div class="pick" id="mood" role="radiogroup" aria-labelledby="mood-label"></div>
           <p class="eyebrow" id="pick-label">今天在真實世界裡，你看見了哪一個價值？</p>
           <div class="pick" id="pick" role="radiogroup" aria-labelledby="pick-label"></div>
+          <div class="dy-preview"><canvas id="dy-prev" data-dm="-1" data-dv="0" aria-hidden="true"></canvas><span class="rs-cap" id="dy-prev-cap">今天的心情天氣</span></div>
           <label for="diary-text" class="eyebrow">寫一句就好</label>
           <textarea id="diary-text" maxlength="300" placeholder="例如：捷運上有人讓位給抱小孩的爸爸，他笑得好開心。"></textarea>
           <div class="row"><span class="saved" id="saved" aria-live="polite"></span><button class="primary" type="submit">收進今天</button></div>
@@ -1408,6 +1415,8 @@ let pickVi=FEATURED,moodI=-1;
 $('pick').innerHTML=VALUES.map((v,i)=>`<button type="button" role="radio" data-pick="${i}" aria-checked="${i===pickVi}"><i style="background:${v.color}"></i>${v.name}</button>`).join('');
 $('pick').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;pickVi=+b.dataset.pick;[...$('pick').children].forEach(c=>c.setAttribute('aria-checked',+c.dataset.pick===pickVi))});
 $('mood').innerHTML=MOODS.map((m,i)=>`<button type="button" role="radio" data-mood="${i}" aria-checked="false">${m}</button>`).join('');
+function syncPrev(){const c=$('dy-prev');if(!c)return;c.dataset.dm=moodI;c.dataset.dv=pickVi;$('dy-prev-cap').textContent=`今天的心情天氣${MOODS[moodI]?'：'+MOODS[moodI]:''}・看見了「${VALUES[pickVi].name}」`}
+$('mood').addEventListener('click',()=>setTimeout(syncPrev));$('pick').addEventListener('click',()=>setTimeout(syncPrev));setTimeout(syncPrev);
 $('mood').addEventListener('click',e=>{const b=e.target.closest('[data-mood]');if(!b)return;const i=+b.dataset.mood;moodI=moodI===i?-1:i;[...$('mood').children].forEach(c=>c.setAttribute('aria-checked',+c.dataset.mood===moodI))});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 let diary=store.get('cv.diary',[]);if(!Array.isArray(diary))diary=[];
@@ -1422,7 +1431,7 @@ function renderDiary(){
   renderCal();
   $('star-count').textContent=items.length?`✦ 你的夜空裡有 ${items.length} 顆星星。到城市的夜空點一點，就能讀到那天寫下的話。`:'✦ 每寫下一則日記，城市的夜空就會多一顆屬於你的星星。';
   $('entries').innerHTML=items.map(e=>{const v=VALUES[e.v];const mood=MOODS[e.m]?`<span class="mood">心情・${MOODS[e.m]}</span>`:'';
-    return `<li><div class="when"><i style="background:${v.color}"></i>${esc(e.d)}${e.at?' '+esc(e.at):''}・${v.name}${mood}<button type="button" class="del${armed===e.id?' armed':''}" data-del="${esc(e.id)}">${armed===e.id?'確定刪除？':'刪除'}</button></div><p>${esc(e.t)}</p></li>`}).join('');
+    return `<li class="dy"><span class="dy-scene"><canvas data-dm="${e.m}" data-dv="${e.v}" aria-hidden="true"></canvas></span><div class="dy-b"><div class="when"><i style="background:${v.color}"></i>${esc(e.d)}${e.at?' '+esc(e.at):''}・${v.name}${mood}<button type="button" class="del${armed===e.id?' armed':''}" data-del="${esc(e.id)}">${armed===e.id?'確定刪除？':'刪除'}</button></div><p>${esc(e.t)}</p></div></li>`}).join('');
 }
 $('entries').addEventListener('click',ev=>{const b=ev.target.closest('[data-del]');if(!b)return;const id=b.dataset.del;clearTimeout(armTimer);
   if(armed===id){diary=diary.filter(x=>x.id!==id);armed=null;saveDiary()}else{armed=id;armTimer=setTimeout(()=>{armed=null;renderDiary()},4000)}
@@ -2060,11 +2069,11 @@ lifeCv.addEventListener('click',e=>{const i=lifeHit(e);if(i>=0)openLife(i)});
 
 /* ═════════ 人生的每一站：小劇場 ═════════ */
 const LIFE_HM=[8,15.5,18.3,10,14,17,21.5];const lifeSc=new Map();
-function drawLifeScenes(t){for(const cv of document.querySelectorAll('.lsc-scene canvas,#lc-scene canvas,.fd-scene canvas,.pol-scene canvas,.nt-scene canvas')){if(cv.closest('[hidden]'))continue;
+function drawLifeScenes(t){for(const cv of document.querySelectorAll('.lsc-scene canvas,#lc-scene canvas,.fd-scene canvas,.pol-scene canvas,.nt-scene canvas,.dy-scene canvas,#dy-prev')){if(cv.closest('[hidden]'))continue;
   const r=cv.getBoundingClientRect();let sc=lifeSc.get(cv);if(!sc){sc={cv,c:cv.getContext('2d'),w:0,h:0,W:320};lifeSc.set(cv,sc)}
   if((r.bottom<-40||r.top>innerHeight+40)&&sc.drawn)continue;sc.drawn=true;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)continue;const d=Math.min(LITE?1:COARSE?1.5:2,devicePixelRatio||1);
   if(sc.w!==w||sc.h!==h){sc.w=w;sc.h=h;cv.width=Math.round(w*d);cv.height=Math.round(h*d)}const k=cv.height/130;sc.W=cv.width/k;sc.c.setTransform(k,0,0,k,0,0);
-  try{if(cv.dataset.nt!=null)drawNoticeScene(sc.c,sc.W,cv.dataset.nt,t);else if(cv.dataset.pol!=null)drawPolScene(sc.c,sc.W,+cv.dataset.pol,t);else if(cv.dataset.fd!=null)drawFinderScene(sc.c,sc.W,+cv.dataset.fd,t);else drawLifeScene(sc.c,sc.W,+cv.dataset.life,t)}catch(e){if(!drawLifeScenes.w){drawLifeScenes.w=1;console.error(e)}}}}
+  try{if(cv.dataset.dm!=null)drawDiaryScene(sc.c,sc.W,+cv.dataset.dm,+cv.dataset.dv,t);else if(cv.dataset.nt!=null)drawNoticeScene(sc.c,sc.W,cv.dataset.nt,t);else if(cv.dataset.pol!=null)drawPolScene(sc.c,sc.W,+cv.dataset.pol,t);else if(cv.dataset.fd!=null)drawFinderScene(sc.c,sc.W,+cv.dataset.fd,t);else drawLifeScene(sc.c,sc.W,+cv.dataset.life,t)}catch(e){if(!drawLifeScenes.w){drawLifeScenes.w=1;console.error(e)}}}}
 function lsBg(c,W,hm,t){SN=nightAt(hm);const n=SN,[st,sb]=skyAt(hm);const g=c.createLinearGradient(0,0,0,130);g.addColorStop(0,rgba(st));g.addColorStop(1,rgba(sb));c.fillStyle=g;c.fillRect(0,0,W,130);
   if(n>.1)for(let i=0;i<26;i++){c.globalAlpha=n*(.5+.5*Math.sin(t*1.4+i));c.fillStyle='#FFF8E6';c.fillRect((i*97.3+13)%W,(i*37.7)%58,1.4,1.4)}c.globalAlpha=1;return n}
 function lsRoom(c,W,wall,floor){c.fillStyle=shn(wall,.5);c.fillRect(0,0,W,104);c.fillStyle=shn(floor,.5);c.fillRect(0,104,W,26);c.fillStyle='rgba(0,0,0,.08)';c.fillRect(0,102,W,3)}
@@ -2119,6 +2128,29 @@ function drawLifeScene(c,W,i,t){const GY=104,cx=W/2,P=(j,k=.3)=>shn(PAL[((j%6)+6
     const sa=u>.75?Math.min(1,(u-.75)*6):Math.max(0,1-u*8);c.fillStyle=`rgba(255,244,210,${sa})`;sparkleC(c,W*.62,12,3.4);mGlow(c,W*.62,12,16,[255,240,200],.5*sa);
     c.fillStyle='#FFF3D6';c.fillRect(W*.86-2,GY-18,4,8);mGlow(c,W*.86,GY-20,14,WARM,.8);c.fillStyle='#FFD37A';c.beginPath();c.ellipse(W*.86+Math.sin(t*8)*.4,GY-21,1.6,3,0,0,Math.PI*2);c.fill();break}
   }SN=N}
+
+/* ═════════ 心情日記：小劇場 ═════════ */
+function drawDiaryScene(c,W,m,vi,t){const GY=104,cx=W/2,vc=(VALUES[vi]||VALUES[0]).color,hm=[11,15,13,13,19.5,16,21.5][m>=0&&m<6?m:6];
+  lsBg(c,W,hm,t);if(m===2||m===3){c.fillStyle='rgba(150,160,180,.35)';c.fillRect(0,0,W,130)}if(m===4){c.fillStyle='rgba(20,24,50,.55)';c.fillRect(0,0,W,130)}
+  const sx=W*.82,sy=24;mGlow(c,sx,sy,16,R(vc),.7);c.fillStyle=vc;sparkleC(c,sx,sy,2.6+Math.sin(t*2)*.5);
+  c.fillStyle=shn('#C7CBD6',.6);c.fillRect(0,GY,W,30);c.fillStyle=rgba(mixc(R('#6F9BD1'),[20,30,60],.3),.6);c.fillRect(0,GY+12,W,18);
+  const px=cx-10;let lean=0,arms=false;
+  if(m===0){const ax=W*.2,ay=28;c.save();c.translate(ax,ay);c.rotate(t*.3);c.strokeStyle='rgba(255,220,120,.8)';c.lineWidth=2;for(let q=0;q<8;q++){c.rotate(Math.PI/4);c.beginPath();c.moveTo(14,0);c.lineTo(21,0);c.stroke()}c.restore();c.fillStyle='#FFD66B';mC(c,ax,ay,10);c.fill();arms=Math.sin(t*1.2)>0}
+  if(m===1){c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=1.2;for(let q=0;q<5;q++){const x=((q*47+t*60)%(W+40))-20,y=20+q*12;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+10,y-4,x+22,y);c.stroke()}
+    for(let q=0;q<4;q++){const x=((q*61+t*45)%(W+20))-10,y=50+Math.sin(t*2+q)*14;c.fillStyle=shn('#7BB66F',.3);c.save();c.translate(x,y);c.rotate(t*3+q);c.beginPath();c.ellipse(0,0,4,2,0,0,Math.PI*2);c.fill();c.restore()}
+    const kx=px+44+Math.sin(t*.8)*10,ky=24+Math.sin(t)*6;c.strokeStyle='rgba(60,60,80,.5)';c.lineWidth=.8;c.beginPath();c.moveTo(px+6,GY-22);c.quadraticCurveTo(kx-10,ky+30,kx,ky+8);c.stroke();c.save();c.translate(kx,ky);c.rotate(Math.sin(t)*.2);c.fillStyle=vc;c.beginPath();c.moveTo(0,-8);c.lineTo(6,0);c.lineTo(0,9);c.lineTo(-6,0);c.fill();c.restore()}
+  if(m===2||m===0){for(let q=0;q<(m===2?3:1);q++){const x=((q*W*.4+t*8)%(W+80))-40,y=22+q*10;c.fillStyle=m===2?'rgba(225,230,238,.95)':'rgba(255,255,255,.85)';mC(c,x,y,10);c.fill();mC(c,x+12,y-4,12);c.fill();mC(c,x+24,y,9);c.fill()}
+    if(m===2&&Math.sin(t*.5)>.3){mGlow(c,W*.3,22,30,[255,220,150],.5)}}
+  if(m===3||m===4){c.strokeStyle=m===4?'rgba(180,195,230,.55)':'rgba(220,230,245,.6)';c.lineWidth=1;for(let q=0;q<28;q++){const x=(q*29.3)%W,y=((q*23.7)+t*150)%130;c.beginPath();c.moveTo(x,y);c.lineTo(x-2,y+7);c.stroke()}}
+  if(m===4){const fl=(t%5)<.12;if(fl){c.fillStyle='rgba(255,255,240,.5)';c.fillRect(0,0,W,130);c.strokeStyle='#FFF6C0';c.lineWidth=2;c.beginPath();c.moveTo(W*.7,0);c.lineTo(W*.64,26);c.lineTo(W*.7,26);c.lineTo(W*.62,56);c.stroke()}}
+  if(m===5){c.lineWidth=4;['#E5553F','#F0883A','#F2B33D','#3FB8A6','#4E9FE0','#8A7FD8'].forEach((col,q)=>{c.strokeStyle=col;c.globalAlpha=.55;c.beginPath();c.arc(cx,GY+20,W*.42-q*4,Math.PI,0);c.stroke()});c.globalAlpha=1;
+    c.fillStyle='rgba(180,210,240,.6)';c.beginPath();c.ellipse(px+4,GY+4,14,3,0,0,Math.PI*2);c.fill()}
+  if(m===4){mSeat(c,px,GY+2,shn(vc,.25),1.15,0);mGlow(c,px+22,GY-6,24,WARM,.8);c.fillStyle='#FFD38A';mRR(c,px+19,GY-12,6,8,2);c.fill()}
+  else if(m<0||m>5){mSeat(c,px,GY+2,shn(vc,.25),1.15,0);c.fillStyle=shn('#8A6A52',.4);c.fillRect(px-16,GY-8,32,3)}
+  else{const jump=m===5?Math.abs(Math.sin(t*3))*8:0;mPerson(c,px,GY-jump,shn(vc,.25),1.25,0,false,0);
+    if(arms){c.strokeStyle=shn('#EFD2B8',.3);c.lineWidth=2;c.beginPath();c.moveTo(px-3,GY-22);c.lineTo(px-9,GY-36);c.moveTo(px+3,GY-22);c.lineTo(px+9,GY-36);c.stroke()}
+    if(m===3){c.fillStyle=vc;c.beginPath();c.arc(px,GY-34,14,Math.PI,0);c.fill();c.strokeStyle='#DDD';c.lineWidth=1;c.beginPath();c.moveTo(px,GY-34);c.lineTo(px,GY-18);c.stroke()}}
+  SN=N}
 
 /* ═════════ 市政公告：小劇場 ═════════ */
 function drawNoticeScene(c,W,k,t){const GY=104,cx=W/2,P=(j,kk=.3)=>shn(PAL[((j%6)+6)%6],kk);const note=(x,y,a)=>{c.fillStyle=`rgba(255,255,255,${a})`;c.font='14px serif';c.textAlign='center';c.fillText('♪',x,y)};
