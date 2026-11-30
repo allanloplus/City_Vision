@@ -113,6 +113,19 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .fv-s b{color:#F5EFE2;font-weight:600}
 .fv-del{flex:0 0 auto;background:transparent;border:1px solid rgba(245,239,226,.3);color:#C9CEE6;border-radius:999px;padding:3px 10px;font-size:12px}
 .fv-del:hover{border-color:#FFB4A0;color:#FFB4A0}
+.comp-open{font:inherit;color:inherit;background:none;border:0;padding:0;border-bottom:1px dashed currentColor;cursor:pointer}
+.comp-open:hover{color:var(--accent)}
+.cc-list li{align-items:center;--qc:#F2C46D}
+.cc-ico{flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:21px;background:rgba(255,226,150,.14)}
+.cc-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;color:#F5EFE2}
+.cc-name{font-family:var(--f-story);font-size:17px;line-height:1.5}
+.cc-when{font-size:12px;color:#AEB4D3;font-variant-numeric:tabular-nums}
+.cc-go{flex:0 0 auto;background:rgba(255,226,150,.16);border:1px solid rgba(255,226,150,.55);color:#FFE7B0;border-radius:999px;padding:4px 12px;font-size:13px}
+.cc-go:hover{background:rgba(255,226,150,.28)}
+.cc-list li.cc-lock{--qc:rgba(245,239,226,.25);opacity:.62}
+.cc-list li.cc-lock .cc-ico{background:rgba(255,255,255,.06);font-family:var(--f-display);color:#C9CEE6;font-size:18px}
+.cc-list li.cc-next{opacity:.85;--qc:rgba(255,226,150,.55)}
+.cc-tip{margin:10px 0 0;font-size:12px;color:#AEB4D3;text-align:center}
 .fv-empty{border:0!important;background:none!important;text-align:center;color:#AEB4D3;font-family:var(--f-story);font-size:16px;padding:24px 8px!important;display:block!important}
 .swap{animation:swapin .7s ease both}
 @keyframes swapin{from{opacity:0;transform:translateY(8px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
@@ -660,6 +673,16 @@ html.calm-lock .mast,html.calm-lock main#panel,.stage.calm .zoom-ctl,.stage.calm
   </div>
 </div>
 
+<div class="qwrap" id="ccard" role="dialog" aria-modal="true" aria-labelledby="cc-h" hidden>
+  <div class="qcard fv-card cc-card">
+    <button class="qc-x" id="cc-x" type="button" aria-label="關閉">×</button>
+    <p class="qc-theme" id="cc-h">城市為你多了的東西</p>
+    <p class="qc-date" id="cc-n"></p>
+    <ul class="fv-list cc-list" id="cc-list"></ul>
+    <p class="cc-tip">每來看城市一天，城市就多一樣東西（不用連續）。紀錄存在這台裝置的瀏覽器裡。</p>
+    <div class="qc-btns"><button type="button" id="cc-close">回到城市</button></div>
+  </div>
+</div>
 <div class="qwrap" id="acard" role="dialog" aria-modal="true" aria-labelledby="ac-theme" hidden>
   <div class="qcard ac-card">
     <button class="qc-x" id="ac-x" type="button" aria-label="關閉">×</button>
@@ -1163,7 +1186,7 @@ function renderMeta(){let sk=0;{const s=new Set(visits);const d=new Date(NOW);wh
 $('meta').innerHTML=`<b>${NOW.getFullYear()} 年 ${NOW.getMonth()+1} 月 ${NOW.getDate()} 日　星期${WEEK[NOW.getDay()]}</b><br>
 <span class="birth">烏托邦城市創造日：2026/11/29${CITY_AGE>0?`・今天是城市的第 ${CITY_AGE} 天`:''}</span><br>
 今日天氣 ${WEATHER_TXT}・${TEMP}°C　今日主題「${VALUES[FEATURED].name}」<br>
-你第 ${visits.length} 天來看這座城市${sk>1?`，已連續 ${sk} 天`:''}・城市因為你多了 ${Math.min(visits.length,COMP.length)} 樣東西`}
+你第 ${visits.length} 天來看這座城市${sk>1?`，已連續 ${sk} 天`:''}・<button type="button" class="comp-open" aria-haspopup="dialog">城市因為你多了 ${Math.min(visits.length,COMP.length)} 樣東西</button>`}
 renderMeta();
 
 /* 今日頭條 */
@@ -2084,7 +2107,27 @@ function showCompToast(){const n=VISIT_N;const it=COMP[n-1];const t=$('toast');
     :`<span>你已經陪這座城市走了 <b>${n}</b> 天。謝謝你。</span><button type="button" class="tx" id="toast-x" aria-label="關閉">×</button>`;
   t.hidden=false;const hide=()=>{t.hidden=true};const timer=setTimeout(hide,12000);
   $('toast-x').addEventListener('click',()=>{clearTimeout(timer);hide()});
-  if(it)$('toast-go').addEventListener('click',()=>{clearTimeout(timer);hide();const[a,b]=camBounds();camTarget=clamp(it.x-viewW/2,a,b);compHL={x:it.x,until:performance.now()+7000}})}
+  if(it)$('toast-go').addEventListener('click',()=>{clearTimeout(timer);hide();goComp(it)})}
+/* 帶你去看城市為你多的那樣東西（街道地圖、手繪夜光地圖會用同名 function 覆寫） */
+function goComp(it){const[a,b]=camBounds();camTarget=clamp(it.x-viewW/2,a,b);compHL={x:it.x,until:performance.now()+7000};
+  const st=document.querySelector('.stage');if(st&&st.scrollIntoView)st.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})}
+
+/* ───────── 清單卡片：城市為你多了的東西 ───────── */
+const COMP_ICON={bench:'🪑',tree:'🌳',pot:'🌺',mailbox:'📮',bike:'🚲',lamp:'💡',bowl:'🥣',pot2:'🌻',board:'📋'};
+{const cc=$('ccard');let ccLast=null;
+  const fmtD=k=>{const[y,m,d]=k.split('-');return `${y}/${+m}/${+d}`};
+  function renderComp(){const days=visits.slice().sort(),n=Math.min(days.length,COMP.length);
+    $('cc-n').textContent=n>=COMP.length?`十二樣都到齊了・你已經陪這座城市走了 ${days.length} 天`:`已經有 ${n} 樣・還有 ${COMP.length-n} 樣等你慢慢來`;
+    $('cc-list').innerHTML=COMP.map((it,i)=>i<n
+      ?`<li><span class="cc-ico" aria-hidden="true">${COMP_ICON[it.t]||'✨'}</span><span class="cc-body"><span class="cc-name">${it.name}</span><span class="cc-when">第 ${i+1} 天・${fmtD(days[i])}${days[i]===TODAY?'（今天）':''}</span></span><button type="button" class="cc-go" data-i="${i}">去看看</button></li>`
+      :`<li class="cc-lock${i===n?' cc-next':''}"><span class="cc-ico" aria-hidden="true">？</span><span class="cc-body"><span class="cc-name">${i===n?'下次來的時候會出現':'還沒出現'}</span><span class="cc-when">第 ${i+1} 天</span></span></li>`).join('')}
+  function openComp(){renderComp();ccLast=document.activeElement;cc.hidden=false;document.documentElement.style.overflow='hidden';setTimeout(()=>{try{$('cc-close').focus({preventScroll:true})}catch(e){}},50)}
+  function closeComp(){if(cc.hidden)return;cc.hidden=true;document.documentElement.style.overflow='';if(ccLast&&ccLast.focus&&document.contains(ccLast))ccLast.focus({preventScroll:true})}
+  $('cc-x').addEventListener('click',closeComp);$('cc-close').addEventListener('click',closeComp);
+  cc.addEventListener('click',e=>{if(e.target===cc){closeComp();return}const g=e.target.closest('.cc-go');if(g){const it=COMP[+g.dataset.i];ccLast=null;closeComp();if(it)goComp(it)}});
+  document.addEventListener('click',e=>{if(e.target.closest('.comp-open'))openComp()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeComp()});
+}
 if(NEW_VISIT)setTimeout(showCompToast,1800);
 
 /* ═════════ 城裡的人：小劇場 ═════════ */
@@ -3229,7 +3272,8 @@ function drawFocusRing(){if(!FOC)return;const p=P(FOC.px,FOC.py);ctx.save();ctx.
 function showCompToast(){const n=VISIT_N;const it=COMP[n-1];const t=$('toast');
   t.innerHTML=it?`<span>因為你今天來了，城市多了<b>${it.name}</b>。</span><button type="button" id="toast-go">去看看</button><button type="button" class="tx" id="toast-x" aria-label="關閉">×</button>`:`<span>你已經陪這座城市走了 <b>${n}</b> 天。謝謝你。</span><button type="button" class="tx" id="toast-x" aria-label="關閉">×</button>`;
   t.hidden=false;const hide=()=>{t.hidden=true};const timer=setTimeout(hide,12000);$('toast-x').addEventListener('click',()=>{clearTimeout(timer);hide()});
-  if(it)$('toast-go').addEventListener('click',()=>{clearTimeout(timer);hide();closePanel(true);setFocus(it.px,it.py,160,it.name);flyTo(it.x,it.y-20,Math.max(cam.z,FIT*2.8),900);compHL={x:it.x,until:performance.now()+7000}})}
+  if(it)$('toast-go').addEventListener('click',()=>{clearTimeout(timer);hide();goComp(it)})}
+function goComp(it){closePanel(true);setFocus(it.px,it.py,160,it.name);flyTo(it.x,it.y-20,Math.max(cam.z,FIT*2.8),900);compHL={x:it.x,until:performance.now()+7000}}
 /* ───── 晚安城市：顯示在地圖上 ───── */
 function nightNote(){const show=LATE>.5;if(show===nightShown)return;nightShown=show;let el=$('sq-night');
   if(!el){el=document.createElement('div');el.id='sq-night';el.className='sq-night map-night';stage.appendChild(el)}
@@ -3249,7 +3293,7 @@ const menu=document.createElement('section');menu.className='city-menu';menu.dat
 function renderMenu(){menu.innerHTML=`<div class="cm-meta">${$('meta').innerHTML}</div>
   <h3>六個街區</h3><div class="cm-row">${VALUES.map((v,i)=>`<button type="button" data-go="${i}"><i style="background:${v.color}"></i>${v.name}<small>${SHORT[v.k]}</small></button>`).join('')}</div>
   <h3>城市裡的地方</h3><div class="cm-list">${POIS.map((o,i)=>`<button type="button" data-poi="${i}"><b style="background:${o.c}">${o.g}</b>${o.name}</button>`).join('')}</div>
-  <h3>地圖</h3><div class="cm-row"><button type="button" data-act="all">全覽整座城市</button><button type="button" data-act="calm">在河邊坐一下</button><a class="ver-link" href="index.html">切換到天際線城市 →</a><a class="ver-link" href="guide.html">切換到手繪夜光地圖 →</a><a class="ver-link" href="birthday.html">🎂 生日陪伴：做一張賀卡</a></div>
+  <h3>地圖</h3><div class="cm-row"><button type="button" data-act="all">全覽整座城市</button><button type="button" data-act="calm">在河邊坐一下</button><button type="button" class="comp-open">🌱 城市為你多了的東西</button><a class="ver-link" href="index.html">切換到天際線城市 →</a><a class="ver-link" href="guide.html">切換到手繪夜光地圖 →</a><a class="ver-link" href="birthday.html">🎂 生日陪伴：做一張賀卡</a></div>
   <p class="cm-tip">拖曳可以移動地圖，滾輪或兩指可以縮放。點街區、建築與地圖上的圓形地標，會打開故事和小劇場。</p>`}
 menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go){goTo(+b.dataset.go)}else if(b.dataset.poi){poiGo(+b.dataset.poi)}else if(b.dataset.act==='all'){closePanel();overview()}else if(b.dataset.act==='calm'){closePanel();enterCalm()}});
 function openPanel(id){const p=PANELS[id];if(!p)return;if(id==='menu')renderMenu();Object.values(PANELS).forEach(([,el])=>{el.hidden=el!==p[1]});$('panel-t').textContent=p[0];PANEL=id;
