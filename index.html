@@ -264,6 +264,8 @@ html.calm-lock,html.calm-lock body{overflow:hidden;overscroll-behavior:none;back
 .fd-btns{display:flex;flex-wrap:wrap;gap:8px}
 .fd-b{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;color:var(--ink)}
 .fd-b[aria-pressed="true"]{border-color:var(--ink);font-weight:600}
+.fd-scene{height:clamp(120px,14vw,170px);border-radius:8px;overflow:hidden;margin:-4px -6px 12px}
+.fd-scene canvas{display:block;width:100%;height:100%}
 .fd-card{margin-top:14px;background:var(--paper);color:var(--paper-ink);border:1px solid var(--paper-edge);border-left:4px solid var(--ac);border-radius:6px;padding:14px 18px;animation:toastin .5s ease both}
 .fd-t{margin:0 0 8px;font-family:var(--f-story);font-size:18px}
 .fd-t span{display:block;font-family:var(--f-ui);font-size:13px;color:var(--postmark);margin-top:2px}
@@ -1369,7 +1371,7 @@ $('lc-prev').addEventListener('click',()=>fillLife(Math.max(0,lcI-1)));$('lc-nex
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLife()});
 $('fd-btns').addEventListener('click',e=>{const b=e.target.closest('[data-fd]');if(!b)return;const f=FINDER[+b.dataset.fd],l=LIFE[f.st];
   [...$('fd-btns').children].forEach(x=>x.setAttribute('aria-pressed',x===b));
-  $('fd-out').innerHTML=`<div class="fd-card" style="--ac:${l.c}"><p class="fd-t">「${f.q}」<span>這座城市會這樣陪你：</span></p>
+  $('fd-out').innerHTML=`<div class="fd-card" style="--ac:${l.c}"><div class="fd-scene"><canvas data-fd="${b.dataset.fd}" aria-hidden="true"></canvas></div><p class="fd-t">「${f.q}」<span>這座城市會這樣陪你：</span></p>
   <ol class="fd-steps">${f.steps.map((x,i)=>`<li><b>${['第一步','第二步','第三步'][i]}</b>${x}</li>`).join('')}</ol>
   <p class="fd-who">陪你的人：${l.who}</p><p class="fd-real"><b>在現實裡</b>${f.real||l.real}</p>
   <button type="button" class="linkbtn" data-life="${f.st}">看「${l.name}」這一站的完整政策 →</button></div>`});
@@ -2052,11 +2054,11 @@ lifeCv.addEventListener('click',e=>{const i=lifeHit(e);if(i>=0)openLife(i)});
 
 /* ═════════ 人生的每一站：小劇場 ═════════ */
 const LIFE_HM=[8,15.5,18.3,10,14,17,21.5];const lifeSc=new Map();
-function drawLifeScenes(t){for(const cv of document.querySelectorAll('.lsc-scene canvas,#lc-scene canvas')){if(cv.closest('[hidden]'))continue;
+function drawLifeScenes(t){for(const cv of document.querySelectorAll('.lsc-scene canvas,#lc-scene canvas,.fd-scene canvas')){if(cv.closest('[hidden]'))continue;
   const r=cv.getBoundingClientRect();let sc=lifeSc.get(cv);if(!sc){sc={cv,c:cv.getContext('2d'),w:0,h:0,W:320};lifeSc.set(cv,sc)}
   if((r.bottom<-40||r.top>innerHeight+40)&&sc.drawn)continue;sc.drawn=true;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)continue;const d=Math.min(LITE?1:COARSE?1.5:2,devicePixelRatio||1);
   if(sc.w!==w||sc.h!==h){sc.w=w;sc.h=h;cv.width=Math.round(w*d);cv.height=Math.round(h*d)}const k=cv.height/130;sc.W=cv.width/k;sc.c.setTransform(k,0,0,k,0,0);
-  try{drawLifeScene(sc.c,sc.W,+cv.dataset.life,t)}catch(e){if(!drawLifeScenes.w){drawLifeScenes.w=1;console.error(e)}}}}
+  try{if(cv.dataset.fd!=null)drawFinderScene(sc.c,sc.W,+cv.dataset.fd,t);else drawLifeScene(sc.c,sc.W,+cv.dataset.life,t)}catch(e){if(!drawLifeScenes.w){drawLifeScenes.w=1;console.error(e)}}}}
 function lsBg(c,W,hm,t){SN=nightAt(hm);const n=SN,[st,sb]=skyAt(hm);const g=c.createLinearGradient(0,0,0,130);g.addColorStop(0,rgba(st));g.addColorStop(1,rgba(sb));c.fillStyle=g;c.fillRect(0,0,W,130);
   if(n>.1)for(let i=0;i<26;i++){c.globalAlpha=n*(.5+.5*Math.sin(t*1.4+i));c.fillStyle='#FFF8E6';c.fillRect((i*97.3+13)%W,(i*37.7)%58,1.4,1.4)}c.globalAlpha=1;return n}
 function lsRoom(c,W,wall,floor){c.fillStyle=shn(wall,.5);c.fillRect(0,0,W,104);c.fillStyle=shn(floor,.5);c.fillRect(0,104,W,26);c.fillStyle='rgba(0,0,0,.08)';c.fillRect(0,102,W,3)}
@@ -2110,6 +2112,49 @@ function drawLifeScene(c,W,i,t){const GY=104,cx=W/2,P=(j,k=.3)=>shn(PAL[((j%6)+6
     const u=(t*.08)%1,lx=W*.62+Math.sin(u*8)*6,ly=GY-14-u*110;if(u<.85){mGlow(c,lx,ly,30,[255,170,90],.75);c.fillStyle='#FFD38A';c.beginPath();c.moveTo(lx-7,ly-9);c.lineTo(lx+7,ly-9);c.lineTo(lx+5,ly+8);c.lineTo(lx-5,ly+8);c.fill()}
     const sa=u>.75?Math.min(1,(u-.75)*6):Math.max(0,1-u*8);c.fillStyle=`rgba(255,244,210,${sa})`;sparkleC(c,W*.62,12,3.4);mGlow(c,W*.62,12,16,[255,240,200],.5*sa);
     c.fillStyle='#FFF3D6';c.fillRect(W*.86-2,GY-18,4,8);mGlow(c,W*.86,GY-20,14,WARM,.8);c.fillStyle='#FFD37A';c.beginPath();c.ellipse(W*.86+Math.sin(t*8)*.4,GY-21,1.6,3,0,0,Math.PI*2);c.fill();break}
+  }SN=N}
+
+/* ═════════ 我現在遇到：小劇場 ═════════ */
+function drawFinderScene(c,W,i,t){const GY=104,cx=W/2,P=(j,k=.3)=>shn(PAL[((j%6)+6)%6],k);const CY=12,u=(t%CY)/CY,arrive=clamp(u/.35,0,1),e=arrive*arrive*(3-2*arrive),here=arrive>=1;
+  const heart=(x,y)=>{if(!here)return;const hp=(t*.6)%1;c.fillStyle=`rgba(229,85,63,${.85*(1-hp)})`;c.font='12px serif';c.textAlign='center';c.fillText('♥',x,y-hp*16)};
+  const rain=(n)=>{c.strokeStyle='rgba(200,215,240,.45)';c.lineWidth=1;for(let k=0;k<n;k++){const x=(k*47.3)%W,y=((k*31.7)+t*180)%130;c.beginPath();c.moveTo(x,y);c.lineTo(x-3,y+9);c.stroke()}};
+  switch(i){
+  case 0:{lsBg(c,W,3,t);lsRoom(c,W,'#3A3F62','#5A4E48');c.fillStyle='#1C2457';mRR(c,W*.12,16,46,36,3);c.fill();c.fillStyle='#F3F1E4';mC(c,W*.12+30,28,6);c.fill();
+    c.fillStyle='#E6E9F5';c.font='700 11px monospace';c.textAlign='center';c.fillText('3:00',W*.86,24);
+    const px=W*.42+(here?0:Math.sin(t*1.2)*W*.1),rk=Math.sin(t*3)*.12;mPerson(c,px,GY,P(4),1.3,here?0:t*4,!here,0);c.save();c.translate(px+6,GY-24);c.rotate(rk);c.fillStyle='#FFF8E8';c.beginPath();c.ellipse(0,0,8,5,0,0,Math.PI*2);c.fill();c.fillStyle=shn('#EFD2B8',.3);mC(c,-5,-1,3);c.fill();c.restore();
+    if(!here&&Math.sin(t*6)>0){c.fillStyle='rgba(255,255,255,.7)';c.font='9px sans-serif';c.fillText('哇—',px+18,GY-40)}
+    const ph={x:W*.66,y:GY-30};c.fillStyle='#2A2F45';mRR(c,ph.x-5,ph.y-8,10,16,2);c.fill();c.fillStyle=u>.15?'#8FE0B0':'#555';c.fillRect(ph.x-4,ph.y-6,8,11);
+    if(u>.15){mGlow(c,ph.x,ph.y,24,[140,230,180],.5);c.fillStyle='rgba(255,255,255,.9)';mRR(c,ph.x+8,ph.y-26,40,16,6);c.fill();c.fillStyle='#2A2F45';c.font='9px sans-serif';c.fillText('有人在 ♥',ph.x+28,ph.y-15)}
+    const cx2=lerp(W+20,px+30,e);mPerson(c,cx2,GY,shn('#3FB8A6',.2),1.25,t*5,!here,-1);if(here)mGlow(c,px+14,GY-26,40,WARM,.4);heart(px+16,GY-44);break}
+  case 1:{lsBg(c,W,16,t);c.fillStyle=shn('#C7CBD6',.7);c.fillRect(0,GY,W,30);c.fillStyle=shn('#A9AFBF',.6);c.fillRect(W*.3,GY-12,W*.4,12);
+    const kx=cx;mSeat(c,kx,GY-10,P(1),1.05,here?0:2);const cl=here?clamp((u-.35)/.3,0,1):0;
+    c.fillStyle=`rgba(255,255,255,${.9})`;mC(c,kx+4,GY-50,10);c.fill();mC(c,kx-6,GY-46,7);c.fill();mC(c,kx+14,GY-46,7);c.fill();
+    c.font='12px serif';c.textAlign='center';c.fillStyle=`rgba(90,100,130,${1-cl})`;c.fillText('?',kx+4,GY-46);c.fillStyle=`rgba(229,85,63,${cl})`;c.fillText('♥',kx+4,GY-46);
+    const ax=lerp(-20,kx+26,e);if(here){mSeat(c,ax,GY-6,P(3),1.25,0)}else mPerson(c,ax,GY,P(3),1.3,t*5,true,1);break}
+  case 2:{lsBg(c,W,21.5,t);c.fillStyle=shn('#3A3F58',.2);c.fillRect(0,GY,W,30);for(let k=0;k<5;k++){const bh=40+(k*29)%40;c.fillStyle='#20284A';c.fillRect(k*W/5,GY-bh,W/5-6,bh)}
+    const dx=W*.84;c.fillStyle='#3A3050';c.fillRect(dx-16,GY-40,32,40);const dl=clamp((u-.25)/.2,0,1);c.fillStyle=`rgba(255,220,150,${.3+.7*dl})`;c.fillRect(dx-12,GY-36,24,36);mGlow(c,dx,GY-20,50,WARM,.5*dl);
+    c.fillStyle=`rgba(255,240,210,${dl})`;c.font='8px sans-serif';c.textAlign='center';c.fillText('安心床位',dx,GY-46);
+    const walk=u>.4?clamp((u-.4)/.5,0,1):0,px=lerp(W*.18,dx-40,walk*walk*(3-2*walk));mPerson(c,px,GY,P(4),1.25,t*4,walk>0&&walk<1,1);c.fillStyle=shn('#7A5A40',.3);mRR(c,px-20,GY-14,10,14,2);c.fill();
+    const cx2=lerp(W+20,px+22,e)+(walk?0:0);mPerson(c,Math.min(cx2,px+22+walk*0),GY,shn('#3FB8A6',.2),1.25,t*4,true,-1);mGlow(c,cx2-8,GY-18,26,WARM,.8);c.fillStyle='#FFD38A';mRR(c,cx2-11,GY-22,6,8,2);c.fill();heart(px+10,GY-40);break}
+  case 3:{const hm=5.4+u*2;lsBg(c,W,hm,t);const sy=GY-u*50;mGlow(c,W*.8,sy,60,[255,200,140],.6*u);c.fillStyle='#FFD9A8';mC(c,W*.8,sy,10);c.fill();c.fillStyle=shn('#9CC98A',.5);c.fillRect(0,GY,W,30);
+    const bx=W*.4;c.fillStyle=shn('#8A6A52',.4);c.fillRect(bx-34,GY-14,68,4);c.fillRect(bx-32,GY-10,3,10);c.fillRect(bx+29,GY-10,3,10);mSeat(c,bx-12,GY-12,P(4),1.25,here?0:2);
+    const ax=lerp(W+20,bx+14,e);if(here){mSeat(c,ax,GY-12,P(0),1.3,0);c.fillStyle='#FFF8E8';mRR(c,bx-2,GY-30,7,7,2);c.fill();for(let k=0;k<2;k++){const ph=(t*.5+k/2)%1;c.fillStyle=`rgba(255,255,255,${.6*(1-ph)})`;mC(c,bx+1,GY-34-ph*12,1.5+ph*2);c.fill()}}else mPerson(c,ax,GY,P(0),1.3,t*5,true,-1);heart(bx,GY-50);break}
+  case 4:{lsBg(c,W,23,t);lsRoom(c,W,'#2F3A52','#4A4F60');c.fillStyle='#E8F3F1';c.fillRect(W*.25,GY-24,W*.3,10);c.fillStyle='#BFD7E6';c.fillRect(W*.25,GY-30,W*.3,7);c.fillStyle=shn('#EFD2B8',.2);mC(c,W*.27,GY-30,5);c.fill();
+    c.fillStyle='#1A2036';mRR(c,W*.6,22,40,26,3);c.fill();c.strokeStyle='#7CE0A3';c.lineWidth=1.2;c.beginPath();for(let x=0;x<36;x++){const ph=(x+t*20)%36,y=35+(ph>16&&ph<20?-(ph-16)*3+(ph>18?(ph-18)*6:0):0);x?c.lineTo(W*.6+2+x,y):c.moveTo(W*.6+2+x,y)}c.stroke();
+    const sx=W*.55+14;mSeat(c,sx,GY-4,P(2),1.2,4);c.fillStyle='rgba(255,255,255,.6)';c.font='9px sans-serif';c.textAlign='center';c.fillText('z',sx+10,GY-40-Math.sin(t*2)*3);
+    const ax=lerp(W+20,sx+28,e);mPerson(c,ax,GY+2,'#FFFFFF',1.25,t*5,!here,-1);if(here){const bl=clamp((u-.35)/.2,0,1);c.fillStyle=`rgba(246,184,207,${bl})`;mRR(c,sx-12,GY-26,24,16,4);c.fill()}heart(sx,GY-50);break}
+  case 5:{lsBg(c,W,16.5,t);c.fillStyle=shn('#C7CBD6',.7);c.fillRect(0,GY,W,30);const wx=W*.42;c.strokeStyle=shn('#5A6080',.3);c.lineWidth=2;mC(c,wx,GY-6,7);c.stroke();c.fillStyle=shn('#5A6080',.3);c.fillRect(wx-8,GY-20,16,3);mSeat(c,wx,GY-14,shn('#9A8A7A',.3),1.15,0);c.fillStyle='#ECECEC';c.beginPath();c.arc(wx,GY-35,4.6,Math.PI,0);c.fill();
+    const tx=here?wx-52:wx-26;mPerson(c,tx,GY,P(4),1.25,0,false,here?0:2.4);if(!here){c.fillStyle='rgba(255,255,255,.8)';c.font='9px sans-serif';c.textAlign='center';c.fillText('…',tx,GY-40)}
+    if(here){const st=Math.sin(t*2)*.5+.5;c.strokeStyle=shn('#EFD2B8',.3);c.lineWidth=2;c.beginPath();c.moveTo(tx-3,GY-22);c.lineTo(tx-6,GY-36-st*4);c.moveTo(tx+3,GY-22);c.lineTo(tx+6,GY-36-st*4);c.stroke()}
+    const ax=lerp(W+20,wx+22,e);mPerson(c,ax,GY,shn('#3FB8A6',.2),1.25,t*5,!here,-.6);heart(wx,GY-50);break}
+  case 6:{lsBg(c,W,20.5,t);c.fillStyle='#262E52';c.fillRect(0,GY,W,30);rain(40);const px=W*.45;mPerson(c,px,GY,shn('#5A6080',.2),1.25,0,false,.4);
+    const ax=lerp(W+20,px+18,e);mPerson(c,ax,GY,shn('#8A7FD8',.2),1.25,t*5,!here,-.6);const ux=here?(px+ax)/2:px,ur=here?24:14;
+    c.fillStyle=here?'rgba(138,127,216,.9)':'rgba(90,96,128,.9)';c.beginPath();c.arc(ux,GY-38,ur,Math.PI,0);c.fill();c.strokeStyle='#DDD';c.lineWidth=1;c.beginPath();c.moveTo(ux,GY-38);c.lineTo(ux,GY-18);c.stroke();
+    if(here)mGlow(c,ux,GY-30,40,WARM,.3);heart(ux,GY-66);break}
+  case 7:{lsBg(c,W,22,t);c.fillStyle='#262E52';c.fillRect(0,GY,W,30);const lx=W*.78;c.fillStyle='rgba(63,184,166,.5)';c.beginPath();c.moveTo(lx-14,GY);c.lineTo(lx-8,18);c.lineTo(lx+8,18);c.lineTo(lx+14,GY);c.fill();
+    const cs=Math.cos(t*.5),dir=cs>=0?1:-1,L2=W*.7*Math.abs(cs)+20;const bg=c.createLinearGradient(lx,16,lx-dir*L2,16);bg.addColorStop(0,'rgba(255,250,215,.55)');bg.addColorStop(1,'rgba(255,250,215,0)');c.fillStyle=bg;c.beginPath();c.moveTo(lx,14);c.lineTo(lx-dir*L2,0);c.lineTo(lx-dir*L2,32);c.lineTo(lx,18);c.fill();mGlow(c,lx,16,20,[255,246,200],.8);
+    const px=W*.4;mSeat(c,px,GY,P(4),1.2,here?0:2);if(u>.12&&!here){const hp=(u-.12)/.23;c.fillStyle=`rgba(229,85,63,${1-hp*.3})`;c.font='12px serif';c.textAlign='center';c.fillText('♥',lerp(lx,px,hp),lerp(20,GY-40,hp))}
+    const ax=lerp(lx,px+20,e);if(here)mSeat(c,ax,GY,P(2),1.25,0);else mPerson(c,ax,GY,P(2),1.25,t*5,true,-1);heart(px+10,GY-44);break}
   }SN=N}
 
 /* ═════════ 市府活動：小劇場 ═════════ */
