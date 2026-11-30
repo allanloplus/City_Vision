@@ -243,6 +243,37 @@ html.calm-lock,html.calm-lock body{overflow:hidden;overscroll-behavior:none;back
 .rc-scene{width:100%;height:clamp(130px,22vh,170px);margin:12px 0 6px;border-radius:12px;border-color:rgba(255,255,255,.15)}
 .rc-scene .rs-cap{font-family:var(--f-ui)}
 /* 市政府・陪伴 */
+.gov-sub{margin:-4px 0 12px;color:var(--muted);font-size:14px;line-height:1.7}
+.life-wrap{height:170px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.life-wrap canvas{display:block;width:100%;height:100%}
+.life-st{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.ls-b{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 14px 5px 6px;font-family:var(--f-display);font-weight:600;letter-spacing:.08em;color:var(--ink)}
+.ls-b span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:#1E1A2E;font-weight:900;font-size:13px}
+.ls-b:hover{border-color:var(--ac)}
+.finder{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.finder h4{margin:0 0 10px;font-family:var(--f-display);font-size:16px;letter-spacing:.1em}
+.fd-btns{display:flex;flex-wrap:wrap;gap:8px}
+.fd-b{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;color:var(--ink)}
+.fd-b[aria-pressed="true"]{border-color:var(--ink);font-weight:600}
+.fd-card{margin-top:14px;background:var(--paper);color:var(--paper-ink);border:1px solid var(--paper-edge);border-left:4px solid var(--ac);border-radius:6px;padding:14px 18px;animation:toastin .5s ease both}
+.fd-t{margin:0 0 8px;font-family:var(--f-story);font-size:18px}
+.fd-t span{display:block;font-family:var(--f-ui);font-size:13px;color:var(--postmark);margin-top:2px}
+.fd-steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.fd-steps li{font-family:var(--f-story);font-size:16px;line-height:1.7}
+.fd-steps b{display:inline-block;font-family:var(--f-ui);font-size:12px;color:#1E1A2E;background:var(--ac);border-radius:999px;padding:0 8px;margin-right:8px;vertical-align:2px}
+.fd-who,.fd-real{margin:8px 0 0;font-size:14px;color:var(--paper-ink)}
+.fd-real b,.lc-real b,.lc-who b,.lc-story b{font-size:11px;letter-spacing:.12em;border:1px solid currentColor;border-radius:999px;padding:0 8px;margin-right:8px;opacity:.85}
+.fd-card .linkbtn{margin-top:8px}
+.gov-note{margin:14px 0 0;font-size:12px;color:var(--muted);line-height:1.7}
+.lc-card{text-align:left;align-items:stretch;max-height:calc(100vh - 48px);overflow:auto}
+.lc-card .qc-date,.lc-card .qc-theme{text-align:center}
+.lc-promise{margin:10px 0 6px;font-family:var(--f-display);font-weight:900;font-size:clamp(18px,2.4vw,24px);line-height:1.5;text-align:center;color:#FFF3DC;text-wrap:balance}
+.lc-items{margin:6px 0 0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;color:#F5EFE2;font-family:var(--f-story);font-size:16px;line-height:1.7}
+.lc-items li::marker{color:var(--qc)}
+.lc-who,.lc-story,.lc-real{margin:10px 0 0;color:#D9DDF0;font-size:14px;line-height:1.7}
+.lc-story{font-family:var(--f-story);font-size:15px}
+.lc-real{color:#FFE3A8}
+.lc-card .qc-btns button:disabled{opacity:.35;cursor:default}
 .see-btn{background:none;border:0;padding:0;color:var(--accent);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
 .see-btn:hover{text-decoration:underline}
 button.stampx{background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
@@ -481,6 +512,20 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
   </div>
 </div>
 
+<div class="qwrap" id="lcard" role="dialog" aria-modal="true" aria-labelledby="lc-name" hidden>
+  <div class="qcard lc-card">
+    <button class="qc-x" id="lc-x" type="button" aria-label="關閉">×</button>
+    <p class="qc-date" id="lc-step"></p>
+    <p class="qc-theme" id="lc-name"></p>
+    <p class="lc-promise" id="lc-promise"></p>
+    <ul class="lc-items" id="lc-items"></ul>
+    <p class="lc-who" id="lc-who"></p>
+    <p class="lc-story" id="lc-story"></p>
+    <p class="lc-real" id="lc-real"></p>
+    <div class="qc-btns"><button type="button" id="lc-prev">‹ 上一站</button><button type="button" id="lc-next">下一站 ›</button><button type="button" id="lc-close">回到城市</button></div>
+  </div>
+</div>
+
 <header class="mast">
   <button type="button" class="calm-open calm-top" id="calm-open-top"><span class="calm-dot" aria-hidden="true"></span>在河邊坐一下</button>
   <div class="wrap">
@@ -559,6 +604,16 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
       </div>
       <h3 class="gov-h3">市府的陪伴政策</h3>
       <div class="policy" id="policy"></div>
+      <h3 class="gov-h3" id="life-h">人生的每一站，市府都在</h3>
+      <p class="gov-sub">從出生到告別，生活、居住、教育，遇到什麼事，這座城市都陪你一起面對。點每一站，看市府怎麼陪伴。</p>
+      <div class="life-wrap"><canvas id="life" role="img" aria-label="一個人從出生走到告別，每一站都有人陪在身邊的動畫"></canvas></div>
+      <div class="life-st" id="life-st" aria-labelledby="life-h"></div>
+      <div class="finder">
+        <h4 id="fd-h">我現在遇到……</h4>
+        <div class="fd-btns" id="fd-btns" role="group" aria-labelledby="fd-h"></div>
+        <div class="fd-out" id="fd-out" aria-live="polite"></div>
+      </div>
+      <p class="gov-note">說明：「市府」的政策是這座烏托邦城市的想像；標示「在現實裡」的是台灣現在就可以撥打的電話，實際服務內容以官方公告為準。</p>
     </section>
 
     <section class="mailbox" aria-labelledby="mail-h">
@@ -1270,6 +1325,45 @@ const POLICY=[
 {g:'聚',c:'#E87FAE',name:'相聚陪伴局',motto:'讓朋友，常常見面。',items:['每週四的朋友長桌：帶一道菜或一個故事來。','週末河濱野餐日，市府準備野餐墊和熱茶。','每年一天「朋友節」，公司放半天假，去見一個好久不見的人。']},
 {g:'動',c:'#E5553F',name:'運動與比賽陪伴局',motto:'一起流汗，一起歡呼。',items:['週二河濱夜跑團，跑多快都可以，大家會等你。','週五、六晚上，河上架起大螢幕，一起看比賽。','社區球隊誰都可以加入，沒有人坐冷板凳。']},
 {g:'心',c:'#8A7FD8',name:'喜怒哀樂陪伴局',motto:'開心有人分享，難過有人接住。',items:['心事信箱：寫給城裡的人，一定會收到回信。','週二的午後茶敘，想說話或不想說話，都可以來坐一下。','燈塔整夜亮著，守夜人替每一個還沒睡的人醒著。']}];
+/* ───── 人生的每一站 ───── */
+const LIFE=[
+{g:'生',name:'出生',short:'出生',c:'#F2B33D',promise:'每個孩子來到這座城市，都被好好歡迎。',items:['新手爸媽到宅陪伴：孩子出生後的第一個月，陪伴員每週到家裡一次，幫忙，也聽你說。','夜間育兒專線 24 小時有人接。半夜孩子哭個不停的時候，你不是一個人。','社區托嬰就在家附近，走路十分鐘內一定有一處。','出生禮盒裡，有一封全城居民一起寫的歡迎信。'],who:'社區助產師、育兒陪伴員、隔壁的鄰居',story:'老街今年出生了三個寶寶。阿福伯替每一個都拍了人生的第一張照片，貼在早餐店的牆上。',real:'孕產婦關懷專線 0800-870-870（國民健康署）'},
+{g:'學',name:'成長與教育',short:'教育',c:'#4E9FE0',promise:'每個孩子，都可以用自己的速度長大。',items:['學習跟不上時，有一對一的「大朋友」陪讀，不收費，也不打分數。','每一所學校都有專任的心理師和社工，孩子的煩惱有人接住。','放學後的安心據點開到晚上八點，有晚餐，也有人陪寫作業。','技職、藝術、運動都是好的路，市府提供免學費的課程。','不想上學的孩子不會被責備，會有人陪他找回原因。'],who:'陪讀的大朋友、學校社工、社區的長輩',story:'小宇的同學說，吹泡泡不算才藝。老師說：「每一種認真，都是才藝。」後來小宇拿了最佳創意獎。',real:'福利諮詢專線 1957（衛生福利部）；孩子的學習與心理困擾，也可以先找學校輔導室'},
+{g:'家',name:'居住',short:'居住',c:'#3FB8A6',promise:'每個人，都有一個可以安心回去的家。',items:['社會住宅占全市三成，租金不超過收入的三分之一。','租屋遇到糾紛，住宅陪伴員陪你一起去談。','老房子免費做無障礙改造：扶手、斜坡、防滑地板。','青年與長輩共居：年輕人用陪伴換便宜的房租，長輩有人作伴。','沒有家的人，先有一張床，再一起想辦法。'],who:'住宅陪伴員、社工、願意分租的長輩',story:'地下道的阿財伯，今年住進了社會住宅。搬家那天，阿月姨送了一鍋湯圓當入厝禮。',real:'福利諮詢專線 1957；社會住宅與租金補貼，可洽各縣市政府'},
+{g:'業',name:'工作與生活',short:'工作',c:'#E87FAE',promise:'跌倒的時候，城市會先扶你起來。',items:['失業時，就業陪伴員陪你一起想下一步，不只是給你一張職缺清單。','急難生活金三天內撥款，先讓日子過得下去。','債務、勞資、法律問題有免費諮詢，必要時有人陪你出席。','每年十二次免費心理諮商，不用說明理由。'],who:'就業陪伴員、法律志工、心理師',story:'那個在湯圓攤坐很久的年輕人，失業時有就業陪伴員陪他改了十一次履歷。現在他升職了，每個月最後一個星期五，帶同事準時下班吃湯圓。',real:'台灣就業通 0800-777-888（勞動部）；安心專線 1925（24 小時）'},
+{g:'病',name:'生病',short:'生病',c:'#E5553F',promise:'生病的時候，你不必一個人去醫院。',items:['陪診志工：掛號、候診、聽醫生說明、領藥，全程有人陪。','家庭醫師和護理師到宅看診，行動不便也看得到醫生。','家人住院時，有喘息照顧員來替手，讓照顧的人可以睡一覺。','重病的家庭有生活協助：煮飯、接送孩子、整理家務。'],who:'陪診志工、家庭醫師、喘息照顧員',story:'阿公眼睛開刀那一週，鄰居們排了一張表，輪流接送小宇上下學，還有人每天替阿公念報紙。',real:'福利諮詢專線 1957；長照服務專線 1966'},
+{g:'老',name:'老去',short:'老去',c:'#F0883A',promise:'變老，是被這座城市好好接住的過程。',items:['長者共餐和問候電話，每週都有人記得你。','居家照顧員每天到家：洗澡、備餐、陪散步。','失智友善社區：商店店員和公車司機都受過訓練，迷路了也有人陪你回家。','照顧家人的人，每個月有固定的喘息日。','長輩學堂：學手機、學畫畫，也教年輕人你會的事。'],who:'居家照顧員、共餐的阿月姨、打問候電話的志工',story:'阿福伯退休後，還是每天清晨走河堤。現在跟他一起走的，有失眠的女孩、橘子，還有兩個學會早起的國中生。',real:'長照服務專線 1966（衛生福利部）'},
+{g:'別',name:'告別',short:'告別',c:'#8A7FD8',promise:'每一次告別，都有人陪你走完。',items:['安寧照護到宅，讓想在家的人可以在家。','臨終陪伴志工，陪病人說想說的話，也陪著家人。','悲傷陪伴團體：想念同一種失去的人，可以聚在一起說說話。','簡單而有尊嚴的告別式，由市府全額補助。','毛孩離開的時候，也有溫柔的告別。'],who:'安寧護理師、陪伴志工、一起想念的人',story:'阿福伯說，太太過世那年，他整夜睡不著。是社區的悲傷陪伴團體，和每天清晨要送的報紙，讓他慢慢走了出來。',real:'安心專線 1925（24 小時）；福利諮詢專線 1957'}];
+const FINDER=[
+{q:'剛當爸媽，好累',st:0,steps:['先打夜間育兒專線，不管幾點都有人接。','約一次到宅陪伴員，讓自己好好睡兩個小時。','把孩子送到附近的社區托嬰半天，照顧自己也是照顧孩子。']},
+{q:'孩子學習跟不上，或不想上學',st:1,steps:['先問問孩子，最近有沒有什麼讓他難過的事。','和學校的社工或心理師談一次，一起找原因。','申請一位陪讀的大朋友，用孩子自己的速度慢慢來。']},
+{q:'房租太貴，或快沒地方住',st:2,steps:['先找住宅陪伴員，他會陪你看有哪些選擇。','申請社會住宅或租金補貼，等待的期間有過渡住處。','如果今晚就沒地方住，先去安心床位。其他的，明天再一起想。']},
+{q:'我失業了',st:3,steps:['先申請急難生活金，讓這個月過得去。','和就業陪伴員約一次。不急著投履歷，先聊聊你想要什麼。','心裡很悶的話，用掉一次免費心理諮商。']},
+{q:'家人生病住院',st:4,steps:['預約陪診志工，看診時多一個人幫你聽、幫你記。','申請喘息照顧員，你也需要回家睡一覺。','有孩子要接送、沒時間煮飯，就申請生活協助。']},
+{q:'照顧家裡的長輩，快撐不住了',st:5,steps:['先打長照專線，請照顧管理專員到家裡評估。','申請居家照顧員，和每個月的喘息日。','參加照顧者聚會。你的辛苦，有人懂。']},
+{q:'家人過世了',st:6,steps:['先讓自己好好難過，不用急著堅強。','市府會協助你，辦一場簡單而有尊嚴的告別。','準備好的時候，來悲傷陪伴團體坐坐。']},
+{q:'心裡很難受，說不出原因',st:3,real:'安心專線 1925（24 小時、免付費）',steps:['先打安心專線，或寫一封信到心事信箱。','來燈塔的午後茶敘坐一下，不說話也可以。','預約一次免費心理諮商，不用說明理由。']}];
+$('life-st').innerHTML=LIFE.map((l,i)=>`<button type="button" class="ls-b" data-life="${i}" style="--ac:${l.c}"><span>${l.g}</span>${l.name}</button>`).join('');
+$('fd-btns').innerHTML=FINDER.map((f,i)=>`<button type="button" class="fd-b" data-fd="${i}" aria-pressed="false">${f.q}</button>`).join('');
+let lcI=0,lcLast=null;
+function fillLife(i){const l=LIFE[i];lcI=i;const lc=$('lcard');lc.style.setProperty('--qc',l.c);
+  $('lc-step').textContent=`人生的第 ${i+1} 站／共 7 站`;$('lc-name').innerHTML=`<span class="ac-g">${l.g}</span> <b>${l.name}</b>`;
+  $('lc-promise').textContent=l.promise;$('lc-items').innerHTML=l.items.map(x=>`<li>${x}</li>`).join('');
+  $('lc-who').innerHTML=`<b>陪伴你的人</b>${l.who}`;$('lc-story').innerHTML=`<b>城裡的故事</b>${l.story}`;$('lc-real').innerHTML=`<b>在現實裡</b>${l.real}`;
+  $('lc-prev').disabled=i===0;$('lc-next').disabled=i===LIFE.length-1}
+function openLife(i){fillLife(i);if($('lcard').hidden){lcLast=document.activeElement;$('lcard').hidden=false;document.documentElement.style.overflow='hidden'}setTimeout(()=>{try{$('lc-close').focus({preventScroll:true})}catch(e){}},50)}
+function closeLife(){const lc=$('lcard');if(lc.hidden)return;lc.hidden=true;document.documentElement.style.overflow='';if(lcLast&&lcLast.focus)lcLast.focus({preventScroll:true})}
+$('life-st').addEventListener('click',e=>{const b=e.target.closest('[data-life]');if(b)openLife(+b.dataset.life)});
+$('lc-x').addEventListener('click',closeLife);$('lc-close').addEventListener('click',closeLife);$('lcard').addEventListener('click',e=>{if(e.target===$('lcard'))closeLife()});
+$('lc-prev').addEventListener('click',()=>fillLife(Math.max(0,lcI-1)));$('lc-next').addEventListener('click',()=>fillLife(Math.min(LIFE.length-1,lcI+1)));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLife()});
+$('fd-btns').addEventListener('click',e=>{const b=e.target.closest('[data-fd]');if(!b)return;const f=FINDER[+b.dataset.fd],l=LIFE[f.st];
+  [...$('fd-btns').children].forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $('fd-out').innerHTML=`<div class="fd-card" style="--ac:${l.c}"><p class="fd-t">「${f.q}」<span>這座城市會這樣陪你：</span></p>
+  <ol class="fd-steps">${f.steps.map((x,i)=>`<li><b>${['第一步','第二步','第三步'][i]}</b>${x}</li>`).join('')}</ol>
+  <p class="fd-who">陪你的人：${l.who}</p><p class="fd-real"><b>在現實裡</b>${f.real||l.real}</p>
+  <button type="button" class="linkbtn" data-life="${f.st}">看「${l.name}」這一站的完整政策 →</button></div>`});
+$('fd-out').addEventListener('click',e=>{const b=e.target.closest('[data-life]');if(b)openLife(+b.dataset.life)});
 $('policy').innerHTML=POLICY.map(p=>`<article class="pol" style="--ac:${p.c}"><div class="pol-h"><span class="pol-g" aria-hidden="true">${p.g}</span><div><h4>${p.name}</h4><p>${p.motto}</p></div></div><ul>${p.items.map(i=>`<li>${i}</li>`).join('')}</ul></article>`).join('');
 
 /* 導覽列 */
@@ -1862,7 +1956,7 @@ function drawScene(sc,t){const c=sc.c,W=sc.W,GY=104,cx=W/2,n=SN,type=RES_SCENE(s
     const catx=shx-18-Math.sin(t*1.2)*6;mCat(c,catx,GY+8,t*1.5,Math.cos(t*.6)>=0?1:-1,1.2)}
 }
 let sceneLast=0;
-function drawScenes(now){if(now-sceneLast<((RM||LITE)?1000:33))return;sceneLast=now;const t=now/1000;drawActScenes(t);SN=N;
+function drawScenes(now){if(now-sceneLast<((RM||LITE)?1000:33))return;sceneLast=now;const t=now/1000;drawActScenes(t);drawLife(t);SN=N;
   for(const sc of scenes){if(!sc.vis&&sc.drawn)continue;sc.drawn=true;const w=sc.cv.clientWidth,h=sc.cv.clientHeight;if(!w||!h)continue;const d=Math.min(LITE?1:COARSE?1.5:2,devicePixelRatio||1);
     if(sc.w!==w||sc.h!==h){sc.w=w;sc.h=h;sc.cv.width=Math.round(w*d);sc.cv.height=Math.round(h*d)}const k=sc.cv.height/130;sc.W=sc.cv.width/k;sc.c.setTransform(k,0,0,k,0,0);
     try{drawScene(sc,t)}catch(e){if(!drawScenes.warned){drawScenes.warned=1;console.error(e)}}}}
@@ -1909,6 +2003,42 @@ function drawActsWater(){if(!(actOn('match')||actOn('movie')))return;const x=300
   else{const g=ctx.createLinearGradient(x-w/2,y,x+w/2,y+hh);const ph=(Math.sin(T*.3)+1)/2;g.addColorStop(0,rgba(mixc([255,170,110],[120,150,230],ph)));g.addColorStop(1,rgba(mixc([90,60,140],[30,40,90],ph)));ctx.fillStyle=g;ctx.fillRect(x-w/2,y,w,hh);
     ctx.fillStyle='rgba(10,10,20,.8)';C(x-20,y+hh-22,7);ctx.fill();ctx.fillRect(x-25,y+hh-15,10,15);C(x+16,y+hh-20,6);ctx.fill();ctx.fillRect(x+12,y+hh-14,9,14)}
   glow(x,y+hh/2,140,[200,220,255],.18+.25*N)}
+
+/* ═════════ 人生的每一站（動畫） ═════════ */
+const lifeCv=$('life'),lifeCtx=lifeCv.getContext('2d');let lifeW=0,lifeH=0,lifeLW=600,lifeHov=-1;
+const lifeX=(i,W)=>W*(.07+i*.86/6),lifeY=x=>120+Math.sin(x*.012)*4;
+function drawLife(t){const r=lifeCv.getBoundingClientRect();if((r.bottom<-40||r.top>innerHeight+40)&&lifeCv._d)return;
+  const w=lifeCv.clientWidth,h=lifeCv.clientHeight;if(!w||!h)return;lifeCv._d=1;const d=Math.min(LITE?1:COARSE?1.5:2,devicePixelRatio||1);
+  if(lifeW!==w||lifeH!==h){lifeW=w;lifeH=h;lifeCv.width=Math.round(w*d);lifeCv.height=Math.round(h*d)}
+  const k=lifeCv.height/160,W=lifeCv.width/k,c=lifeCtx;c.setTransform(k,0,0,k,0,0);lifeLW=W;SN=0;
+  const g=c.createLinearGradient(0,0,W,0);g.addColorStop(0,'#FFD9B0');g.addColorStop(.3,'#A6CDEE');g.addColorStop(.68,'#6E78B8');g.addColorStop(1,'#1C2457');c.fillStyle=g;c.fillRect(0,0,W,160);
+  for(let i=0;i<30;i++){const x=W*.6+((i*53.7)%(W*.4)),y=8+(i*29)%70,a=clamp((x/W-.6)*2.6,0,1)*(.5+.5*Math.sin(t*1.3+i));c.fillStyle=`rgba(255,250,230,${a})`;c.fillRect(x,y,1.5,1.5)}
+  mGlow(c,W*.08,40,50,[255,220,160],.7);c.fillStyle='#FFF1D6';mC(c,W*.08,40,10);c.fill();c.fillStyle='#F3F1E4';mC(c,W*.93,30,8);c.fill();
+  const gg=c.createLinearGradient(0,0,W,0);gg.addColorStop(0,'#D9C9A8');gg.addColorStop(.6,'#8C8FA8');gg.addColorStop(1,'#2E3558');c.fillStyle=gg;c.beginPath();c.moveTo(0,160);for(let x=0;x<=W;x+=8)c.lineTo(x,lifeY(x)+6);c.lineTo(W,160);c.fill();
+  c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1.4;c.setLineDash([5,6]);c.beginPath();for(let x=0;x<=W;x+=8)x?c.lineTo(x,lifeY(x)+2):c.moveTo(x,lifeY(x)+2);c.stroke();c.setLineDash([]);
+  LIFE.forEach((l,i)=>{const x=lifeX(i,W),y=lifeY(x),hv=i===lifeHov,rr=hv?15:13;c.strokeStyle=rgba(R(l.c),.7);c.lineWidth=1.4;c.beginPath();c.moveTo(x,y-32);c.lineTo(x,y);c.stroke();
+    mGlow(c,x,y-46,26,R(l.c),.45);c.fillStyle=l.c;mC(c,x,y-46,rr);c.fill();c.strokeStyle='#FFF';c.lineWidth=2;c.stroke();
+    c.fillStyle='#1E1A2E';c.font=`900 ${hv?14:13}px "Noto Serif TC",serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(l.g,x,y-45.5);
+    c.font='600 11px sans-serif';c.fillStyle=x/W<.55?'#2A2A3A':'#F5EFE2';c.fillText(l.short,x,y+22)});
+  const CY=44,P=(t%CY)/CY,prog=Math.min(1,P/.9),x0=lifeX(0,W)-12,x6=lifeX(6,W),x=lerp(x0,x6,prog),y=lifeY(x)+2;
+  const sm=v=>v*v*(3-2*v),s=.5+.55*sm(clamp(prog/.4,0,1)),old=prog>.7,alpha=P>.9?clamp(1-(P-.9)/.03,0,1):1;
+  const span=(lifeX(1,W)-lifeX(0,W));let ni=0,nd=1e9;LIFE.forEach((l,i)=>{const dd=Math.abs(x-lifeX(i,W));if(dd<nd){nd=dd;ni=i}});const ca=clamp(1-nd/(span*.6),0,1)*alpha;
+  if(ca>.02){c.globalAlpha=ca;const cx2=x-16,col=LIFE[ni].c;
+    if(ni===4){mPerson(c,cx2,y,'#FFFFFF',.95,t*5,true,.8);c.fillStyle='#E5553F';c.fillRect(cx2-1,y-21,2,6);c.fillRect(cx2-3,y-19,6,2)}
+    else if(ni===6){mPerson(c,cx2,y,shn(col,.2),.95,t*5,true,.8);mGlow(c,cx2-6,y-14,18,WARM,.8);c.fillStyle='#FFD38A';mRR(c,cx2-9,y-18,6,7,2);c.fill()}
+    else if(ni===0){mPerson(c,cx2-2,y,shn('#5D6B80',.2),1.05,t*5,true,.8);mPerson(c,cx2-14,y,shn('#E87FAE',.2),1,t*5+1,true,.8)}
+    else{mPerson(c,cx2,y,shn(col,.2),ni===5?.95:1,t*5,true,.8,ni===5?null:null);if(ni===1){c.fillStyle='#FFF8E8';c.fillRect(cx2+4,y-20,5,6)}}
+    if(ca>.6){const hp=(t*.6)%1;c.fillStyle=`rgba(229,85,63,${(1-hp)*.9})`;c.font='11px serif';c.fillText('♥',x-8,y-36-hp*18)}c.globalAlpha=1}
+  if(alpha>0){c.globalAlpha=alpha;mPerson(c,x,y,shn('#F2B33D',.2),s,t*(old?3:6),true,old?1.4:.6,old?'#ECECEC':null);
+    if(old){c.strokeStyle='#9A7A58';c.lineWidth=1.6;c.beginPath();c.moveTo(x+7*s,y-14*s);c.lineTo(x+10*s,y);c.stroke()}c.globalAlpha=1}
+  if(P>.9){const u=(P-.9)/.1;const lx=x6+Math.sin(u*6)*6,ly=y-20-u*90;mGlow(c,lx,ly,30,[255,170,90],.7*(1-u*.3));c.fillStyle='#FFD38A';c.beginPath();c.moveTo(lx-6,ly-8);c.lineTo(lx+6,ly-8);c.lineTo(lx+4,ly+7);c.lineTo(lx-4,ly+7);c.fill();
+    if(u>.6){c.fillStyle=`rgba(255,240,200,${(u-.6)*2.5})`;sparkleC(c,W*.86,20,3.5)}}
+  else if(P<.04){c.fillStyle=`rgba(255,240,200,${1-P/.04})`;sparkleC(c,W*.86,20,3.5)}}
+function sparkleC(c,x,y,r){c.beginPath();c.moveTo(x,y-r*2);c.quadraticCurveTo(x,y,x+r*2,y);c.quadraticCurveTo(x,y,x,y+r*2);c.quadraticCurveTo(x,y,x-r*2,y);c.quadraticCurveTo(x,y,x,y-r*2);c.fill()}
+function lifeHit(e){const r=lifeCv.getBoundingClientRect(),sc=r.height/160,wx=(e.clientX-r.left)/sc,wy=(e.clientY-r.top)/sc;for(let i=0;i<LIFE.length;i++){const x=lifeX(i,lifeLW),y=lifeY(x)-46;if(Math.hypot(wx-x,wy-y)<20||(Math.abs(wx-x)<18&&Math.abs(wy-(lifeY(x)+22))<10))return i}return -1}
+lifeCv.addEventListener('mousemove',e=>{lifeHov=lifeHit(e);lifeCv.style.cursor=lifeHov>=0?'pointer':'default'});
+lifeCv.addEventListener('mouseleave',()=>{lifeHov=-1});
+lifeCv.addEventListener('click',e=>{const i=lifeHit(e);if(i>=0)openLife(i)});
 
 /* ═════════ 市府活動：小劇場 ═════════ */
 function mSeat(c,x,y,col,s=1,bob=0){c.fillStyle=col;mRR(c,x-4*s,y-14*s,8*s,11*s,3*s);c.fill();c.fillStyle=shn('#EFD2B8',.4);mC(c,x,y-18*s+bob,4*s);c.fill()}
