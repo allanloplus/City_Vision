@@ -243,6 +243,26 @@ html.calm-lock,html.calm-lock body{overflow:hidden;overscroll-behavior:none;back
 .rc-scene{width:100%;height:clamp(130px,22vh,170px);margin:12px 0 6px;border-radius:12px;border-color:rgba(255,255,255,.15)}
 .rc-scene .rs-cap{font-family:var(--f-ui)}
 /* 市政府・陪伴 */
+.see-btn{background:none;border:0;padding:0;color:var(--accent);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.see-btn:hover{text-decoration:underline}
+button.stampx{background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
+button.stampx:hover span{transform:rotate(-8deg) scale(1.08)}
+button.stampx:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:12px}
+.ac-card{text-align:center}
+.ac-scene{position:relative;width:100%;height:clamp(130px,22vh,170px);margin:12px 0 6px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.15)}
+.ac-scene canvas{display:block;width:100%;height:100%}
+.ac-scene .rs-cap{font-family:var(--f-ui)}
+.ac-g{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid var(--qc);color:var(--qc);font-family:var(--f-display);font-weight:900;font-size:16px;transform:rotate(-8deg);vertical-align:middle;margin-right:6px;letter-spacing:0}
+.ac-desc{margin:6px 0 4px;font-family:var(--f-story);font-size:17px;line-height:1.7;color:#F5EFE2}
+.ac-recs{width:100%;text-align:left;max-height:min(30vh,240px);overflow:auto}
+.ac-when{margin:4px 0 8px;font-size:12px;letter-spacing:.12em;color:var(--i-dim,#AEB4D3);text-align:center}
+.ac-recs ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ac-recs li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;background:rgba(255,255,255,.06);border-radius:8px;padding:7px 12px;color:#F5EFE2;font-size:14px}
+.ac-d{font-variant-numeric:tabular-nums;color:#AEB4D3;font-size:12px}
+.ac-k{font-size:11px;border:1px solid var(--qc);color:var(--qc);border-radius:999px;padding:0 8px}
+.ac-k.mk{background:color-mix(in srgb,var(--qc) 20%,transparent)}
+.ac-t{font-family:var(--f-story);font-size:15px;overflow-wrap:anywhere}
+.ac-none{margin:4px 0;text-align:center;color:#AEB4D3;font-family:var(--f-story);font-size:15px}
 .act-scene{height:100px;margin-top:8px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
 .act-scene canvas{display:block;width:100%;height:100%}
 .act.done .act-scene{filter:saturate(.75)}
@@ -446,6 +466,18 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
     <p class="qc-date" id="fv-n"></p>
     <ul class="fv-list" id="fv-list"></ul>
     <div class="qc-btns"><button type="button" id="fv-close">回到城市</button></div>
+  </div>
+</div>
+
+<div class="qwrap" id="acard" role="dialog" aria-modal="true" aria-labelledby="ac-theme" hidden>
+  <div class="qcard ac-card">
+    <button class="qc-x" id="ac-x" type="button" aria-label="關閉">×</button>
+    <p class="qc-date" id="ac-meta"></p>
+    <p class="qc-theme" id="ac-theme"></p>
+    <div class="ac-scene" id="ac-scene"><canvas data-act="walk" aria-hidden="true"></canvas><span class="rs-cap" id="ac-cap"></span></div>
+    <p class="ac-desc" id="ac-desc"></p>
+    <div class="ac-recs" id="ac-recs"></div>
+    <div class="qc-btns"><button type="button" id="ac-see">在城市裡看</button><button type="button" id="ac-go">到活動區</button><button type="button" id="ac-close">回到城市</button></div>
   </div>
 </div>
 
@@ -1199,21 +1231,37 @@ function renderActs(){const now=new Date(),h=now.getHours()+now.getMinutes()/60;
     const form=st==='done'&&!j&&openMk===k?`<form class="mk-form" data-mkf="${k}"><label for="mk-${k}">${M.ask}</label><textarea id="mk-${k}" maxlength="200" placeholder="${M.ph}"></textarea><div class="row"><span class="saved" id="mkmsg-${k}" aria-live="polite"></span><button class="primary" type="submit">${M.btn||'送出，補上陪伴'}</button></div></form>`:'';
     const done=mk?`<div class="mk-done"><p class="mk-reply">${M.reply}</p>${jv.t?`<p class="mk-you">你寫的：${escT(jv.t)}</p>`:''}</div>`:'';
     return `<li class="act ${st}${mk?' made':''}" style="--ac:${a.c}"><span class="act-g" aria-hidden="true">${a.g}</span><div class="act-b"><p class="act-t"><b>${a.name}</b><span class="act-st">${stTxt}</span></p>
-    <p class="act-m">${fmtT(a.from)}–${fmtT(a.to)}・${a.place}・${a.host}</p><p class="act-d">${a.desc}</p>
+    <p class="act-m">${fmtT(a.from)}–${fmtT(a.to)}・${a.place}・${a.host}　<button type="button" class="see-btn" data-see="${k}">在城市裡看 →</button></p><p class="act-d">${a.desc}</p>
     <div class="act-scene"><canvas data-act="${k}" aria-hidden="true"></canvas></div>${recap}${form}${done}</div>${btn}</li>`}).join('');
-  actScenes=[...document.querySelectorAll('.act-scene canvas')].map(el=>({cv:el,c:el.getContext('2d'),k:el.dataset.act,w:0,h:0,W:320}));
+  collectActScenes();
   if(openMk){const ta=$('mk-'+openMk);if(ta)ta.focus({preventScroll:true})}}
 let actScenes=[];
+function collectActScenes(){actScenes=[...document.querySelectorAll('.act-scene canvas,#ac-scene canvas')].map(el=>({cv:el,c:el.getContext('2d'),k:el.dataset.act,w:0,h:0,W:320}))}
 function renderPass(){const keys=Object.keys(ACTS);let got=0;
-  $('passport').innerHTML=keys.map(k=>{const a=ACTS[k],n=pass[k]||0;if(n)got++;return `<div class="stampx${n?' got':''}" style="--ac:${a.c}" title="${a.name}${n?`：參加 ${n} 次`:'：還沒參加'}"><span>${a.g}</span>${n>1?`<i>${n}</i>`:''}<small>${a.name}</small></div>`}).join('');
+  $('passport').innerHTML=keys.map(k=>{const a=ACTS[k],n=pass[k]||0;if(n)got++;return `<button type="button" class="stampx${n?' got':''}" data-stamp="${k}" style="--ac:${a.c}" title="${a.name}${n?`：蓋了 ${n} 次`:'：還沒蓋章'}" aria-label="${a.name}${n?`，蓋了 ${n} 次`:'，還沒蓋章'}，打開紀錄"><span>${a.g}</span>${n>1?`<i>${n}</i>`:''}<small>${a.name}</small></button>`}).join('');
   $('pass-note').textContent=got?`已蓋了 ${got}／${keys.length} 種章。參加活動，或錯過時「補上陪伴」，都會蓋章。`:'參加一次活動，或錯過時「補上陪伴」，就蓋一個章。集滿十種，你就是這座城市最好的陪伴。'}
-$('acts').addEventListener('click',e=>{const m=e.target.closest('[data-mk]');if(m){openMk=openMk===m.dataset.mk?null:m.dataset.mk;renderActs();return}
+$('acts').addEventListener('click',e=>{const sv=e.target.closest('[data-see]');if(sv){seeAct(sv.dataset.see);return}const m=e.target.closest('[data-mk]');if(m){openMk=openMk===m.dataset.mk?null:m.dataset.mk;renderActs();return}
   const b=e.target.closest('[data-act]');if(!b||b.tagName!=='BUTTON')return;const k=b.dataset.act,key=jKey(k);
   if(joined[key]){delete joined[key];pass[k]=Math.max(0,(pass[k]||1)-1)}else{joined[key]=1;pass[k]=(pass[k]||0)+1}
   store.set('cv.join',joined);store.set('cv.pass',pass);renderActs();renderPass();if(joined[key])popStamp(k)});
 $('acts').addEventListener('submit',e=>{const f=e.target.closest('[data-mkf]');if(!f)return;e.preventDefault();const k=f.dataset.mkf,M=MAKEUP[k],t=$('mk-'+k).value.trim();
   if(!t&&!M.opt){$('mkmsg-'+k).textContent='寫一句就好，再送出。';return}
   joined[jKey(k)]={mk:1,t};pass[k]=(pass[k]||0)+1;openMk=null;store.set('cv.join',joined);store.set('cv.pass',pass);renderActs();renderPass();popStamp(k)});
+function actRecords(k){return Object.keys(joined).filter(x=>x.endsWith(':'+k)).sort().reverse().map(x=>({d:x.slice(0,10),v:joined[x]}))}
+let acLast=null,acK=null;
+function openAct(k){const a=ACTS[k],n=pass[k]||0,recs=actRecords(k);acK=k;const ac=$('acard');ac.style.setProperty('--qc',a.c);
+  $('ac-meta').textContent=`陪伴護照・${n?`蓋了 ${n} 次`:'還沒蓋章'}`;$('ac-theme').innerHTML=`<span class="ac-g">${a.g}</span> <b>${a.name}</b>`;
+  $('ac-scene').querySelector('canvas').dataset.act=k;$('ac-cap').textContent=`${fmtT(a.from)}–${fmtT(a.to)}・${a.place}`;$('ac-desc').textContent=`${a.desc}（${a.host}）`;
+  const days=WEEK_ACTS.map((l,i)=>l.includes(k)?'日一二三四五六'[i]:'').filter(Boolean).join('、');
+  $('ac-recs').innerHTML=`<p class="ac-when">每週${days.length>=13?'每天':days}舉行</p>`+(recs.length?`<ol>${recs.map(r=>`<li><span class="ac-d">${r.d.replace(/-/g,'．')}</span><span class="ac-k ${typeof r.v==='object'?'mk':''}">${typeof r.v==='object'?'補上陪伴':'參加'}</span>${typeof r.v==='object'&&r.v.t?`<span class="ac-t">「${escT(r.v.t)}」</span>`:''}</li>`).join('')}</ol>`
+    :`<p class="ac-none">${n?'這些章是從備份載入的，沒有詳細紀錄。':'還沒有這個章。參加一次，或錯過時補上陪伴，就會蓋在這裡。'}</p>`);
+  collectActScenes();acLast=document.activeElement;ac.hidden=false;document.documentElement.style.overflow='hidden';setTimeout(()=>{try{$('ac-close').focus({preventScroll:true})}catch(e){}},50)}
+function closeAct(){const ac=$('acard');if(ac.hidden)return;ac.hidden=true;document.documentElement.style.overflow='';if(acLast&&acLast.focus)acLast.focus({preventScroll:true})}
+$('ac-x').addEventListener('click',closeAct);$('ac-close').addEventListener('click',closeAct);$('acard').addEventListener('click',e=>{if(e.target===$('acard'))closeAct()});
+$('ac-go').addEventListener('click',()=>{closeAct();$('gov').scrollIntoView({behavior:'smooth',block:'start'})});
+$('ac-see').addEventListener('click',()=>{const k=acK;closeAct();seeAct(k)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAct()});
+$('passport').addEventListener('click',e=>{const b=e.target.closest('[data-stamp]');if(b)openAct(b.dataset.stamp)});
 function popStamp(k){const st=document.querySelector(`.stampx[title^="${ACTS[k].name}"]`);if(st){st.classList.remove('pop');void st.offsetWidth;st.classList.add('pop')}}
 renderActs();renderPass();setInterval(()=>{if(!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#acts form')))renderActs()},60000);renderActs();renderPass();setInterval(renderActs,60000);
 const POLICY=[
@@ -1409,10 +1457,10 @@ function hit(wx,wy){let best=-1,bd=1e9;LM.forEach((l,i)=>{const d=Math.abs(wx-l.
 cv.addEventListener('pointerdown',e=>{down={x:e.clientX,cam:camX,moved:false};camTarget=null});
 addEventListener('pointermove',e=>{
   if(down){const dx=e.clientX-down.x;if(Math.abs(dx)>6)down.moved=true;if(down.moved&&e.pointerType!=='touch'){camX=down.cam-dx/scale;clampCam();autoPause=8}}
-  if(e.target===cv){const[wx,wy]=toWorld(e);resHov=CALM?-1:resHit(wx,wy);hover=CALM||resHov>=0?-1:hit(wx,wy);starHov=CALM||resHov>=0?null:starHit(wx,wy);cv.classList.toggle('hot',hover>=0||!!starHov||resHov>=0)}else if(hover>=0){hover=-1;cv.classList.remove('hot')}
+  if(e.target===cv){const[wx,wy]=toWorld(e);resHov=CALM?-1:resHit(wx,wy);const akh=CALM?null:actHit(wx,wy);if(akh&&resHov<0){cv.classList.add('hot');hover=-1;starHov=null;return}hover=CALM||resHov>=0?-1:hit(wx,wy);starHov=CALM||resHov>=0?null:starHit(wx,wy);cv.classList.toggle('hot',hover>=0||!!starHov||resHov>=0)}else if(hover>=0){hover=-1;cv.classList.remove('hot')}
 });
 addEventListener('pointercancel',()=>{down=null});
-addEventListener('pointerup',e=>{if(!down)return;const d=down;down=null;if(!d.moved&&e.target===cv&&!CALM){const[wx,wy]=toWorld(e);const ri=resHit(wx,wy);if(ri>=0){openRes(ri);return}const st=starHit(wx,wy);if(st){openStar(st);return}const h=hit(wx,wy);if(h>=0){goTo(h,false)}}});
+addEventListener('pointerup',e=>{if(!down)return;const d=down;down=null;if(!d.moved&&e.target===cv&&!CALM){const[wx,wy]=toWorld(e);const ri=resHit(wx,wy);if(ri>=0){openRes(ri);return}const ak=actHit(wx,wy);if(ak){openAct(ak);return}const st=starHit(wx,wy);if(st){openStar(st);return}const h=hit(wx,wy);if(h>=0){goTo(h,false)}}});
 /* 手機：水平滑動用 touch 事件，保留垂直捲動 */
 let tStart=null;
 cv.addEventListener('touchstart',e=>{const t=e.touches[0];tStart={x:t.clientX,y:t.clientY,cam:camX,lock:null}},{passive:true});
@@ -1423,7 +1471,7 @@ cv.addEventListener('touchend',()=>{tStart=null});
 const clockEl=$('clock');
 function fmtH(h){const m=Math.floor(h*60)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)}
 clockEl.addEventListener('input',()=>{clockOverride=+clockEl.value});
-$('clock-now').addEventListener('click',()=>{clockOverride=null});
+$('clock-now').addEventListener('click',()=>{clockOverride=null;PREVIEW=null});
 
 /* ───── 繪製 ───── */
 function drawSky(h){
@@ -1821,9 +1869,17 @@ function drawScenes(now){if(now-sceneLast<((RM||LITE)?1000:33))return;sceneLast=
 
 /* ═════════ 市府活動（畫面） ═════════ */
 let ACT_H=12,chipKey=null;
-function actOn(k){return ACT_TODAY.includes(k)&&ACT_H>=ACTS[k].from&&ACT_H<ACTS[k].to}
-function actChip(){const on=ACT_TODAY.filter(actOn);const key=CALM?'':on.join(',');if(key===chipKey)return;chipKey=key;const el=$('act-chip');
-  if(!key){el.hidden=true;return}el.innerHTML=`<i aria-hidden="true"></i>市府活動進行中：${on.map(k=>ACTS[k].name).join('、')}`;el.hidden=false}
+let PREVIEW=null;
+function actOn(k){return (ACT_TODAY.includes(k)||PREVIEW===k)&&ACT_H>=ACTS[k].from&&ACT_H<ACTS[k].to}
+const ACT_LOC={walk:{x:()=>fuPos().x,hw:90,y0:G-60,y1:G+30},call:{x:1390,hw:110,y0:G-170,y1:G},picnic:{x:1168,hw:110,y0:G-40,y1:G+30},meal:{x:1350,hw:80,y0:G-50,y1:G+30},tea:{x:680,hw:50,y0:G-60,y1:G+4},
+  kids:{x:265,hw:70,y0:G-90,y1:G+30},friends:{x:430,hw:80,y0:G-50,y1:G+30},match:{x:300,hw:90,y0:G-10,y1:W0+150},movie:{x:300,hw:90,y0:G-10,y1:W0+150},run:{x:()=>camX+viewW/2,hw:9999,y0:G-10,y1:G+30}};
+const locX=k=>{const v=ACT_LOC[k].x;return typeof v==='function'?v():v};
+function actHit(wx,wy){for(const k of Object.keys(ACTS)){if(!actOn(k))continue;const L=ACT_LOC[k];if(Math.abs(wx-locX(k))<L.hw&&wy>L.y0&&wy<L.y1)return k}return null}
+function seeAct(k){const a=ACTS[k];PREVIEW=k;clockOverride=k==='walk'?7:(a.from+a.to)/2;clockEl.value=clockOverride;chipKey=null;
+  document.querySelector('.stage').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
+  setTimeout(()=>{const x=locX(k),[lo,hi]=camBounds();camTarget=clamp(x-viewW/2,lo,hi);compHL={x,until:performance.now()+7000}},k==='walk'?120:0)}
+function actChip(){if(PREVIEW&&clockOverride==null)PREVIEW=null;const on=Object.keys(ACTS).filter(actOn);const key=CALM?'':(PREVIEW?'P':'')+on.join(',');if(key===chipKey)return;chipKey=key;const el=$('act-chip');
+  if(!key||!on.length){el.hidden=true;return}el.innerHTML=PREVIEW?`<i aria-hidden="true"></i>預覽：${on.map(k=>ACTS[k].name).join('、')}・點活動看小劇場，按「回到現在」結束`:`<i aria-hidden="true"></i>市府活動進行中：${on.map(k=>ACTS[k].name).join('、')}`;el.hidden=false}
 $('act-chip').addEventListener('click',()=>$('gov').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}));
 function seated(x,y,col,s=.8,face=0){ctx.fillStyle=col;RR(x-3*s,y-12*s,6*s,9*s,2.5*s);ctx.fill();ctx.fillStyle=sh('#EFD2B8',.45);C(x+face,y-15*s,3.2*s);ctx.fill()}
 function longTable(x,lan){if(lan||N>.3){const p0=[x-74,G-30],p1=[x+74,G-30];ctx.strokeStyle=sh('#3A3F58',.2,.6);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(...p0);ctx.quadraticCurveTo(x,G-16,...p1);ctx.stroke();
@@ -1837,6 +1893,11 @@ function drawActsFront(){
   if(actOn('friends'))longTable(430,true);
   if(actOn('kids'))for(let k=0;k<5;k++)person(232+k*16+Math.sin(T*1.6+k)*5,G+18,sh(PAL[k%6],.3),T*6+k,true,.68);
   if(actOn('run'))for(let k=0;k<7;k++){const x=((T*68+k*58)%(WW+200))-100;person(x,G+20,sh(PAL[k%6],.3),T*15+k,true,1,1.3);if(N>.2)glow(x+2,G+2,16,[255,250,220],.55*N)}
+  if(actOn('tea')){const x=680;if(N>.1)glow(x,G-14,50,WARM,.5*N);ctx.fillStyle=sh('#8A6A52',.4);ctx.fillRect(x-14,G-12,28,3);ctx.fillRect(x-1.5,G-9,3,9);seated(x-20,G,sh('#E87FAE',.3),.8,1);seated(x+20,G,sh('#4E9FE0',.3),.8,-1);
+    for(const dx of [-6,6]){ctx.fillStyle='#FFF8E8';ctx.fillRect(x+dx-2,G-16,4,4);const ph=(T*.5+dx)%1;ctx.fillStyle=`rgba(255,255,255,${.5*(1-((T*.5+dx*.1)%1))})`;C(x+dx,G-20-((T*.5+dx*.1)%1)*10,1.6);ctx.fill()}}
+  if(actOn('call')){const a={x:1320,y:G-100},b={x:1478,y:G-84},cxp=1400,cyp=G-150;ctx.strokeStyle='rgba(255,226,170,.5)';ctx.lineWidth=1.2;ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo(cxp,cyp,b.x,b.y);ctx.stroke();ctx.setLineDash([]);
+    for(const p of [a,b])glow(p.x,p.y,22,WARM,.6);const u=(T*.3)%1,bk=Math.floor(T*.3)%2,uu=bk?1-u:u,hx=(1-uu)**2*a.x+2*(1-uu)*uu*cxp+uu*uu*b.x,hy=(1-uu)**2*a.y+2*(1-uu)*uu*cyp+uu*uu*b.y;
+    ctx.fillStyle='#FF6A6A';ctx.font='14px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('♥',hx,hy);glow(hx,hy,14,[255,120,120],.5)}
   if(actOn('picnic'))for(const [bx,c] of [[1088,'#E5553F'],[1168,'#4E9FE0'],[1250,'#F2B33D']]){ctx.fillStyle=sh(c,.4,.85);ctx.beginPath();ctx.moveTo(bx-20,G+20);ctx.lineTo(bx+20,G+20);ctx.lineTo(bx+16,G+12);ctx.lineTo(bx-16,G+12);ctx.fill();ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(bx-6,G+12,4,8);ctx.fillRect(bx+4,G+12,4,8);seated(bx-8,G+16,sh(PAL[(bx/10|0)%6],.3),.8,1);seated(bx+8,G+16,sh(PAL[((bx/10|0)+2)%6],.3),.8,-1)}
   if(actOn('match')||actOn('movie'))for(let k=0;k<16;k++){const x=226+k*10+(k%2)*3,y=G+22+(k%2)*3,cheer=actOn('match')&&Math.sin(T*1.3)>.92?Math.abs(Math.sin(T*9+k))*4:0;seated(x,y-cheer,sh(PAL[k%6],.3),.8,0)}}
 function drawActsWater(){if(!(actOn('match')||actOn('movie')))return;const x=300,y=W0+22,w=156,hh=86;
@@ -2009,7 +2070,7 @@ function calmTick(){if(!CALM||!calm||!calm.started||calm.done)return;const now=p
 document.querySelectorAll('.calm-open').forEach(b=>b.addEventListener('click',enterCalm));
 $('calm-x').addEventListener('click',exitCalm);$('calm-back').addEventListener('click',exitCalm);
 $('calm-pick').addEventListener('click',e=>{const b=e.target.closest('[data-min]');if(b)startCalm(+b.dataset.min)});
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('rcard').hidden){closeRes();return}if(!$('scard').hidden){closeStar();return}if(CALM)exitCalm()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('acard').hidden)return;if(!$('rcard').hidden){closeRes();return}if(!$('scard').hidden){closeStar();return}if(CALM)exitCalm()}});
 
 resize();
 {const[a,b]=camBounds();camX=clamp(LM[FEATURED].cx-viewW/2,a,b)}
