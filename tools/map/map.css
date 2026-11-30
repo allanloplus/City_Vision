@@ -1,22 +1,97 @@
-/* ═════════ 街道地圖版（小小城市模型）的樣式：接在 index.html 的樣式後面 ═════════ */
-:root{--f-display:"Huninn","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
-:root:not([data-theme=dark]){--bg:#EAF0F7}
-.mast h1{font-weight:400}
-.h1-sub{display:inline-block;margin-left:12px;font-size:.42em;letter-spacing:.2em;vertical-align:.45em;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 12px;background:var(--surface)}
-.stage{background:linear-gradient(180deg,#CFE6F5,#FBE3D3)}
+/* ═════════ 街道地圖版：全螢幕城市地圖（接在 index.html 的樣式後面） ═════════ */
+:root{--f-display:"Huninn","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;--glass:rgba(255,255,255,.92);--glass-ink:#26304D}
+@media (prefers-color-scheme:dark){:root{--glass:rgba(20,27,52,.9);--glass-ink:#E8ECF7}}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:#DDE6CF}
+footer,#nav{display:none!important}
+/* 城市地圖：整個畫面 */
+.stage{position:fixed;inset:0;z-index:1;background:#DDE6CF;overflow:hidden}
 #city-base{position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 0;will-change:transform}
-#city{position:relative;z-index:1;background:transparent}
-.stage>*:not(#city-base):not(#city){z-index:2}
-@keyframes sqin2{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@media (min-width:761px){
-  .sq{left:max(16px,env(safe-area-inset-left,0px));transform:none;bottom:64px;width:min(420px,34%);text-align:left;animation:sqin2 2.4s ease both;background:rgba(14,20,44,.58);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:14px 18px 12px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-shadow:none;box-shadow:0 10px 30px rgba(20,30,60,.2)}
-  .sq::before{display:none}
-  .sq blockquote{font-size:clamp(16px,1.5vw,20px)}
-  .sq figcaption{justify-content:flex-start}
-  .hint{left:auto;right:max(12px,env(safe-area-inset-right,0px));bottom:62px;max-width:min(340px,40%);text-align:right}
-  .toast{left:auto;right:max(12px,env(safe-area-inset-right,0px));top:64px;bottom:auto}
+#city{position:absolute;left:0;top:0;width:100%;height:100%!important;z-index:1;background:transparent;touch-action:none;cursor:grab;outline:none}
+#city:active{cursor:grabbing}
+#city.hot{cursor:pointer}
+.stage>*:not(#city-base):not(#city){z-index:3}
+/* 報頭：左上角的小卡片 */
+.mast{position:fixed;z-index:20;top:max(12px,env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));padding:0;pointer-events:none;max-width:min(440px,calc(100% - 24px))}
+.mast .wrap{display:block;padding:12px 16px 12px;margin:0;max-width:none;background:var(--glass);color:var(--glass-ink);border-radius:18px;box-shadow:0 8px 26px rgba(30,40,70,.18);pointer-events:auto;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.mast h1{font-weight:400;font-size:clamp(20px,2.2vw,26px);letter-spacing:.06em;line-height:1.2;color:var(--glass-ink)}
+.h1-sub{display:inline-block;margin-left:8px;font-size:.5em;letter-spacing:.16em;vertical-align:.3em;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 10px}
+.mast .six{font-size:13px;margin-top:6px;gap:2px 10px}
+.mast .meta{text-align:left;font-size:12px;margin-top:6px;line-height:1.6}
+.mast .ver-link{margin:8px 8px 0 0}
+.menu-btn{display:inline-flex;align-items:center;gap:6px;margin-top:8px;border:0;background:#26304D;color:#fff;border-radius:999px;padding:5px 14px;font-family:var(--f-display);font-size:14px;letter-spacing:.08em}
+.menu-btn span{font-size:15px}
+.calm-open.calm-top{display:none!important}
+/* 右上：在河邊坐一下；右側：縮放 */
+#calm-open{position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));margin:0;display:inline-flex;font-size:14px;padding:8px 18px 8px 14px}
+.zoom-ctl{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}
+.zoom-ctl button{width:44px;height:44px;border-radius:14px;border:0;background:var(--glass);color:var(--glass-ink);font-size:22px;line-height:1;box-shadow:0 6px 18px rgba(30,40,70,.18)}
+.zoom-ctl .z-all{font-family:var(--f-display);font-size:13px;letter-spacing:.04em}
+/* 下方：時光與聲音、陪伴地圖 */
+.clock{left:50%;right:auto;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom,0px));max-width:calc(100% - 24px);flex-wrap:wrap;justify-content:center}
+.hint{left:max(12px,env(safe-area-inset-left,0px));right:auto;bottom:max(70px,calc(env(safe-area-inset-bottom,0px) + 70px));max-width:min(300px,40%);text-align:left}
+.act-chip{top:auto;bottom:max(70px,calc(env(safe-area-inset-bottom,0px) + 70px));left:auto;right:max(70px,env(safe-area-inset-right,0px))}
+.toast{left:50%;transform:translateX(-50%);top:max(14px,env(safe-area-inset-top,0px));bottom:auto;animation:none}
+.map-legend{top:auto;bottom:max(120px,calc(env(safe-area-inset-bottom,0px) + 120px))}
+.foc-chip{position:absolute;left:50%;transform:translateX(-50%);top:max(70px,calc(env(safe-area-inset-top,0px) + 64px));display:flex;align-items:center;gap:10px;background:rgba(14,20,44,.78);color:#FFF3DC;border-radius:999px;padding:6px 6px 6px 14px;font-size:13px;max-width:calc(100% - 24px);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.foc-chip i{width:8px;height:8px;border-radius:50%;background:#FFD38A;box-shadow:0 0 8px 2px rgba(255,211,138,.7);flex:none}
+.foc-chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foc-chip button{border:1px solid rgba(255,243,220,.4);background:transparent;color:#FFF3DC;border-radius:999px;padding:2px 12px;font-size:12px;flex:none}
+.sq-night.map-night{position:absolute;left:50%;transform:translateX(-50%);top:max(118px,calc(env(safe-area-inset-top,0px) + 112px));text-align:center;background:rgba(10,14,32,.62);border-radius:16px;padding:10px 18px;max-width:calc(100% - 32px);margin:0}
+/* 面板：電腦在右側，手機從下方滑出 */
+main#panel{position:fixed;z-index:30;top:0;right:0;bottom:0;width:min(480px,100%);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);box-shadow:-18px 0 50px rgba(20,30,60,.22);transform:translateX(105%);visibility:hidden;transition:transform .35s ease,visibility 0s linear .35s;padding-bottom:env(safe-area-inset-bottom,0px)}
+body.panel-open main#panel{transform:none;visibility:visible;transition:transform .35s ease}
+.panel-h{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.panel-grip{display:none}
+.panel-t{margin:0;flex:1;font-family:var(--f-display);font-size:17px;letter-spacing:.12em}
+.panel-x{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 14px;font-size:13px}
+main#panel .wrap{padding-top:4px;padding-bottom:40px}
+main#panel .season,main#panel .lead,main#panel .grid,main#panel .grid.res-grid,main#panel .gov-grid,main#panel .mail-wrap,main#panel .lower{grid-template-columns:minmax(0,1fr)!important}
+main#panel .passport{grid-template-columns:repeat(4,minmax(0,1fr))}
+main#panel .se-body{border-left:0;padding-left:0}
+main#panel section{padding-block:12px 0}
+/* 今日名言（原本在河面上，改放進面板） */
+.sq.sq-panel{position:static!important;transform:none!important;width:auto!important;animation:none!important;margin:14px 0 0;background:#141B36;color:#F6F0E3;border-radius:18px;padding:20px 20px 16px;text-align:left;text-shadow:none}
+.sq.sq-panel::before{display:none}
+.sq.sq-panel figcaption{justify-content:flex-start}
+/* 城市指南 */
+.city-menu h3{font-size:15px;letter-spacing:.12em;margin:18px 0 8px}
+.cm-meta{font-size:13px;color:var(--muted);line-height:1.8;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:8px}
+.cm-meta b{color:var(--ink)}
+.cm-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cm-row button,.cm-list button{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px 6px 8px;font-family:var(--f-display);font-size:14px}
+.cm-row button i{width:12px;height:12px;border-radius:50%}
+.cm-row button small{color:var(--muted);font-size:11px}
+.cm-list{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.cm-list button{border-radius:12px;justify-content:flex-start;text-align:left}
+.cm-list b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;color:#fff;font-weight:400;font-size:12px;flex:none}
+.cm-tip{font-size:13px;color:var(--muted);margin-top:16px}
+/* 在河邊坐一下 */
+html.calm-lock .mast,html.calm-lock main#panel,.stage.calm .zoom-ctl,.stage.calm .foc-chip,.stage.calm .sq-night{display:none!important}
+.stage.calm::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse 70% 45% at 50% 88%,rgba(8,12,34,.62),rgba(8,12,34,0) 70%)}
+.stage.calm .calm-ui{z-index:4}
+/* 手機 */
+@media (max-width:860px){
+  main#panel{top:auto;left:0;width:100%;height:min(84dvh,84vh);border-radius:20px 20px 0 0;transform:translateY(105%);box-shadow:0 -14px 40px rgba(20,30,60,.25)}
+  .panel-grip{display:block;position:absolute;left:50%;top:5px;width:38px;height:4px;margin-left:-19px;border-radius:4px;background:var(--line)}
+  .mast{max-width:calc(100% - 24px)}
+  .mast .wrap{padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+  .mast .wrap>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+  .mast h1{font-size:18px}
+  .mast .six,.mast .meta,.mast .ver-link{display:none!important}
+  .menu-btn{margin-top:0;padding:4px 12px;font-size:13px}
+  #calm-open{top:auto;bottom:max(96px,calc(env(safe-area-inset-bottom,0px) + 96px));right:max(12px,env(safe-area-inset-right,0px));font-size:13px;padding:7px 14px 7px 12px}
+  .zoom-ctl{top:auto;transform:none;bottom:max(146px,calc(env(safe-area-inset-bottom,0px) + 146px));right:max(12px,env(safe-area-inset-right,0px))}
+  .zoom-ctl button{width:40px;height:40px}
+  .clock{position:absolute;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));transform:none;width:auto;max-width:none;margin:0;bottom:max(10px,env(safe-area-inset-bottom,0px));border-radius:16px;padding:6px 10px;gap:6px 8px;font-size:12px}
+  .clock input{flex:1 1 140px;width:auto}
+  .clock button{padding:2px 10px;font-size:12px}
+  .h1-sub{display:none}
+  .act-chip{left:max(12px,env(safe-area-inset-left,0px));right:auto;bottom:max(96px,calc(env(safe-area-inset-bottom,0px) + 96px));max-width:calc(100% - 180px)}
+  .foc-chip{top:max(62px,calc(env(safe-area-inset-top,0px) + 58px))}
+  .toast{top:max(106px,calc(env(safe-area-inset-top,0px) + 102px));width:calc(100% - 24px);max-width:none}
+  .sq-night.map-night{top:max(170px,calc(env(safe-area-inset-top,0px) + 166px))}
+  .map-legend{bottom:max(140px,calc(env(safe-area-inset-bottom,0px) + 140px));max-width:calc(100% - 80px)}
 }
-@media (prefers-reduced-motion:reduce){.sq{animation:none}}
-/* 在河邊坐一下：讓呼吸的光在白天也看得清楚 */
-.stage.calm::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 70% 45% at 50% 88%,rgba(8,12,34,.62),rgba(8,12,34,0) 70%)}
-.stage.calm .calm-ui{z-index:3}
+@media (prefers-reduced-motion:reduce){main#panel{transition:none!important}}
+.stage.calm #calm-open{display:none!important}
