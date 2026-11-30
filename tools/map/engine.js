@@ -186,6 +186,8 @@ function drawBase(){const c=bctx,z=bcam.z;c.setTransform(1,0,0,1,0,0);
     list.sort((a,b)=>a.d-b.d);for(const e of list){if(e.it)e.it.fn(c);else drawLot(c,e.L,low)}
   }catch(e){if(!drawBase.w){drawBase.w=1;console.error(e)}}}
 function placeBase(){const k=cam.z/bcam.z,tx=(bcam.x-cam.x)*cam.z+cssW/2-k*BW/2,ty=(bcam.y-cam.y)*cam.z+cssH/2-k*BH/2;const tf=`translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${k.toFixed(4)})`;if(tf!==lastTf){lastTf=tf;baseCv.style.transform=tf}}
+/* 舞台不可捲動（底圖比畫面大，焦點移動時瀏覽器可能把 overflow:hidden 的舞台捲開，點擊位置就會偏掉） */
+stage.addEventListener('scroll',()=>{if(stage.scrollLeft||stage.scrollTop){stage.scrollLeft=0;stage.scrollTop=0}},{passive:true});
 function syncBase(now){const key=Math.round(N*40)+'|'+Math.round(LATE*8)+'|'+BW+'x'+BH;const k=cam.z/bcam.z;
   const hw=BW/2/bcam.z,hh=BH/2/bcam.z,vw=cssW/2/cam.z,vh=cssH/2/cam.z,out=cam.x-vw<bcam.x-hw-1||cam.x+vw>bcam.x+hw+1||cam.y-vh<bcam.y-hh-1||cam.y+vh>bcam.y+hh+1;
   const idle=!gesture&&!camAnim&&now-gestureEnd>140;
@@ -464,7 +466,7 @@ const menu=document.createElement('section');menu.className='city-menu';menu.dat
 function renderMenu(){menu.innerHTML=`<div class="cm-meta">${$('meta').innerHTML}</div>
   <h3>六個街區</h3><div class="cm-row">${VALUES.map((v,i)=>`<button type="button" data-go="${i}"><i style="background:${v.color}"></i>${v.name}<small>${SHORT[v.k]}</small></button>`).join('')}</div>
   <h3>城市裡的地方</h3><div class="cm-list">${POIS.map((o,i)=>`<button type="button" data-poi="${i}"><b style="background:${o.c}">${o.g}</b>${o.name}</button>`).join('')}</div>
-  <h3>地圖</h3><div class="cm-row"><button type="button" data-act="all">全覽整座城市</button><button type="button" data-act="calm">在河邊坐一下</button><a class="ver-link" href="index.html">切換到天際線城市 →</a><a class="ver-link" href="birthday.html">🎂 生日陪伴：做一張賀卡</a></div>
+  <h3>地圖</h3><div class="cm-row"><button type="button" data-act="all">全覽整座城市</button><button type="button" data-act="calm">在河邊坐一下</button><a class="ver-link" href="index.html">切換到天際線城市 →</a><a class="ver-link" href="guide.html">切換到手繪夜光地圖 →</a><a class="ver-link" href="birthday.html">🎂 生日陪伴：做一張賀卡</a></div>
   <p class="cm-tip">拖曳可以移動地圖，滾輪或兩指可以縮放。點街區、建築與地圖上的圓形地標，會打開故事和小劇場。</p>`}
 menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go){goTo(+b.dataset.go)}else if(b.dataset.poi){poiGo(+b.dataset.poi)}else if(b.dataset.act==='all'){closePanel();overview()}else if(b.dataset.act==='calm'){closePanel();enterCalm()}});
 function openPanel(id){const p=PANELS[id];if(!p)return;if(id==='menu')renderMenu();Object.values(PANELS).forEach(([,el])=>{el.hidden=el!==p[1]});$('panel-t').textContent=p[0];PANEL=id;

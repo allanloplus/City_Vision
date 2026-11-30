@@ -605,7 +605,7 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
     <div>
       <h1>Allan's 城市烏托邦</h1>
       <div class="six" id="six"></div>
-      <a class="ver-link" id="ver-link" href="map.html" hidden>切換到街道地圖 →</a>
+      <a class="ver-link" id="ver-link" href="map.html" hidden>切換到街道地圖 →</a> <a class="ver-link" id="ver-link2" href="guide.html" hidden>切換到手繪夜光地圖 →</a>
       <a class="ver-link bday-link" href="birthday.html">🎂 生日陪伴：做一張賀卡</a>
     </div>
     <div class="meta" id="meta"></div>
@@ -1038,8 +1038,8 @@ let moved=store.get('cv.moved',{});if(typeof moved!=='object'||!moved)moved={};
 const movedKey=vi=>TODAY+':'+vi;
 const movedTotal=vi=>Object.keys(moved).filter(k=>k.endsWith(':'+vi)).length;
 
-/* ───────── 版本切換：街道地圖上線後才顯示 ───────── */
-try{fetch('map.html',{method:'HEAD',cache:'no-store'}).then(r=>{if(r.ok)$('ver-link').hidden=false}).catch(()=>{})}catch(e){}
+/* ───────── 版本切換：街道地圖、手繪夜光地圖上線後才顯示 ───────── */
+try{[['map.html','ver-link'],['guide.html','ver-link2']].forEach(([u,id])=>fetch(u,{method:'HEAD',cache:'no-store'}).then(r=>{if(r.ok)$(id).hidden=false}).catch(()=>{}))}catch(e){}
 
 /* ───────── 報頭 ───────── */
 $('six').innerHTML=VALUES.map(v=>`<span><i style="background:${v.color}"></i>${v.name}</span>`).join('');
