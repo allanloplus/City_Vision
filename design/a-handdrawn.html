@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>設計稿 A・手繪導覽地圖</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --f-hand:"LXGW WenKai TC","Kaiti TC","BiauKai",serif;
+  --f-display:"Noto Serif TC","Songti TC",serif;
+  --f-ui:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+  --page:#EFE6D6; --paper:#FBF3E4; --paper-2:#F4E8D2; --ink:#4A3A2E; --ink-soft:#8A7462; --road:#FFFDF7;
+  --water:#A9D2DF; --water-2:#CFE7EE; --roof:#D98B6A; --house:#FFF8EC; --grass:#CFE1B4;
+  --win:transparent; --glow:0; --card:#FFFDF8; --line:#E5D6C1; --accent:#B9481C;
+}
+:root[data-mode=night]{
+  --page:#141A2E; --paper:#1F2742; --paper-2:#26304F; --ink:#EADFC8; --ink-soft:#A7A2B8; --road:#2D3758;
+  --water:#30477A; --water-2:#4A68A3; --roof:#5A4A63; --house:#3A3A5C; --grass:#2A3A4A;
+  --win:#FFD58A; --glow:1; --card:#232B47; --line:#36406A; --accent:#F2A365;
+}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:var(--page);color:var(--ink);font-family:var(--f-ui);line-height:1.65;transition:background .6s}
+a{color:inherit}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px max(16px,env(safe-area-inset-left)) 6px;max-width:1240px;margin:0 auto}
+.top h1{margin:0;font-family:var(--f-hand);font-weight:700;font-size:clamp(22px,3vw,30px);letter-spacing:.08em}
+.top small{display:block;font-family:var(--f-ui);font-size:12px;color:var(--ink-soft);letter-spacing:.1em}
+.tog{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
+.tog button{border:0;background:transparent;color:var(--ink);font-family:var(--f-hand);font-size:15px;padding:6px 16px;cursor:pointer}
+.tog button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+.mapbox{position:relative;border-radius:6px;background:var(--paper);box-shadow:0 1px 0 var(--line),0 18px 40px rgba(60,40,20,.18);padding:10px;transition:background .6s}
+.mapbox::before{content:"";position:absolute;inset:6px;border:1.5px dashed var(--ink-soft);border-radius:4px;opacity:.45;pointer-events:none}
+.pan{overflow:hidden}
+svg.map{display:block;width:100%;height:auto}
+.chips{display:none}
+.side{display:flex;flex-direction:column;gap:16px}
+.post{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:18px 20px 16px;position:relative;box-shadow:0 10px 26px rgba(60,40,20,.12);
+  background-image:repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px);background-position:0 58px}
+.post h2{margin:0 0 8px;font-family:var(--f-hand);font-size:15px;letter-spacing:.2em;color:var(--ink-soft)}
+.post p{margin:0;font-family:var(--f-hand);font-size:18px;line-height:32px}
+.post .sig{display:block;text-align:right;font-size:14px;color:var(--ink-soft)}
+.stamp{position:absolute;top:12px;right:14px;width:46px;height:54px;border:2px dotted #F0883A;background:#FFF0DF;display:grid;place-items:center;font-family:var(--f-display);font-weight:900;color:#F0883A;font-size:18px;transform:rotate(4deg)}
+:root[data-mode=night] .stamp{background:#3A2E2A}
+.quote{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 18px;font-family:var(--f-hand);font-size:17px}
+.quote small{display:block;font-family:var(--f-ui);font-size:12px;color:var(--ink-soft);margin-top:4px}
+.spec{max-width:1240px;margin:0 auto;padding:0 16px 60px}
+.spec h2{font-family:var(--f-hand);font-size:24px;margin:0 0 10px}
+.spec dl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px 18px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px 20px}
+.spec dt{font-family:var(--f-hand);font-weight:700;font-size:17px}
+.spec dd{margin:0;font-size:15px}
+.sw{display:inline-flex;align-items:center;gap:6px;margin:2px 10px 2px 0;font-size:13px}
+.sw i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.15);display:inline-block}
+.back{font-size:14px}
+/* 地圖內元素 */
+.lbl{font-family:var(--f-hand);fill:var(--ink)}
+.night-only{opacity:var(--glow);transition:opacity .6s}
+.day-only{opacity:calc(1 - var(--glow));transition:opacity .6s}
+.bob{animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.spin{animation:spin 26s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.beam{animation:beam 6s ease-in-out infinite;transform-box:view-box}
+@keyframes beam{0%,100%{opacity:.35}50%{opacity:.85}}
+.petal{animation:fall 5s linear infinite}
+@keyframes fall{from{transform:translate(0,-8px);opacity:0}20%{opacity:1}to{transform:translate(10px,26px);opacity:0}}
+.kite{animation:kite 4s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom center}
+@keyframes kite{50%{transform:rotate(8deg) translateY(-3px)}}
+.steam{animation:steam 3s ease-out infinite}
+@keyframes steam{from{transform:translateY(0);opacity:.8}to{transform:translateY(-12px);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.walker{display:none}}
+@media (max-width:860px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  .pan{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-radius:4px}
+  .pan::-webkit-scrollbar{display:none}
+  svg.map{width:200%}
+  .chips{display:flex;gap:6px;overflow-x:auto;padding:10px 2px 2px;scrollbar-width:none}
+  .chips button{flex:none;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:999px;padding:4px 12px;font-family:var(--f-hand);font-size:15px}
+  .chips b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+  .spec dl{grid-template-columns:minmax(0,1fr)}
+  .spec dt{margin-top:6px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>Allan's 城市烏托邦・散步地圖</h1><small>設計稿 A ・ 手繪插畫導覽地圖 ・ <a class="back" href="./">回到三種風格比較</a></small></div>
+  <div class="tog" role="group" aria-label="日夜"><button data-mode="day">白天</button><button data-mode="night">夜晚</button></div>
+</header>
+<main class="wrap">
+  <div>
+    <div class="mapbox"><div class="pan" id="pan"><svg class="map" id="map" viewBox="0 0 1000 700" role="img" aria-label="手繪風格的城市街道地圖，六個街區環繞一條河"></svg></div></div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <aside class="side">
+    <div class="post"><span class="stamp">暖</span><h2>今日城市來信・溫暖</h2><p id="story"></p><p class="sig" id="sig"></p></div>
+    <div class="quote">「<span id="q"></span>」<small id="qs"></small></div>
+  </aside>
+</main>
+<section class="spec">
+  <h2>設計說明</h2>
+  <dl>
+    <dt>風格</dt><dd>像旅遊小冊子裡的手繪城市散步地圖：米色紙張、咖啡色墨線、水彩暈染的街區色塊；地標以「立起來的小插畫」畫在平面街道上，像有人一筆一筆畫給你的地圖。</dd>
+    <dt>配色</dt><dd><span class="sw"><i style="background:#FBF3E4"></i>紙張米</span><span class="sw"><i style="background:#4A3A2E"></i>墨線咖啡</span><span class="sw"><i style="background:#A9D2DF"></i>河水淺藍</span>
+      六價值沿用原站色：<span class="sw"><i style="background:#F2B33D"></i>快樂</span><span class="sw"><i style="background:#4E9FE0"></i>自由</span><span class="sw"><i style="background:#3FB8A6"></i>真實</span><span class="sw"><i style="background:#E5553F"></i>勇氣</span><span class="sw"><i style="background:#E87FAE"></i>美好</span><span class="sw"><i style="background:#F0883A"></i>溫暖</span></dd>
+    <dt>字體</dt><dd>地圖標籤與信件：霞鶩文楷（手寫感，Google Fonts 分片載入）；大標題：思源宋體；按鈕說明：系統字體。</dd>
+    <dt>街區排法</dt><dd>一條河由西向東穿過城市，三座橋把南北配成三對：自由↔快樂、真實↔溫暖、勇氣↔美好。市政府在中央橋頭，河上漂著大螢幕。每個街區有編號圓圈與水彩色塊，像小冊子的圖例。</dd>
+    <dt>居民與活動</dt><dd>四位居民是圓形「小頭像徽章」，站在他們今天所在的位置，輕輕上下晃動；點一下就打開連載。今日陪伴活動是插在地圖上的小旗子（走／問／餐），進行中時旗子會飄。小人沿街道慢慢走，紅色虛線是「今日散步路線」，帶你到今日主題街區。</dd>
+    <dt>日夜</dt><dd>白天是米色紙張；傍晚漸漸變成「藍墨水夜版」：紙變深藍、墨線變奶油色，窗戶亮起暖黃小點、老街燈籠發光、燈塔光束轉動。深夜 11 點後進入「晚安城市」，燈一盞盞熄掉。</dd>
+    <dt>手機</dt><dd>地圖保持完整比例，可左右滑動（只在地圖框內滑，頁面本身不溢出）；下方有六個街區小膠囊，點了就把地圖捲到那一區並打開卡片。來信、名言等卡片在地圖下方依序排列。</dd>
+    <dt>效能做法</dt><dd>正式版：底圖（紙張、街道、房子）只畫一次；會動的只有小人、旗子、光束等小元件，畫面外的不畫。觸控裝置解析度上限 1.5 倍。</dd>
+  </dl>
+</section>
+<script src="common.js"></script>
+<script>
+const S=document.getElementById('map'),NS='http://www.w3.org/2000/svg';
+let html='';
+const rnd=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647})();
+html+=`<defs>
+<filter id="wob" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter>
+<filter id="wc" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="3" seed="8"/><feDisplacementMap in="SourceGraphic" scale="26"/><feGaussianBlur stdDeviation="2"/></filter>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="2"/><feColorMatrix values="0 0 0 0 .3  0 0 0 0 .22  0 0 0 0 .15  0 0 0 .07 0"/></filter>
+<filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3"/></filter>
+<radialGradient id="beamg"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".9"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></radialGradient>
+</defs>`;
+html+=`<rect width="1000" height="700" fill="var(--paper)"/>`;
+// 街區水彩色塊
+CV.districts.forEach(d=>{html+=`<ellipse cx="${d.x}" cy="${d.y+(d.y<300?10:-10)}" rx="150" ry="${d.y<300?115:110}" fill="${d.c}" opacity=".2" filter="url(#wc)"/>`});
+// 草地
+html+=`<g filter="url(#wob)" opacity=".7"><ellipse cx="830" cy="520" rx="95" ry="70" fill="var(--grass)"/><ellipse cx="170" cy="160" rx="92" ry="66" fill="var(--grass)"/><ellipse cx="170" cy="520" rx="110" ry="80" fill="var(--grass)"/></g>`;
+// 河流
+const rv=CV.smooth(CV.river);
+html+=`<g filter="url(#wob)"><path d="${rv}" stroke="var(--ink)" stroke-width="66" fill="none" stroke-linecap="round" opacity=".55"/><path d="${rv}" stroke="var(--water)" stroke-width="62" fill="none" stroke-linecap="round"/><path d="${CV.smooth(CV.river,-10)}" stroke="var(--water-2)" stroke-width="10" fill="none" opacity=".8"/></g>`;
+for(let i=0;i<18;i++){const x=30+i*55+rnd()*20,y=CV.riverY(x)+(rnd()*30-15);html+=`<path d="M${x},${y} q5,-4 10,0 t10,0" stroke="var(--paper)" stroke-width="1.6" fill="none" opacity=".8"/>`}
+// 街道
+const road=d=>`<path d="${d}" stroke="var(--ink)" stroke-width="15" fill="none" stroke-linecap="round" opacity=".75"/><path d="${d}" stroke="var(--road)" stroke-width="11" fill="none" stroke-linecap="round"/>`;
+let roads='';
+roads+=road(CV.smooth(CV.river,-62))+road(CV.smooth(CV.river,62));
+roads+=road('M20,70 Q500,52 980,72')+road('M20,650 Q500,668 980,646');
+[340,660].forEach(x=>{roads+=road(`M${x},70 L${x},${CV.riverY(x)-62}`)+road(`M${x},${CV.riverY(x)+62} L${x},655`)});
+roads+=road('M40,70 L40,650')+road('M960,72 L960,646');
+html+=`<g filter="url(#wob)">${roads}</g>`;
+// 橋
+CV.bridges.forEach(x=>{const y=CV.riverY(x);html+=`<g><rect x="${x-13}" y="${y-74}" width="26" height="148" rx="4" fill="var(--road)" stroke="var(--ink)" stroke-width="2.2"/>${[0,1,2,3,4,5].map(i=>`<line x1="${x-13}" x2="${x+13}" y1="${y-60+i*24}" y2="${y-60+i*24}" stroke="var(--ink-soft)" stroke-width="1"/>`).join('')}</g>`;
+  html+=road(`M${x},70 L${x},${y-74}`)+road(`M${x},${y+74} L${x},655`)});
+// 房子（避開地標與街道）
+const avoid=[...CV.districts.map(d=>[d.x,d.y,92]),[CV.hall.x,CV.hall.y,55]];
+let houses='',wins='';
+for(let gx=60;gx<960;gx+=34)for(let gy=90;gy<640;gy+=30){
+  const x=gx+rnd()*8,y=gy+rnd()*8;
+  if(Math.abs(y-CV.riverY(x))<88)continue;
+  if([40,170,340,500,660,830,960].some(r=>Math.abs(x-r)<22))continue;
+  if(y<92||y>628)continue;
+  if(avoid.some(([ax,ay,r])=>Math.hypot(x-ax,y-ay)<r))continue;
+  if(rnd()<.42)continue;
+  const w=16+rnd()*8,h=12+rnd()*6;
+  houses+=`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><rect x="0" y="0" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="var(--house)" stroke="var(--ink)" stroke-width="1.3"/><path d="M-2,0 L${(w/2).toFixed(1)},-7 L${(w+2).toFixed(1)},0Z" fill="var(--roof)" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/></g>`;
+  if(rnd()<.7)wins+=`<circle cx="${(x+w*.35).toFixed(1)}" cy="${(y+h*.5).toFixed(1)}" r="1.8" fill="var(--win)"/>`;
+}
+html+=houses+`<g class="night-only">${wins}<g filter="url(#glow)">${wins}</g></g>`;
+// 樹
+for(let i=0;i<70;i++){const x=50+rnd()*900,y=95+rnd()*540;if(Math.abs(y-CV.riverY(x))<80||avoid.some(([ax,ay,r])=>Math.hypot(x-ax,y-ay)<r*.9))continue;
+  html+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(4+rnd()*3).toFixed(1)}" fill="#9CBF7E" stroke="var(--ink)" stroke-width="1" opacity=".9"/>`}
+const ink='stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"';
+// 1 自由：風箏廣場
+html+=`<g><circle cx="170" cy="165" r="58" fill="var(--road)" ${ink} stroke-dasharray="5 4"/>
+${[[130,118,'#4E9FE0'],[198,104,'#F2B33D'],[226,148,'#E87FAE']].map(([x,y,c],i)=>`<path d="M170,190 Q${(170+x)/2-10},${(190+y)/2+20} ${x},${y+12}" stroke="var(--ink-soft)" fill="none" stroke-width="1"/><g class="kite" style="animation-delay:-${i}s"><path d="M${x},${y-14} L${x+10},${y} L${x},${y+12} L${x-10},${y}Z" fill="${c}" ${ink}/><path d="M${x},${y+12} q4,6 0,12 q-4,6 0,12" stroke="${c}" fill="none" stroke-width="2"/></g>`).join('')}
+<circle cx="168" cy="192" r="3.5" fill="#E5553F"/><circle cx="178" cy="196" r="3.5" fill="#4E9FE0"/></g>`;
+// 2 真實：玻璃燈塔
+html+=`<g><path class="beam night-only" d="M500,176 L380,120 L380,160Z M500,176 L620,120 L620,160Z" fill="url(#beamg)"/>
+<path class="beam day-only" d="M500,176 L410,140 L410,160Z M500,176 L590,140 L590,160Z" fill="#FFE9A8" opacity=".5"/>
+<path d="M486,258 L492,184 L508,184 L514,258Z" fill="#FFFDF7" ${ink}/><path d="M488,236 L512,236 M490,212 L510,212" stroke="#3FB8A6" stroke-width="5"/>
+<rect x="489" y="166" width="22" height="18" rx="3" fill="#BFEDE5" ${ink}/><path d="M486,166 L500,152 L514,166Z" fill="#3FB8A6" ${ink}/>
+<circle cx="500" cy="175" r="5" fill="#FFD866"/><circle class="night-only" cx="500" cy="175" r="16" fill="#FFE9A8" filter="url(#glow)"/></g>`;
+// 3 勇氣：勇氣之塔
+html+=`<g><ellipse cx="830" cy="230" rx="70" ry="16" fill="#E5553F" opacity=".15"/>
+<path d="M800,232 L806,90 L854,90 L860,232Z" fill="#FFF3EE" ${ink}/>${[0,1,2,3,4,5].map(i=>`<path d="M${806+i*1.5},${210-i*22} L${854-i*1.5},${198-i*22}" stroke="#E5553F" stroke-width="2.5"/>`).join('')}
+<path d="M830,90 L830,62" ${ink}/><path class="kite" d="M830,62 L852,68 L830,76Z" fill="#E5553F" ${ink}/>
+${[0,1,2,3].map(i=>`<rect x="${812+i*9}" y="${120+i*26}" width="7" height="9" fill="var(--win)" stroke="var(--ink)" stroke-width="1"/>`).join('')}</g>`;
+// 4 快樂：摩天輪
+html+=`<g><path d="M150,590 L170,520 L190,590" fill="none" ${ink}/><g class="spin"><circle cx="170" cy="505" r="52" fill="none" ${ink}/>
+${Array.from({length:8},(_,i)=>{const a=i*Math.PI/4,x=170+Math.cos(a)*52,y=505+Math.sin(a)*52;return`<line x1="170" y1="505" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--ink)" stroke-width="1.2"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${['#F2B33D','#E87FAE','#4E9FE0','#3FB8A6'][i%4]}" ${ink}/>`}).join('')}</g><circle cx="170" cy="505" r="6" fill="#F2B33D" ${ink}/></g>`;
+// 5 溫暖：老街巷
+html+=`<g><path d="M430,520 C470,540 520,500 570,540 S620,600 590,620" stroke="var(--ink)" stroke-width="13" fill="none" stroke-linecap="round" opacity=".7"/><path d="M430,520 C470,540 520,500 570,540 S620,600 590,620" stroke="#F6E2C6" stroke-width="9" fill="none" stroke-linecap="round"/>
+${[[420,488],[456,500],[492,478],[528,486],[560,505],[600,520],[440,555],[480,560],[520,548],[608,575],[560,600]].map(([x,y])=>`<g transform="translate(${x},${y})"><rect width="22" height="16" fill="#FFF1E0" stroke="var(--ink)" stroke-width="1.4"/><path d="M-3,0 L11,-9 L25,0Z" fill="#C8643F" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/><rect x="8" y="6" width="5" height="5" fill="var(--win)" stroke="var(--ink)" stroke-width=".8"/></g>`).join('')}
+<path d="M432,520 Q500,500 570,540" stroke="var(--ink-soft)" fill="none" stroke-width="1" stroke-dasharray="2 3"/>
+${[0,1,2,3,4,5].map(i=>{const t=i/5,x=432+138*t,y=520-40*t*(1-t)*2+20*t;return`<circle cx="${x}" cy="${y}" r="4" fill="#E5553F" ${ink} stroke-width="1"/><circle class="night-only" cx="${x}" cy="${y}" r="9" fill="#FF9A5A" filter="url(#glow)"/>`}).join('')}
+<rect x="458" y="580" width="26" height="14" rx="3" fill="#F0883A" ${ink}/><path class="steam" d="M466,576 q-3,-5 0,-9 M474,576 q3,-5 0,-9" stroke="var(--ink-soft)" fill="none" stroke-width="1.4"/></g>`;
+// 6 美好：社區花園
+html+=`<g><circle cx="830" cy="520" r="62" fill="#E7F0D6" ${ink}/><path d="M768,520 L892,520 M830,458 L830,582" stroke="#E9D9BE" stroke-width="8"/>
+${Array.from({length:26},()=>{const a=rnd()*6.28,d=20+rnd()*36;return`<circle cx="${(830+Math.cos(a)*d).toFixed(1)}" cy="${(520+Math.sin(a)*d).toFixed(1)}" r="3" fill="${['#E87FAE','#F2B33D','#FFFFFF','#E5553F'][Math.floor(rnd()*4)]}"/>`}).join('')}
+${[[790,480],[870,480],[790,562],[870,562]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="15" fill="#D98A4E" ${ink}/>`).join('')}
+${Array.from({length:8},(_,i)=>`<ellipse class="petal" style="animation-delay:-${i*.6}s" cx="${780+i*13}" cy="${500+(i%3)*18}" rx="3" ry="2" fill="#D98A4E"/>`).join('')}</g>`;
+// 市政府
+html+=`<g transform="translate(${CV.hall.x},${CV.hall.y})"><rect x="-34" y="-14" width="68" height="30" fill="#FFF8EC" ${ink}/><path d="M-40,-14 L0,-32 L40,-14Z" fill="#B9C6E0" ${ink}/>${[-24,-12,0,12,24].map(x=>`<line x1="${x}" y1="-10" x2="${x}" y2="14" stroke="var(--ink)" stroke-width="1.5"/>`).join('')}<path d="M0,-32 L0,-48" ${ink}/><path d="M0,-48 c4,-5 11,0 0,8 c-11,-8 -4,-13 0,-8" fill="#E5553F"/></g>`;
+// 河上大螢幕
+html+=`<g transform="translate(${CV.screen.x},${CV.screen.y})"><rect x="-26" y="-14" width="52" height="28" rx="2" fill="#2E3550" ${ink}/><rect x="-22" y="-10" width="44" height="20" fill="#7FA7E0" opacity=".9"/><path d="M-30,16 L30,16" stroke="var(--ink)" stroke-width="3"/></g>`;
+// 今日散步路線（往今日主題：溫暖）
+html+=`<path d="M170,230 C170,300 230,300 340,${CV.riverY(340)+62} S470,430 500,470 S470,515 450,540" stroke="#C2452D" stroke-width="2.5" fill="none" stroke-dasharray="7 6" opacity=".85"/>`;
+// 走動的小人
+const walkPaths=[CV.smooth(CV.river,62),CV.smooth(CV.river,-62),'M20,650 Q500,668 980,646','M500,70 L500,655'];
+walkPaths.forEach((p,i)=>{for(let k=0;k<2;k++)html+=`<circle class="walker" r="3.2" fill="${['#E5553F','#4E9FE0','#F2B33D','#3FB8A6'][(i+k)%4]}" stroke="var(--ink)" stroke-width="1"><animateMotion dur="${40+i*9}s" begin="-${k*20+i*3}s" repeatCount="indefinite" path="${p}"/></circle>`});
+// 今日活動小旗
+CV.acts.forEach(a=>{html+=`<g transform="translate(${a.x},${a.y})"><path d="M0,0 L0,-30" stroke="var(--ink)" stroke-width="2"/><path class="kite" d="M0,-30 L24,-24 L0,-16Z" fill="${a.c}" stroke="var(--ink)" stroke-width="1.4"/><text x="8" y="-20" font-size="10" class="lbl" fill="#fff" style="fill:#1E1A2E">${a.g}</text></g>`});
+// 居民
+CV.residents.forEach((r,i)=>{html+=`<g class="bob" style="animation-delay:-${i*.7}s"><circle cx="${r.x}" cy="${r.y}" r="13" fill="${r.c}" stroke="var(--ink)" stroke-width="2"/><text x="${r.x}" y="${r.y+5}" text-anchor="middle" font-size="14" font-weight="700" class="lbl" style="fill:#2B211A">${r.g}</text>
+<rect x="${r.x-26}" y="${r.y+16}" width="52" height="16" rx="8" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/><text x="${r.x}" y="${r.y+28}" text-anchor="middle" font-size="11" class="lbl">${r.name}</text></g>`});
+// 街區標籤
+CV.districts.forEach(d=>{const ly=d.y<300?d.y+88:d.y+82;html+=`<g><circle cx="${d.x-58}" cy="${ly-6}" r="12" fill="${d.c}" stroke="var(--ink)" stroke-width="1.6"/><text x="${d.x-58}" y="${ly-1}" text-anchor="middle" font-size="14" font-weight="700" class="lbl" style="fill:#fff">${d.n}</text>
+<text x="${d.x-40}" y="${ly+2}" font-size="24" font-weight="700" class="lbl" style="fill:${d.c};paint-order:stroke;stroke:var(--paper);stroke-width:5px">${d.name}</text><text x="${d.x+10}" y="${ly+1}" font-size="13" class="lbl" style="paint-order:stroke;stroke:var(--paper);stroke-width:4px">${d.place}</text></g>`});
+html+=`<text x="${CV.hall.x+46}" y="${CV.hall.y+4}" font-size="14" font-weight="700" class="lbl" style="paint-order:stroke;stroke:var(--paper);stroke-width:4px">市政府・陪伴</text>`;
+html+=`<text x="${CV.screen.x}" y="${CV.screen.y+32}" text-anchor="middle" font-size="11" class="lbl" style="paint-order:stroke;stroke:var(--water);stroke-width:3px">河上大螢幕</text>`;
+html+=`<text x="300" y="${CV.riverY(300)+5}" font-size="15" class="lbl" font-style="italic" style="fill:#3E6C80" letter-spacing="6">～ 城 市 之 河 ～</text>`;
+// 指北針與比例尺、標題框
+html+=`<g transform="translate(940,130)"><circle r="26" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.6"/><path d="M0,-22 L6,0 L0,22 L-6,0Z" fill="var(--ink)" opacity=".85"/><path d="M0,-22 L6,0 L-6,0Z" fill="#C2452D"/><text y="-30" text-anchor="middle" font-size="13" class="lbl">北</text></g>`;
+html+=`<g transform="translate(66,676)"><path d="M0,0 L80,0" stroke="var(--ink)" stroke-width="3"/><path d="M0,-5 L0,5 M40,-4 L40,4 M80,-5 L80,5" stroke="var(--ink)" stroke-width="1.5"/><text x="90" y="5" font-size="12" class="lbl">走路五分鐘</text></g>`;
+html+=`<g transform="translate(720,676)"><path d="M0,0 L28,0" stroke="#C2452D" stroke-width="2.5" stroke-dasharray="7 6"/><text x="34" y="4" font-size="12" class="lbl">今日散步路線</text><path d="M120,-10 L120,0" stroke="var(--ink)" stroke-width="2"/><path d="M120,-10 L134,-6 L120,-2Z" fill="#F0883A"/><text x="140" y="4" font-size="12" class="lbl">今日陪伴活動</text></g>`;
+// 夜空小星星（紙邊）
+html+=`<g class="night-only">${Array.from({length:40},()=>`<circle cx="${(rnd()*1000).toFixed(0)}" cy="${(rnd()*40+4).toFixed(0)}" r="${(rnd()*1.2+.4).toFixed(1)}" fill="#FFF3D0"/>`).join('')}</g>`;
+html+=`<rect width="1000" height="700" filter="url(#grain)" pointer-events="none"/>`;
+S.innerHTML=html;
+// 內容
+document.getElementById('story').textContent=CV.sample.story;
+document.getElementById('sig').textContent='—— '+CV.sample.sign;
+document.getElementById('q').textContent=CV.sample.quote.q;
+document.getElementById('qs').textContent=CV.sample.quote.who+'・'+CV.sample.quote.src;
+// 手機：街區膠囊
+const pan=document.getElementById('pan'),chips=document.getElementById('chips');
+CV.districts.forEach(d=>{const b=document.createElement('button');b.innerHTML=`<b style="background:${d.c}"></b>${d.name}`;b.onclick=()=>{pan.scrollTo({left:pan.scrollWidth*(d.x/1000)-pan.clientWidth/2,behavior:'smooth'})};chips.appendChild(b)});
+requestAnimationFrame(()=>{pan.scrollLeft=(pan.scrollWidth-pan.clientWidth)/2});
+CV.initToggle();
+</script>
+</body>
+</html>

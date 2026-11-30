@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>設計稿 B・等角立體街區</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=LXGW+WenKai+TC:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --f-round:"Huninn","PingFang TC","Microsoft JhengHei",sans-serif;
+  --f-story:"LXGW WenKai TC","Kaiti TC",serif;
+  --f-ui:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+  --sky1:#CFE6F5; --sky2:#FBE3D3; --ink:#33405E; --muted:#6D7896; --card:#FFFFFF; --line:#DDE3EF; --chip:#FFFFFF;
+  --dim:1; --glow:0;
+}
+:root[data-mode=night]{--sky1:#0E1430; --sky2:#2A2550; --ink:#E8ECF7; --muted:#9BA4C2; --card:#1A2140; --line:#2C3559; --chip:#222A4A; --dim:.42; --glow:1}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:linear-gradient(180deg,var(--sky1),var(--sky2) 70%);background-attachment:fixed;color:var(--ink);font-family:var(--f-ui);line-height:1.65;min-height:100vh}
+a{color:inherit}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px 16px 0;max-width:1280px;margin:0 auto}
+.top h1{margin:0;font-family:var(--f-round);font-weight:400;font-size:clamp(22px,3vw,30px);letter-spacing:.06em}
+.top small{display:block;font-size:12px;color:var(--muted);letter-spacing:.08em}
+.tog{display:inline-flex;background:var(--chip);border-radius:999px;padding:3px;box-shadow:0 4px 14px rgba(40,50,90,.15)}
+.tog button{border:0;background:transparent;color:var(--ink);font-family:var(--f-round);font-size:15px;padding:6px 16px;border-radius:999px;cursor:pointer}
+.tog button[aria-pressed=true]{background:#F2B33D;color:#2B2140}
+.stage{position:relative;max-width:1280px;margin:0 auto;padding:0 8px}
+.pan{overflow:hidden}
+svg.map{display:block;width:100%;height:auto}
+.hud{position:absolute;left:24px;top:14px;display:flex;flex-direction:column;gap:8px;max-width:300px}
+.pill{background:var(--card);border-radius:16px;padding:10px 14px;box-shadow:0 8px 22px rgba(40,50,90,.16);font-size:13px}
+.pill b{font-family:var(--f-round);font-weight:400;font-size:15px}
+.letter{position:absolute;right:24px;top:14px;width:300px;background:var(--card);border-radius:18px;padding:16px 18px;box-shadow:0 12px 30px rgba(40,50,90,.18)}
+.letter h2{margin:0 0 6px;font-family:var(--f-round);font-weight:400;font-size:15px;color:#F0883A}
+.letter p{margin:0;font-family:var(--f-story);font-size:16px;line-height:1.75}
+.letter small{display:block;text-align:right;color:var(--muted);font-size:12px;margin-top:4px}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:4px 16px 0}
+.chips button{border:0;background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 14px 6px 8px;font-family:var(--f-round);font-size:15px;box-shadow:0 4px 12px rgba(40,50,90,.12);display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.chips i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;color:#fff}
+.spec{max-width:1280px;margin:0 auto;padding:26px 16px 60px}
+.spec h2{font-family:var(--f-round);font-weight:400;font-size:24px;margin:0 0 10px}
+.spec dl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px 18px;margin:0;background:var(--card);border-radius:18px;padding:18px 20px;box-shadow:0 8px 24px rgba(40,50,90,.1)}
+.spec dt{font-family:var(--f-round);font-size:17px}
+.spec dd{margin:0;font-size:15px}
+.sw{display:inline-flex;align-items:center;gap:6px;margin:2px 10px 2px 0;font-size:13px}
+.sw i{width:18px;height:18px;border-radius:5px;display:inline-block}
+/* 地圖 */
+.world{filter:brightness(var(--dim)) saturate(calc(.6 + .4*var(--dim)));transition:filter .8s}
+.lights{opacity:var(--glow);transition:opacity .8s}
+.dayonly{opacity:calc(1 - var(--glow));transition:opacity .8s}
+.lbl{font-family:var(--f-round)}
+.bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.float{animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translate(4px,-6px)}}
+.twinkle{animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.walker{display:none}}
+@media (max-width:900px){
+  .hud,.letter{position:static;max-width:none;width:auto;margin:10px 8px}
+  .hud{flex-direction:row;flex-wrap:wrap}
+  .pan{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .pan::-webkit-scrollbar{display:none}
+  svg.map{width:210%}
+  .chips{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding:6px 8px 4px;scrollbar-width:none}
+  .chips button{flex:none}
+  .spec dl{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>Allan's 城市烏托邦・小小城市模型</h1><small>設計稿 B ・ 等角（isometric）立體街區 ・ <a href="./">回到三種風格比較</a></small></div>
+  <div class="tog" role="group" aria-label="日夜"><button data-mode="day">白天</button><button data-mode="night">夜晚</button></div>
+</header>
+<div class="stage">
+  <div class="pan" id="pan"><svg class="map" id="map" viewBox="0 0 1200 760" role="img" aria-label="等角立體的城市模型，六個街區沿河排列"></svg></div>
+  <div class="hud">
+    <div class="pill"><b>11/30（一）</b>・小雪前・多雲 19°<br>今日主題：<b style="color:#F0883A">溫暖</b></div>
+    <div class="pill">市府活動進行中：<b>問候電話</b>（市政府）</div>
+  </div>
+  <div class="letter"><h2>✉ 今日城市來信・溫暖</h2><p id="story"></p><small id="sig"></small></div>
+  <div class="chips" id="chips"></div>
+</div>
+<section class="spec">
+  <h2>設計說明</h2>
+  <dl>
+    <dt>風格</dt><dd>像放在桌上的「小小城市模型」：一塊有厚度的地台，上面是等角視角的立體小房子、摩天輪、燈塔和小人。柔和的粉彩色、圓角、輕微陰影，像療癒系小遊戲的城市。</dd>
+    <dt>配色</dt><dd>天空粉藍到蜜桃的漸層；建築以奶油白為主，屋頂與地面用六價值色的淡色版：<span class="sw"><i style="background:#F2B33D"></i>快樂</span><span class="sw"><i style="background:#4E9FE0"></i>自由</span><span class="sw"><i style="background:#3FB8A6"></i>真實</span><span class="sw"><i style="background:#E5553F"></i>勇氣</span><span class="sw"><i style="background:#E87FAE"></i>美好</span><span class="sw"><i style="background:#F0883A"></i>溫暖</span></dd>
+    <dt>字體</dt><dd>標籤與按鈕：jf open 粉圓（圓潤可愛，Google Fonts 分片載入）；故事與信件：霞鶩文楷。</dd>
+    <dt>街區排法</dt><dd>與 A 相同的城市平面（河流東西向、三座橋配對南北街區），轉成 45° 斜上方視角。每個街區上方飄著有編號的彩色名牌，點名牌或地標就打開街區故事。</dd>
+    <dt>居民與活動</dt><dd>居民是會走路的小人（頭上有名字泡泡）：橘子在屋頂打盹、阿月姨在攤子前、阿福伯沿河堤散步、小宇與阿公在摩天輪下吹泡泡。陪伴活動發生時，該地點會聚集一群小人、立起活動看板；地上小人沿街道走動，畫面外的不畫。</dd>
+    <dt>日夜</dt><dd>白天明亮；入夜後整座模型變暗，窗戶一格一格亮起、街燈與燈籠發光、燈塔光束掃過河面，天空出現星星。深夜「晚安城市」時窗燈陸續熄滅。</dd>
+    <dt>手機</dt><dd>模型可在框內左右拖曳（頁面不溢出），下方街區膠囊一鍵移鏡頭；日期天氣、來信等卡片移到模型下方，不遮住城市。</dd>
+    <dt>效能做法</dt><dd>立體建築最吃效能：正式版會把地台與建築預先畫成一張底圖（只畫一次），只重畫小人、光束、旗子；觸控裝置解析度上限 1.5 倍。三種風格中，這個方向在手機上的效能風險最高。</dd>
+  </dl>
+</section>
+<script src="common.js"></script>
+<script>
+const S=document.getElementById('map');
+const K=.74,OX=545,OY=92,C30=.866;
+const P=(x,y,z=0)=>[OX+(x-y)*C30*K, OY+(x+y)*.5*K - z*K];
+const pt=a=>a.map(v=>v.toFixed(1)).join(',');
+const poly=(pts,fill,extra='')=>`<polygon points="${pts.map(p=>pt(p)).join(' ')}" fill="${fill}" ${extra}/>`;
+const shade=(hex,f)=>{const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const m=v=>Math.max(0,Math.min(255,Math.round(f>1?v+(255-v)*(f-1):v*f)));return'#'+[m(r),m(g),m(b)].map(v=>v.toString(16).padStart(2,'0')).join('')};
+const rnd=(()=>{let s=11;return()=>(s=(s*16807)%2147483647)/2147483647})();
+let ground='',items=[],lights='',over='';
+// 地台
+const T=26;const c0=P(0,0),c1=P(1000,0),c2=P(1000,700),c3=P(0,700);
+ground+=poly([c3,c2,[c2[0],c2[1]+T],[c3[0],c3[1]+T]],'#C9A77E')+poly([c2,c1,[c1[0],c1[1]+T],[c2[0],c2[1]+T]],'#B08D64');
+ground+=poly([c0,c1,c2,c3],'#DCEBC6');
+// 街區地面
+const rect=(x0,y0,x1,y1,z=0)=>[P(x0,y0,z),P(x1,y0,z),P(x1,y1,z),P(x0,y1,z)];
+CV.districts.forEach(d=>{ground+=poly(rect(d.x-140,d.y-(d.y<300?140:85),d.x+140,d.y+(d.y<300?85:130)),shade(d.c,1.75),'opacity=".9"')});
+// 帶狀（道路、河）
+function ribbon(pts,h){const L=[],R=[];for(let i=0;i<pts.length;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];let dx=b[0]-a[0],dy=b[1]-a[1];const l=Math.hypot(dx,dy);dx/=l;dy/=l;L.push([pts[i][0]-dy*h,pts[i][1]+dx*h]);R.push([pts[i][0]+dy*h,pts[i][1]-dx*h])}return L.concat(R.reverse())}
+const riv=[];for(let x=0;x<=1000;x+=20)riv.push([x,CV.riverY(x)]);
+const off=(dy)=>riv.map(([x,y])=>[x,y+dy]);
+ground+=poly(ribbon(riv,44).map(p=>P(...p)),'#9FC4D8')+poly(ribbon(riv,36).map(p=>P(...p)),'#7FB6D8');
+for(let i=0;i<26;i++){const x=20+rnd()*960,y=CV.riverY(x)+rnd()*40-20,a=P(x,y),b=P(x+18,y);ground+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#E6F4FB" stroke-width="1.4" stroke-linecap="round" class="twinkle" style="animation-delay:-${(rnd()*3).toFixed(1)}s"/>`}
+const roadC='#F4EEE2';
+const roads=[off(-70),off(70),[[0,40],[1000,40]],[[0,660],[1000,660]]];
+[340,660].forEach(x=>{roads.push([[x,40],[x,CV.riverY(x)-70]],[[x,CV.riverY(x)+70],[x,660]])});
+CV.bridges.forEach(x=>roads.push([[x,40],[x,CV.riverY(x)-50]],[[x,CV.riverY(x)+50],[x,660]]));
+roads.forEach(r=>{ground+=poly(ribbon(r,11).map(p=>P(...p)),roadC)});
+// 橋（立體）
+CV.bridges.forEach(x=>{const y=CV.riverY(x);ground+=poly([P(x-11,y-54,6),P(x+11,y-54,6),P(x+11,y+54,6),P(x-11,y+54,6)],'#E9D7BE')+poly([P(x+11,y-54,6),P(x+11,y+54,6),P(x+11,y+54,0),P(x+11,y-54,0)],'#B79B78')});
+// 方塊建築
+function box(x,y,w,d,h,col,opt={}){const top=shade(col,1.12),L=shade(col,.82),Rr=shade(col,.68);let s='';
+  s+=poly([P(x,y+d,0),P(x+w,y+d,0),P(x+w,y+d,h),P(x,y+d,h)],L);
+  s+=poly([P(x+w,y,0),P(x+w,y+d,0),P(x+w,y+d,h),P(x+w,y,h)],Rr);
+  if(opt.roof){const r=opt.roof,ry=y+d/2;s+=poly([P(x,y,h),P(x+w,y,h),P(x+w,ry,h+r),P(x,ry,h+r)],shade(opt.rc,1.05))+poly([P(x,ry,h+r),P(x+w,ry,h+r),P(x+w,y+d,h),P(x,y+d,h)],shade(opt.rc,.8))+poly([P(x+w,y,h),P(x+w,ry,h+r),P(x+w,y+d,h)],shade(opt.rc,.62));}
+  else s+=poly([P(x,y,h),P(x+w,y,h),P(x+w,y+d,h),P(x,y+d,h)],top);
+  // 窗（白天淺色、夜晚發光）
+  const rows=Math.max(1,Math.floor(h/12));for(let r=0;r<rows;r++){for(let c=0;c<Math.floor(w/10);c++){const wx=x+4+c*10,wz=4+r*12;if(wz+6>h)continue;const q=[P(wx,y+d,wz),P(wx+5,y+d,wz),P(wx+5,y+d,wz+6),P(wx,y+d,wz+6)];s+=poly(q,'#FFFFFF','opacity=".55"');if(rnd()<.75)lights+=poly(q,'#FFD27A')}
+    for(let c=0;c<Math.floor(d/10);c++){const wy=y+3+c*10,wz=4+r*12;if(wz+6>h)continue;const q=[P(x+w,wy,wz),P(x+w,wy+5,wz),P(x+w,wy+5,wz+6),P(x+w,wy,wz+6)];s+=poly(q,'#FFFFFF','opacity=".4"');if(rnd()<.6)lights+=poly(q,'#FFC86A')}}
+  return s}
+const shadow=(x,y,r)=>{const p=P(x,y);return`<ellipse cx="${p[0]+4}" cy="${p[1]+2}" rx="${r*1.22*K}" ry="${r*.71*K}" fill="#3B4A3A" opacity=".18"/>`};
+function tree(x,y,s=1,col='#8FC27A'){const p=P(x,y);items.push({d:x+y,s:shadow(x,y,9*s)+`<rect x="${p[0]-1.2}" y="${p[1]-14*s}" width="2.4" height="${14*s}" fill="#8A6A4A"/><circle cx="${p[0]}" cy="${p[1]-18*s}" r="${9*s}" fill="${col}"/><circle cx="${p[0]-3*s}" cy="${p[1]-21*s}" r="${4*s}" fill="#fff" opacity=".25"/>`})}
+// 一般房子
+const avoid=[...CV.districts.map(d=>[d.x,d.y,95]),[CV.hall.x,CV.hall.y,60]];
+const roofs=['#E8846B','#F2B33D','#7FB6D8','#E87FAE','#8FC9B9','#C98BD8'];
+for(let gx=30;gx<970;gx+=52)for(let gy=50;gy<650;gy+=46){
+  const x=gx+rnd()*6,y=gy+rnd()*6,w=26+rnd()*10,d=22+rnd()*8;
+  if([[x,y],[x+w,y],[x,y+d],[x+w,y+d]].some(([a,b])=>Math.abs(b-CV.riverY(a))<84))continue;
+  if([0,170,340,500,660,830,1000].some(r=>a_in(x,x+w,r,14)))continue;
+  if(y<54||y+d>648)continue;
+  if(avoid.some(([ax,ay,r])=>Math.hypot(x+w/2-ax,y+d/2-ay)<r+10))continue;
+  if(rnd()<.3){tree(x+12,y+12,1);continue}
+  const tall=rnd()<.25;const h=tall?40+rnd()*40:16+rnd()*10;
+  items.push({d:x+y+w,s:shadow(x+w/2,y+d/2,w*.5)+box(x,y,w,d,h,'#FBF4E8',tall?{}:{roof:9,rc:roofs[Math.floor(rnd()*6)]})});
+}
+function a_in(a,b,r,m){return r>a-m&&r<b+m}
+// 行道樹
+for(let x=30;x<1000;x+=40){tree(x,CV.riverY(x)+88,.8);tree(x+20,CV.riverY(x+20)-88,.8)}
+// 地標：自由 風箏廣場
+(()=>{const c=P(170,165);ground+=`<ellipse cx="${c[0]}" cy="${c[1]}" rx="${70*1.22*K}" ry="${70*.71*K}" fill="#F7F1E4" stroke="#4E9FE0" stroke-width="2" stroke-dasharray="6 5"/>`;
+  [[130,120,'#4E9FE0',90],[210,140,'#F2B33D',110],[160,200,'#E87FAE',80]].forEach(([x,y,c,z],i)=>{const g=P(x,y),k=P(x,y,z);over+=`<path d="M${g[0]},${g[1]} Q${g[0]+20},${(g[1]+k[1])/2} ${k[0]},${k[1]+12}" stroke="#55607A" stroke-width=".8" fill="none" opacity=".7"/><g class="float" style="animation-delay:-${i*1.3}s"><path d="M${k[0]},${k[1]-12} l11,12 l-11,14 l-11,-14z" fill="${c}" stroke="#fff" stroke-width="1.5"/><path d="M${k[0]},${k[1]+14} q6,8 0,14 q-6,6 0,12" stroke="${c}" fill="none" stroke-width="2"/></g>`})})();
+// 真實：玻璃燈塔
+(()=>{const x=500,y=225,b=P(x,y),h=120*K;items.push({d:x+y+30,s:shadow(x,y,18)+`<path d="M${b[0]-12},${b[1]} L${b[0]-8},${b[1]-h} L${b[0]+8},${b[1]-h} L${b[0]+12},${b[1]}Z" fill="#FDFEFF"/><path d="M${b[0]},${b[1]} L${b[0]+12},${b[1]} L${b[0]+8},${b[1]-h} L${b[0]},${b[1]-h}Z" fill="#DCE9EE"/>
+<path d="M${b[0]-11},${b[1]-26} L${b[0]+11},${b[1]-26} L${b[0]+10},${b[1]-34} L${b[0]-10},${b[1]-34}Z M${b[0]-9.5},${b[1]-62} L${b[0]+9.5},${b[1]-62} L${b[0]+9},${b[1]-70} L${b[0]-9},${b[1]-70}Z" fill="#3FB8A6"/>
+<rect x="${b[0]-10}" y="${b[1]-h-18}" width="20" height="18" rx="3" fill="#BFF0E6" stroke="#3FB8A6" stroke-width="2"/><path d="M${b[0]-13},${b[1]-h-18} L${b[0]},${b[1]-h-32} L${b[0]+13},${b[1]-h-18}Z" fill="#3FB8A6"/><circle cx="${b[0]}" cy="${b[1]-h-9}" r="5" fill="#FFD866"/>`});
+  lights+=`<g><path d="M${b[0]},${b[1]-h-9} L${b[0]+260},${b[1]-h+60} L${b[0]+250},${b[1]-h+100}Z" fill="#FFE9A8" opacity=".35"><animateTransform attributeName="transform" type="rotate" values="-25 ${b[0]} ${b[1]-h-9};25 ${b[0]} ${b[1]-h-9};-25 ${b[0]} ${b[1]-h-9}" dur="9s" repeatCount="indefinite"/></path><circle cx="${b[0]}" cy="${b[1]-h-9}" r="16" fill="#FFE9A8" opacity=".6"/></g>`})();
+// 勇氣：勇氣之塔（層層往上）
+(()=>{let s='';const x=830,y=165;for(let i=0;i<6;i++){const w=60-i*7;s+=box(x-w/2,y-w/2,w,w,0+22,'#F8E1DA').replace(/points="([^"]+)"/g,(m,p)=>`points="${p.split(' ').map(q=>{const [a,b]=q.split(',').map(Number);return(a)+','+(b-i*22*K)}).join(' ')}"`)}
+  const t=P(x,y,140);s+=`<line x1="${t[0]}" y1="${t[1]}" x2="${t[0]}" y2="${t[1]-26}" stroke="#55607A" stroke-width="2"/><path d="M${t[0]},${t[1]-26} l20,6 l-20,7z" fill="#E5553F"/>`;
+  items.push({d:x+y+40,s:shadow(x,y,40)+s})})();
+// 快樂：摩天輪
+(()=>{const cx=170,cy=500,z=78,r=62;let s=shadow(cx,cy,34);const base=P(cx,cy),hub=P(cx,cy,z);
+  s+=`<path d="M${P(cx-24,cy)[0]},${P(cx-24,cy)[1]} L${hub[0]},${hub[1]} L${P(cx+24,cy)[0]},${P(cx+24,cy)[1]}" stroke="#7A86A6" stroke-width="3" fill="none"/>`;
+  let ring='';for(let a=0;a<=64;a++){const t=a/64*6.283,p=P(cx+Math.cos(t)*r,cy,z+Math.sin(t)*r);ring+=(a?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)}
+  s+=`<path d="${ring}" stroke="#F2B33D" stroke-width="3.5" fill="none"/>`;
+  for(let i=0;i<10;i++){const t=i/10*6.283,p=P(cx+Math.cos(t)*r,cy,z+Math.sin(t)*r);s+=`<line x1="${hub[0]}" y1="${hub[1]}" x2="${p[0]}" y2="${p[1]}" stroke="#F2B33D" stroke-width="1.2" opacity=".8"/><rect x="${p[0]-5}" y="${p[1]}" width="10" height="9" rx="3" fill="${['#E5553F','#4E9FE0','#E87FAE','#3FB8A6','#F0883A'][i%5]}"/>`;lights+=`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#FFF1B0"/>`}
+  s+=`<circle cx="${hub[0]}" cy="${hub[1]}" r="6" fill="#F2B33D"/>`;items.push({d:cx+cy+30,s})})();
+// 溫暖：老街巷
+(()=>{const row=[[410,500],[446,510],[482,494],[518,500],[554,512],[590,522],[420,575],[456,585],[492,580],[528,572],[564,590]];
+  row.forEach(([x,y])=>items.push({d:x+y+20,s:shadow(x+12,y+10,14)+box(x,y,26,22,18,'#FFF3E2',{roof:10,rc:'#D9734A'})}));
+  const a=P(420,545,22),b=P(600,560,22);over+=`<path d="M${a[0]},${a[1]} Q${(a[0]+b[0])/2},${(a[1]+b[1])/2+18} ${b[0]},${b[1]}" stroke="#7A5A48" stroke-width="1" fill="none"/>`;
+  for(let i=0;i<=6;i++){const t=i/6,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t+18*4*t*(1-t)*.5*2;over+=`<ellipse cx="${x}" cy="${y+4}" rx="4" ry="5" fill="#E5553F"/>`;lights+=`<circle cx="${x}" cy="${y+4}" r="11" fill="#FF9A5A" opacity=".45"/>`}
+  const st=P(470,548);items.push({d:470+548+10,s:`<rect x="${st[0]-14}" y="${st[1]-14}" width="28" height="14" rx="3" fill="#F0883A"/><path d="M${st[0]-16},${st[1]-14} h32 l-4,-8 h-24z" fill="#FFF3E2"/><path class="twinkle" d="M${st[0]-4},${st[1]-24} q-3,-6 0,-10 M${st[0]+4},${st[1]-24} q3,-6 0,-10" stroke="#fff" stroke-width="1.5" fill="none"/>`})})();
+// 美好：社區花園
+(()=>{const c=P(830,520);ground+=`<ellipse cx="${c[0]}" cy="${c[1]}" rx="${80*1.22*K}" ry="${80*.71*K}" fill="#CFE7B8" stroke="#E87FAE" stroke-width="2"/>`;
+  for(let i=0;i<60;i++){const a=rnd()*6.28,d=10+rnd()*64,p=P(830+Math.cos(a)*d,520+Math.sin(a)*d);ground+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.4" fill="${['#E87FAE','#F2B33D','#fff','#E5553F'][i%4]}"/>`}
+  [[790,480],[870,480],[790,560],[870,560],[830,450]].forEach(([x,y])=>tree(x,y,1.3,'#E8A06A'));
+  const top=P(830,500,60);for(let i=0;i<10;i++)over+=`<ellipse cx="${top[0]-60+i*13}" cy="${top[1]+(i%3)*14}" rx="3" ry="2" fill="#E8A06A"><animateTransform attributeName="transform" type="translate" values="0 0;12 34" dur="${4+i%3}s" begin="-${i*.5}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="${4+i%3}s" begin="-${i*.5}s" repeatCount="indefinite"/></ellipse>`})();
+// 市政府
+(()=>{const x=CV.hall.x-36,y=CV.hall.y-22;let s=shadow(x+36,y+22,40)+box(x,y,72,44,26,'#F1F4FB',{roof:14,rc:'#9FB3DA'});const t=P(x+36,y+22,48);s+=`<line x1="${t[0]}" y1="${t[1]}" x2="${t[0]}" y2="${t[1]-22}" stroke="#55607A" stroke-width="2"/><path d="M${t[0]},${t[1]-22} c4,-6 12,0 0,9 c-12,-9 -4,-15 0,-9" fill="#E5553F"/>`;items.push({d:x+y+80,s})})();
+// 河上大螢幕
+(()=>{const p=P(CV.screen.x,CV.screen.y);items.push({d:CV.screen.x+CV.screen.y,s:`<rect x="${p[0]-30}" y="${p[1]-38}" width="60" height="34" rx="3" fill="#2E3550"/><rect x="${p[0]-26}" y="${p[1]-34}" width="52" height="26" fill="#8CB4EA"/><line x1="${p[0]}" y1="${p[1]-4}" x2="${p[0]}" y2="${p[1]+6}" stroke="#2E3550" stroke-width="3"/>`});lights+=`<rect x="${p[0]-36}" y="${p[1]-42}" width="72" height="42" rx="6" fill="#8CB4EA" opacity=".35"/>`})();
+// 街燈（夜）
+for(let x=40;x<1000;x+=80){[[x,CV.riverY(x)+60],[x+40,CV.riverY(x+40)-60]].forEach(([a,b])=>{const p=P(a,b,22);lights+=`<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="#FFD27A" opacity=".35"/><circle cx="${p[0]}" cy="${p[1]}" r="2.2" fill="#FFF1C2"/>`})}
+// 小人
+function person(x,y,c,cls=''){const p=P(x,y);return`<g class="${cls}"><ellipse cx="${p[0]}" cy="${p[1]}" rx="4" ry="2" fill="#000" opacity=".15"/><rect x="${p[0]-3}" y="${p[1]-10}" width="6" height="9" rx="3" fill="${c}"/><circle cx="${p[0]}" cy="${p[1]-13}" r="3.2" fill="#F6D7BF"/></g>`}
+// 活動：人群與看板
+CV.acts.forEach((a,i)=>{const p=P(a.x,a.y,30);let s='';for(let k=0;k<5;k++)s+=person(a.x-14+k*7,a.y+((k%2)*8-4),['#E5553F','#4E9FE0','#F2B33D','#3FB8A6','#E87FAE'][(k+i)%5]);
+  s+=`<line x1="${p[0]}" y1="${p[1]}" x2="${p[0]}" y2="${p[1]+30*K}" stroke="#55607A" stroke-width="1.5"/><rect x="${p[0]-28}" y="${p[1]-22}" width="56" height="22" rx="6" fill="#fff" stroke="${a.c}" stroke-width="2"/><text x="${p[0]}" y="${p[1]-6}" text-anchor="middle" font-size="12" class="lbl" fill="#33405E">${a.name}</text>`;
+  items.push({d:a.x+a.y+40,s})});
+// 居民
+CV.residents.forEach((r,i)=>{const p=P(r.x,r.y,r.k==='cat'?20:0);let s=r.k==='cat'?`<path d="M${p[0]-7},${p[1]} q7,-10 14,0z" fill="#F0883A"/><circle cx="${p[0]+6}" cy="${p[1]-5}" r="4" fill="#F0883A"/><path d="M${p[0]+3},${p[1]-8} l1,-4 l2,3 M${p[0]+7},${p[1]-8} l2,-4 l1,4" stroke="#F0883A" stroke-width="2"/>`:person(r.x,r.y,r.c);
+  s+=`<g class="bob" style="animation-delay:-${i*.6}s"><rect x="${p[0]-30}" y="${p[1]-46}" width="60" height="22" rx="11" fill="#fff" stroke="${r.c}" stroke-width="2"/><path d="M${p[0]-4},${p[1]-25} l4,6 l4,-6z" fill="#fff"/><text x="${p[0]}" y="${p[1]-30}" text-anchor="middle" font-size="12.5" class="lbl" fill="#33405E">${r.name}</text></g>`;
+  items.push({d:r.x+r.y+60,s})});
+// 走動的小人（沿河堤與大街）
+let walk='';[off(70),off(-70)].forEach((r,j)=>{const d='M'+r.map(([x,y])=>pt(P(x,y))).join(' L');for(let k=0;k<4;k++)walk+=`<g class="walker"><g>${'<rect x="-3" y="-10" width="6" height="9" rx="3" fill="'+['#E5553F','#4E9FE0','#F2B33D','#3FB8A6'][(k+j)%4]+'"/><circle cy="-13" r="3.2" fill="#F6D7BF"/>'}</g><animateMotion dur="${50+k*7}s" begin="-${k*13+j*5}s" repeatCount="indefinite" path="${d}" ${k%2?'keyPoints="1;0" keyTimes="0;1" calcMode="linear"':''}/></g>`});
+// 街區名牌
+let tags='';CV.districts.forEach(d=>{const p=P(d.x,d.y,d.k==='brave'?175:d.k==='true'?185:d.k==='joy'?160:70);tags+=`<g class="bob" style="animation-delay:-${d.n*.4}s"><rect x="${p[0]-62}" y="${p[1]-44}" width="124" height="40" rx="20" fill="#fff" stroke="${d.c}" stroke-width="2.5"/><circle cx="${p[0]-42}" cy="${p[1]-24}" r="13" fill="${d.c}"/><text x="${p[0]-42}" y="${p[1]-19}" text-anchor="middle" font-size="14" class="lbl" fill="#fff">${d.n}</text><text x="${p[0]-24}" y="${p[1]-20}" font-size="19" class="lbl" fill="${shade(d.c,.75)}">${d.name}</text><text x="${p[0]+20}" y="${p[1]-20}" font-size="10" class="lbl" fill="#6D7896">${d.short}</text></g>`});
+// 星星
+let stars='';for(let i=0;i<70;i++){const x=rnd()*1200,y=rnd()*330;if(y>P(0,0)[1]+(Math.abs(x-OX)/(C30*K*1000))*0&&Math.abs(x-OX)<(y-OY)*1.73+20)continue;stars+=`<circle class="twinkle" style="animation-delay:-${(rnd()*3).toFixed(1)}s" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(rnd()*1.3+.4).toFixed(1)}" fill="#FFF6DA"/>`}
+items.sort((a,b)=>a.d-b.d);
+S.innerHTML=`<g class="lights">${stars}</g><g class="world">${ground}${items.map(i=>i.s).join('')}${over}${walk}</g><g class="lights">${lights}</g>${tags}`;
+document.getElementById('story').textContent=CV.sample.story;document.getElementById('sig').textContent='—— '+CV.sample.sign;
+const pan=document.getElementById('pan'),chips=document.getElementById('chips');
+CV.districts.forEach(d=>{const b=document.createElement('button');b.innerHTML=`<i style="background:${d.c}">${d.n}</i>${d.name}`;b.onclick=()=>{const p=P(d.x,d.y);pan.scrollTo({left:pan.scrollWidth*(p[0]/1200)-pan.clientWidth/2,behavior:'smooth'})};chips.appendChild(b)});
+requestAnimationFrame(()=>{pan.scrollLeft=(pan.scrollWidth-pan.clientWidth)/2});
+CV.initToggle();
+</script>
+</body>
+</html>

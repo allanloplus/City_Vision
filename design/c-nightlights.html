@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>設計稿 C・夜晚燈光地圖</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500;700&family=LXGW+WenKai+TC&display=swap" rel="stylesheet">
+<style>
+:root{
+  --f-display:"Noto Serif TC","Songti TC",serif;
+  --f-story:"LXGW WenKai TC","Kaiti TC",serif;
+  --f-ui:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+  --bg:#060A1A; --ground:#0B1128; --block:#121A36; --ink:#EDE6D6; --muted:#9AA3C4; --glass:rgba(18,24,52,.72); --line:rgba(237,230,214,.16);
+  --street:#FFC877; --water:#0C1D44; --water-hi:#2C4E95; --lamp:1; --dawn:0;
+}
+:root[data-mode=day]{
+  --bg:#E7EBF2; --ground:#EEF1F6; --block:#D9DFEA; --ink:#2A3352; --muted:#66708E; --glass:rgba(255,255,255,.8); --line:rgba(42,51,82,.14);
+  --street:#9AA6C4; --water:#BBD0EA; --water-hi:#EAF2FB; --lamp:0; --dawn:1;
+}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);line-height:1.65;transition:background .8s}
+a{color:inherit}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;justify-content:space-between;padding:16px 16px 8px;max-width:1280px;margin:0 auto}
+.top h1{margin:0;font-family:var(--f-display);font-weight:300;font-size:clamp(22px,3vw,32px);letter-spacing:.18em}
+.top small{display:block;font-size:12px;color:var(--muted);letter-spacing:.12em}
+.tog{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--glass)}
+.tog button{border:0;background:transparent;color:var(--ink);font-family:var(--f-display);font-size:14px;letter-spacing:.2em;padding:6px 16px;border-radius:999px;cursor:pointer}
+.tog button[aria-pressed=true]{background:#FFC877;color:#1A1530}
+.stage{position:relative;max-width:1280px;margin:0 auto;padding:0 12px}
+.pan{overflow:hidden;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+svg.map{display:block;width:100%;height:auto}
+.glass{position:absolute;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:14px 18px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.g-quote{position:static;margin:12px auto 0;max-width:640px;text-align:center}
+.g-quote .btns{justify-content:center}
+.g-quote p{margin:0;font-family:var(--f-story);font-size:18px;line-height:1.7}
+.g-quote small{color:var(--muted);font-size:12px}
+.g-quote .btns{display:flex;gap:8px;margin-top:8px}
+.g-quote button{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:3px 14px;font-family:var(--f-display);letter-spacing:.15em;font-size:13px}
+.g-good{position:static;margin:12px auto 0;max-width:640px;text-align:center}
+.g-good b{display:block;font-family:var(--f-display);font-weight:500;letter-spacing:.3em;font-size:15px;color:#FFE3A8}
+.g-good span{font-family:var(--f-story);font-size:14px;color:var(--muted)}
+:root[data-mode=day] .g-good b{color:#B9481C}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px 8px 0}
+.chips button{border:1px solid var(--line);background:var(--glass);color:var(--ink);border-radius:999px;padding:5px 14px;font-family:var(--f-display);letter-spacing:.15em;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.chips i{width:9px;height:9px;border-radius:50%;box-shadow:0 0 8px currentColor}
+.spec{max-width:1280px;margin:0 auto;padding:26px 16px 60px}
+.spec h2{font-family:var(--f-display);font-weight:500;letter-spacing:.2em;font-size:22px;margin:0 0 10px}
+.spec dl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px 18px;margin:0;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.spec dt{font-family:var(--f-display);font-weight:500;letter-spacing:.12em}
+.spec dd{margin:0;font-size:15px}
+.sw{display:inline-flex;align-items:center;gap:6px;margin:2px 10px 2px 0;font-size:13px}
+.sw i{width:16px;height:16px;border-radius:50%;display:inline-block;box-shadow:0 0 8px currentColor}
+/* 地圖 */
+.lamp{opacity:var(--lamp);transition:opacity 1s}
+.dawn{opacity:var(--dawn);transition:opacity 1s}
+.lbl{font-family:var(--f-display)}
+.tw{animation:tw 3.4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.35}}
+.pulse{animation:pulse 3s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{from{transform:scale(.3);opacity:.9}to{transform:scale(2.2);opacity:0}}
+.sweep{animation:sweep 10s linear infinite;transform-origin:500px 205px}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.spin{animation:spin 30s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.shim{animation:shim 4s ease-in-out infinite}
+@keyframes shim{50%{opacity:.25;transform:translateX(6px)}}
+.fly{animation:fly 6s ease-in-out infinite}
+@keyframes fly{33%{transform:translate(6px,-5px)}66%{transform:translate(-4px,4px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.walker{display:none}}
+@media (max-width:900px){
+  .pan{overflow-x:auto;overflow-y:hidden;height:min(68svh,560px);scrollbar-width:none;-webkit-overflow-scrolling:touch;border-radius:10px}
+  .pan::-webkit-scrollbar{display:none}
+  svg.map{height:100%;width:auto;max-width:none}
+  .glass{position:static;margin:10px 0 0;max-width:none;text-align:left}
+  .chips{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .chips button{flex:none}
+  .spec dl{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>Allan's 城市烏托邦・夜之地圖</h1><small>設計稿 C ・ 夜晚燈光地圖 ・ <a href="./">回到三種風格比較</a></small></div>
+  <div class="tog" role="group" aria-label="日夜"><button data-mode="day">清晨</button><button data-mode="night">夜晚</button></div>
+</header>
+<div class="stage">
+  <div class="pan" id="pan"><svg class="map" id="map" viewBox="0 0 1000 700" role="img" aria-label="夜晚的城市燈光地圖，街燈、窗燈與河流光影"></svg></div>
+  <div class="glass g-good"><b>今晚的城市</b><span>老街的燈籠亮了 11 盞，河面上有 3 顆星星是你寫下的日子。</span></div>
+  <div class="glass g-quote"><p id="q"></p><small id="qs"></small><div class="btns"><button>換一句</button><button>☆ 收藏</button></div></div>
+  <div class="chips" id="chips"></div>
+</div>
+<section class="spec">
+  <h2>設計說明</h2>
+  <dl>
+    <dt>風格</dt><dd>從高空俯瞰深夜的城市：沒有多餘的線條，只有街燈連成的光之街道、窗戶的點點燈火、河面搖晃的倒影。地標用「光的線條」畫出來，像霓虹，也像星座。安靜、深邃、很適合每天晚上來看一眼。</dd>
+    <dt>配色</dt><dd><span class="sw" style="color:#060A1A"><i style="background:#060A1A"></i>夜空深藍</span><span class="sw" style="color:#FFC877"><i style="background:#FFC877"></i>街燈琥珀</span><span class="sw" style="color:#2C4E95"><i style="background:#2C4E95"></i>河面倒影</span>
+      六價值是六種不同顏色的光：<span class="sw" style="color:#F2B33D"><i style="background:#F2B33D"></i>快樂</span><span class="sw" style="color:#4E9FE0"><i style="background:#4E9FE0"></i>自由</span><span class="sw" style="color:#3FB8A6"><i style="background:#3FB8A6"></i>真實</span><span class="sw" style="color:#E5553F"><i style="background:#E5553F"></i>勇氣</span><span class="sw" style="color:#E87FAE"><i style="background:#E87FAE"></i>美好</span><span class="sw" style="color:#F0883A"><i style="background:#F0883A"></i>溫暖</span></dd>
+    <dt>字體</dt><dd>標題與標籤：思源宋體細體、加寬字距（安靜、優雅）；名言與信件：霞鶩文楷。</dd>
+    <dt>街區排法</dt><dd>同一張城市平面。每個街區是一團該價值顏色的光暈；地標是發光線稿：旋轉的摩天輪光環、會掃過整座城的燈塔光束、一層層亮起的勇氣之塔、一串燈籠的老街、螢火蟲飛舞的花園、風箏光點的廣場。</dd>
+    <dt>居民與活動</dt><dd>居民是帶光暈的小光點與細字名字（阿福伯的手電筒沿河堤慢慢移動、橘子在屋頂上是一點橘光）；陪伴活動是一圈一圈擴散的「光之漣漪」，像雷達告訴你「這裡正有人在陪伴」。你的心情日記會變成河面上倒映的星星。</dd>
+    <dt>日夜</dt><dd>這個方向以夜晚為主角：傍晚燈一盞盞亮起，深夜「晚安城市」時窗燈漸熄只留街燈。白天改成「清晨霧藍」版：燈熄了，城市變成淡藍灰的線條地圖，像晨霧中的藍圖。</dd>
+    <dt>手機</dt><dd>地圖以螢幕高度約七成顯示，可在框內左右滑動（頁面不溢出）；名言、晚安等資訊是半透明「毛玻璃」卡片，手機上移到地圖下方。下方街區膠囊一鍵移動。</dd>
+    <dt>效能做法</dt><dd>光暈（模糊）很吃手機記憶體：正式版會把光暈預先畫成小圖重複使用，不做即時模糊；底圖只畫一次，動的只有光束、漣漪與光點。三種風格中效能負擔中等。</dd>
+  </dl>
+</section>
+<script src="common.js"></script>
+<script>
+const S=document.getElementById('map');
+const rnd=(()=>{let s=21;return()=>(s=(s*16807)%2147483647)/2147483647})();
+let h='';
+h+=`<defs>
+<filter id="bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+<filter id="bl2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+<radialGradient id="vig" cx="50%" cy="50%" r="70%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+<linearGradient id="beam" x1="0" x2="1"><stop offset="0" stop-color="#E8FFF8" stop-opacity=".38"/><stop offset="1" stop-color="#E8FFF8" stop-opacity="0"/></linearGradient>
+${CV.districts.map(d=>`<radialGradient id="g-${d.k}"><stop offset="0" stop-color="${d.c}" stop-opacity=".42"/><stop offset=".55" stop-color="${d.c}" stop-opacity=".12"/><stop offset="1" stop-color="${d.c}" stop-opacity="0"/></radialGradient>`).join('')}
+</defs>`;
+h+=`<rect width="1000" height="700" fill="var(--ground)"/>`;
+// 街區光暈（夜）與色塊（清晨）
+CV.districts.forEach(d=>{h+=`<ellipse class="lamp" cx="${d.x}" cy="${d.y}" rx="210" ry="170" fill="url(#g-${d.k})"/><g class="dawn"><ellipse cx="${d.x}" cy="${d.y}" rx="150" ry="110" fill="${d.c}" fill-opacity=".09"/></g>`});
+// 街廓與窗燈
+let blocks='',wins='';
+for(let gx=20;gx<980;gx+=26)for(let gy=40;gy<670;gy+=22){
+  const x=gx+rnd()*6,y=gy+rnd()*6;
+  if(Math.abs(y-CV.riverY(x))<78)continue;
+  if([170,340,500,660,830].some(r=>Math.abs(x+8-r)<16))continue;
+  if(Math.abs(y-62)<14||Math.abs(y-650)<14)continue;
+  if(CV.districts.some(d=>Math.hypot(x-d.x,y-d.y)<72)||Math.hypot(x-CV.hall.x,y-CV.hall.y)<44)continue;
+  if(rnd()<.25)continue;
+  const w=12+rnd()*8,hh=9+rnd()*7;blocks+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${hh.toFixed(1)}" rx="1.5" fill="var(--block)"/>`;
+  const n=1+Math.floor(rnd()*3);for(let i=0;i<n;i++){const wx=x+2+rnd()*(w-4),wy=y+2+rnd()*(hh-4),c=rnd()<.8?'#FFD58A':'#CFE3FF';wins+=`<circle cx="${wx.toFixed(1)}" cy="${wy.toFixed(1)}" r="${(.9+rnd()*.8).toFixed(1)}" fill="${c}" ${rnd()<.15?`class="tw" style="animation-delay:-${(rnd()*3).toFixed(1)}s"`:''}/>`}
+}
+h+=blocks;
+// 河
+const rv=CV.smooth(CV.river);
+h+=`<path d="${rv}" stroke="var(--water)" stroke-width="64" fill="none" stroke-linecap="round"/>`;
+// 河面倒影光條
+let refl='';for(let x=10;x<1000;x+=16){const y=CV.riverY(x);[[-26,'#FFC877'],[26,'#FFC877']].forEach(([dy,c])=>{if(rnd()<.6)refl+=`<rect class="shim" style="animation-delay:-${(rnd()*4).toFixed(1)}s" x="${x}" y="${(y+dy*.55+rnd()*6-3).toFixed(1)}" width="${(6+rnd()*10).toFixed(1)}" height="1.4" rx=".7" fill="${c}" opacity=".55"/>`})}
+// 日記星星倒影
+[[260,350],[610,334],[905,322]].forEach(([x,y],i)=>{refl+=`<g class="tw" style="animation-delay:-${i}s"><path d="M${x},${y-6} L${x+1.6},${y-1.6} L${x+6},${y} L${x+1.6},${y+1.6} L${x},${y+6} L${x-1.6},${y+1.6} L${x-6},${y} L${x-1.6},${y-1.6}Z" fill="#FFF3C8"/><circle cx="${x}" cy="${y}" r="9" fill="#FFF3C8" opacity=".25" filter="url(#bl)"/></g>`});
+h+=`<g class="lamp">${refl}</g><path class="dawn" d="${CV.smooth(CV.river,-14)}" stroke="var(--water-hi)" stroke-width="6" fill="none" opacity=".8"/>`;
+// 街道（光）
+const streets=[[CV.smooth(CV.river,-58),2.4],[CV.smooth(CV.river,58),2.4],['M10,62 Q500,48 990,64',1.8],['M10,650 Q500,664 990,648',1.8]];
+[340,660].forEach(x=>{streets.push([`M${x},62 L${x},${CV.riverY(x)-58}`,1.4],[`M${x},${CV.riverY(x)+58} L${x},650`,1.4])});
+CV.bridges.forEach(x=>{streets.push([`M${x},62 L${x},650`,2])});
+for(let i=0;i<14;i++){const y=90+i*42;if(Math.abs(y-330)<80)continue;streets.push([`M20,${y} L980,${y+(rnd()*8-4)}`,.6])}
+let st='',glow='';streets.forEach(([d,w])=>{st+=`<path d="${d}" stroke="var(--street)" stroke-width="${w}" fill="none" stroke-linecap="round" opacity="${w<1?.35:.9}"/>`;if(w>1)glow+=`<path d="${d}" stroke="#FFB04A" stroke-width="${w*5}" fill="none" opacity=".35"/>`});
+h+=`<g class="lamp" filter="url(#bl)">${glow}</g>`+st;
+// 橋
+CV.bridges.forEach(x=>{const y=CV.riverY(x);h+=`<rect x="${x-7}" y="${y-40}" width="14" height="80" rx="2" fill="var(--block)" stroke="var(--street)" stroke-width="1"/>`;for(let k=0;k<5;k++)h+=`<circle class="lamp" cx="${x-9+(k%2)*18}" cy="${y-34+k*17}" r="2" fill="#FFE7B0"/>`});
+// 河堤街燈
+let lamps='';for(let x=12;x<1000;x+=22){[-42,42].forEach(dy=>{const y=CV.riverY(x)+dy;lamps+=`<circle cx="${x}" cy="${y.toFixed(1)}" r="1.8" fill="#FFF1C9"/><circle cx="${x}" cy="${y.toFixed(1)}" r="7" fill="#FFC877" opacity=".22"/>`})}
+h+=`<g class="lamp">${wins}${lamps}</g>`;
+const L=(c,w=2)=>`stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+const neon=(svg,c)=>`<g class="lamp" filter="url(#bl)" opacity=".9">${svg}</g>${svg}`;
+// 1 自由：風箏光點
+let fr=`<circle cx="170" cy="165" r="50" ${L('#4E9FE0',1.6)} stroke-dasharray="3 5"/>`;
+[[140,140],[195,128],[210,175],[150,190]].forEach(([x,y],i)=>{fr+=`<g class="fly" style="animation-delay:-${i*1.4}s"><path d="M${x},${y-8} l6,8 l-6,8 l-6,-8z" ${L(['#4E9FE0','#F2B33D','#E87FAE','#3FB8A6'][i],1.6)}/><path d="M${x},${y+8} q-6,10 -18,${14-i*3}" ${L('#9AB8E8',.7)} opacity=".6"/></g>`});
+h+=neon(fr);
+// 2 真實：燈塔光束
+h+=`<g class="lamp"><path class="sweep" d="M500,205 L1000,150 L1000,260Z" fill="url(#beam)"/></g>`;
+h+=neon(`<circle cx="500" cy="205" r="16" ${L('#3FB8A6',2)}/><circle cx="500" cy="205" r="7" fill="#E8FFF8"/><circle cx="500" cy="205" r="26" ${L('#3FB8A6',.8)} stroke-dasharray="2 4"/>`);
+// 3 勇氣：層層的塔
+h+=neon([0,1,2,3,4,5].map(i=>{const s=58-i*10;return`<rect x="${830-s/2}" y="${165-s/2}" width="${s}" height="${s}" rx="2" ${L('#E5553F',1.4+i*.2)} opacity="${.4+i*.12}"/>`}).join('')+`<circle cx="830" cy="165" r="3" fill="#FFD0C4"/>`);
+// 4 快樂：摩天輪光環
+h+=neon(`<g class="spin"><circle cx="170" cy="520" r="52" ${L('#F2B33D',2)}/>${Array.from({length:12},(_,i)=>{const a=i/12*6.283;return`<line x1="170" y1="520" x2="${(170+Math.cos(a)*52).toFixed(1)}" y2="${(520+Math.sin(a)*52).toFixed(1)}" ${L('#F2B33D',.6)} opacity=".6"/><circle cx="${(170+Math.cos(a)*52).toFixed(1)}" cy="${(520+Math.sin(a)*52).toFixed(1)}" r="3.4" fill="${['#FFE3A8','#F2B33D','#FFB3CF'][i%3]}"/>`}).join('')}</g><circle cx="170" cy="520" r="5" fill="#FFE3A8"/>`);
+// 5 溫暖：燈籠老街
+const alley='M420,520 C460,545 510,500 560,535 S620,600 590,625';
+h+=`<path d="${alley}" stroke="#F0883A" stroke-width="10" fill="none" opacity=".12" stroke-linecap="round"/>`;
+let lan='';for(let i=0;i<11;i++){const t=i/10;const x=420+t*170+Math.sin(t*6)*8,y=520+Math.sin(t*3.2)*18+t*80;lan+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="#FF8A4C"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" fill="#FF8A4C" opacity=".35" filter="url(#bl)"/>`}
+h+=`<path d="${alley}" ${L('#F0883A',1)} opacity=".8"/><g class="lamp">${lan}</g><g class="dawn">${lan.replace(/fill="#FF8A4C"/g,'fill="#F0883A"').replace(/filter="url\(#bl\)"/g,'')}</g>`;
+// 6 美好：花園與螢火蟲
+let gd=`<circle cx="830" cy="520" r="56" ${L('#E87FAE',1.4)}/><circle cx="830" cy="520" r="34" ${L('#E87FAE',.8)} stroke-dasharray="2 4"/>`;
+h+=neon(gd);
+let ff='';for(let i=0;i<22;i++){const a=rnd()*6.28,d=rnd()*62;ff+=`<circle class="fly tw" style="animation-delay:-${(rnd()*6).toFixed(1)}s" cx="${(830+Math.cos(a)*d).toFixed(1)}" cy="${(520+Math.sin(a)*d).toFixed(1)}" r="1.6" fill="#E9FFB0"/>`}
+h+=`<g class="lamp">${ff}</g>`;
+// 市政府
+h+=neon(`<rect x="${CV.hall.x-26}" y="${CV.hall.y-14}" width="52" height="28" rx="3" ${L('#CFE3FF',1.4)}/><path d="M${CV.hall.x},${CV.hall.y-4} c3,-5 10,0 0,8 c-10,-8 -3,-13 0,-8" fill="#FF8A8A"/>`);
+// 河上大螢幕
+h+=`<rect x="${CV.screen.x-22}" y="${CV.screen.y-10}" width="44" height="20" rx="2" fill="#7FA7E0" opacity=".85"/><rect class="lamp" x="${CV.screen.x-30}" y="${CV.screen.y-18}" width="60" height="36" rx="6" fill="#7FA7E0" opacity=".3" filter="url(#bl)"/>`;
+// 活動漣漪
+CV.acts.forEach((a,i)=>{h+=`<g><circle class="pulse" style="animation-delay:-${i}s" cx="${a.x}" cy="${a.y}" r="14" ${L(a.c,1.5)}/><circle class="pulse" style="animation-delay:-${i+1.5}s" cx="${a.x}" cy="${a.y}" r="14" ${L(a.c,1.5)}/><circle cx="${a.x}" cy="${a.y}" r="4" fill="${a.c}"/><text x="${a.x+9}" y="${a.y-8}" font-size="11" class="lbl" fill="${a.c}" letter-spacing="2">${a.name}</text></g>`});
+// 居民光點
+CV.residents.forEach((r,i)=>{h+=`<g class="fly" style="animation-delay:-${i*1.5}s"><circle cx="${r.x}" cy="${r.y}" r="12" fill="${r.c}" opacity=".3" filter="url(#bl)"/><circle cx="${r.x}" cy="${r.y}" r="3.6" fill="#FFF6E6"/><circle cx="${r.x}" cy="${r.y}" r="6.5" ${L(r.c,1.2)}/><text x="${r.x}" y="${r.y+20}" text-anchor="middle" font-size="11" class="lbl" fill="var(--ink)" letter-spacing="1.5">${r.name}</text></g>`});
+// 走動的手電筒光點
+[CV.smooth(CV.river,42),CV.smooth(CV.river,-42),'M500,62 L500,650'].forEach((p,i)=>{for(let k=0;k<3;k++)h+=`<circle class="walker lamp" r="1.8" fill="#FFFBEA"><animateMotion dur="${60+i*10+k*7}s" begin="-${k*20+i*6}s" repeatCount="indefinite" path="${p}"/></circle>`});
+// 街區標籤
+CV.districts.forEach(d=>{const ly=d.y<300?d.y-80:d.y+86;h+=`<g><text x="${d.x}" y="${ly}" text-anchor="middle" font-size="22" font-weight="500" class="lbl" fill="${d.c}" letter-spacing="10">${d.name}</text><text x="${d.x}" y="${ly+18}" text-anchor="middle" font-size="11" class="lbl" fill="var(--muted)" letter-spacing="3">${d.n} ・ ${d.place}</text></g>`});
+h+=`<text x="${CV.hall.x+34}" y="${CV.hall.y+4}" font-size="12" class="lbl" fill="var(--ink)" letter-spacing="2">市政府・陪伴</text>`;
+h+=`<rect width="1000" height="700" fill="url(#vig)" class="lamp" pointer-events="none"/>`;
+S.innerHTML=h;
+document.getElementById('q').textContent='「'+CV.sample.quote.q+'」';document.getElementById('qs').textContent=CV.sample.quote.who+'・'+CV.sample.quote.src;
+const pan=document.getElementById('pan'),chips=document.getElementById('chips');
+CV.districts.forEach(d=>{const b=document.createElement('button');b.innerHTML=`<i style="background:${d.c};color:${d.c}"></i>${d.name}`;b.onclick=()=>{pan.scrollTo({left:pan.scrollWidth*(d.x/1000)-pan.clientWidth/2,behavior:'smooth'})};chips.appendChild(b)});
+requestAnimationFrame(()=>{pan.scrollLeft=(pan.scrollWidth-pan.clientWidth)/2});
+CV.initToggle();
+</script>
+</body>
+</html>

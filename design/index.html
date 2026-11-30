@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>街道地圖版・風格比較</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#EBEFF6;--surface:#fff;--ink:#18203A;--muted:#58617E;--line:#D2D8E6;--accent:#B9481C;
+  --f-display:"Noto Serif TC","Songti TC","PMingLiU",serif;--f-ui:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0D1224;--surface:#161D35;--ink:#E8ECF7;--muted:#9BA4C2;--line:#2A3354;--accent:#F2A365}}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);line-height:1.7}
+main{max-width:1180px;margin:0 auto;padding:24px 16px 60px}
+h1{font-family:var(--f-display);font-size:clamp(24px,3.4vw,34px);margin:0;letter-spacing:.08em}
+.lead{color:var(--muted);margin:6px 0 22px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--line)}
+.pair img{display:block;width:100%;height:auto;aspect-ratio:1000/700;object-fit:cover}
+.card .b{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h2{margin:0;font-family:var(--f-display);font-size:20px}
+.card h2 span{font-size:13px;color:var(--muted);font-family:var(--f-ui);font-weight:400;margin-left:6px}
+.card p{margin:0;font-size:14px}
+.card ul{margin:0;padding-left:1.2em;font-size:14px;color:var(--muted)}
+.go{margin-top:auto;align-self:flex-start;display:inline-block;color:var(--accent);font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:14px}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px;margin-top:26px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-family:var(--f-display);background:rgba(127,127,127,.06)}
+.tw{overflow-x:auto}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Allan's 城市烏托邦・街道地圖版 風格比較</h1>
+  <p class="lead">同一張城市平面（河流東西向、三座橋把南北六個街區配成三對、市政府在中央橋頭），用三種不同風格畫出來。每張左邊是白天、右邊是夜晚；點「打開設計稿」可以看會動的版本、切換日夜，也可以用手機開。</p>
+  <div class="grid">
+    <article class="card">
+      <div class="pair"><img src="shots/a-day.jpg" alt="手繪導覽地圖白天"><img src="shots/a-night.jpg" alt="手繪導覽地圖夜晚"></div>
+      <div class="b"><h2>A・手繪導覽地圖<span>溫暖、親切</span></h2>
+        <p>旅遊小冊子裡的散步地圖：米色紙張、咖啡墨線、水彩街區色塊，地標是立起來的小插畫。</p>
+        <ul><li>最貼近現有「城市來信」明信片的感覺</li><li>夜晚變成藍墨水夜版，窗燈與燈籠亮起</li><li>效能負擔：低</li></ul>
+        <a class="go" href="a-handdrawn.html">打開設計稿 →</a></div>
+    </article>
+    <article class="card">
+      <div class="pair"><img src="shots/b-day.jpg" alt="等角立體模型白天"><img src="shots/b-night.jpg" alt="等角立體模型夜晚"></div>
+      <div class="b"><h2>B・小小城市模型<span>可愛、立體</span></h2>
+        <p>等角視角的桌上城市模型：有厚度的地台、立體小房子、摩天輪、燈塔和會走路的小人。</p>
+        <ul><li>「小劇場」最有舞台感（人群、看板、走動）</li><li>夜晚窗戶一格格亮起</li><li>效能負擔：最高（建築多、需排深度）</li></ul>
+        <a class="go" href="b-isometric.html">打開設計稿 →</a></div>
+    </article>
+    <article class="card">
+      <div class="pair"><img src="shots/c-day.jpg" alt="燈光地圖清晨"><img src="shots/c-night.jpg" alt="燈光地圖夜晚"></div>
+      <div class="b"><h2>C・夜之燈光地圖<span>安靜、深邃</span></h2>
+        <p>高空俯瞰深夜城市：街燈連成光的街道、窗燈點點、河面倒影；地標是發光線稿，燈塔光束掃過整座城。</p>
+        <ul><li>心情日記變成河面上倒映的星星</li><li>白天是「清晨霧藍」線條版</li><li>效能負擔：中（光暈需預先繪製）</li></ul>
+        <a class="go" href="c-nightlights.html">打開設計稿 →</a></div>
+    </article>
+  </div>
+  <div class="tw"><table>
+    <tr><th>比較項目</th><th>A 手繪導覽</th><th>B 小小城市模型</th><th>C 夜之燈光</th></tr>
+    <tr><td>情緒</td><td>溫暖、像有人畫給你</td><td>可愛、熱鬧、療癒遊戲感</td><td>安靜、感性、適合睡前</td></tr>
+    <tr><td>與現有天際線版的關係</td><td>互補：一個看風景，一個拿地圖散步</td><td>差異最大，像另一個世界</td><td>延續夜空、星星、燈火的氣氛</td></tr>
+    <tr><td>白天表現</td><td>最好</td><td>好</td><td>較素（清晨線條版）</td></tr>
+    <tr><td>夜晚表現</td><td>好</td><td>好</td><td>最好</td></tr>
+    <tr><td>小劇場的發揮</td><td>插畫小人、小旗、路線</td><td>最豐富：人群、看板、走動</td><td>光點、漣漪、光束</td></tr>
+    <tr><td>手機文字可讀性</td><td>好</td><td>中（需放大看標籤）</td><td>好</td></tr>
+    <tr><td>iPhone 效能風險</td><td>低</td><td>最高</td><td>中</td></tr>
+  </table></div>
+</main>
+</body>
+</html>
