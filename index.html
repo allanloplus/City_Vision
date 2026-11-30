@@ -388,6 +388,8 @@ button.stampx:focus-visible{outline:2px solid var(--accent);outline-offset:4px;b
 .lead .day small{display:block;font-size:15px;font-weight:600;letter-spacing:.14em;color:var(--muted);margin-top:10px}
 .lead blockquote{margin:0;font-family:var(--f-story);font-size:clamp(20px,2.6vw,28px);line-height:1.75;max-width:30em}
 .lead .vision{color:var(--muted);margin:14px 0 0;font-size:14px}
+.lead-scene{position:relative;grid-column:1/-1;height:clamp(140px,18vw,200px);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.lead-scene canvas{display:block;width:100%;height:100%}
 
 
 
@@ -999,7 +1001,8 @@ renderMeta();
 /* 今日頭條 */
 const fv=VALUES[FEATURED];
 $('lead').innerHTML=`<div><p class="eyebrow">今日城市來信</p><div class="day" style="color:${fv.color}" id="lead-h">${fv.name}<small>${fv.place}</small></div></div>
-<div><blockquote>${storyFor(FEATURED,DAY)}</blockquote><p class="sign lead-sign">—— ${SIGNS[FEATURED]}</p><p class="vision">${fv.vision}　六個價值輪流當主角，明天輪到「${VALUES[(FEATURED+1)%6].name}」。</p></div>`;
+<div><blockquote>${storyFor(FEATURED,DAY)}</blockquote><p class="sign lead-sign">—— ${SIGNS[FEATURED]}</p><p class="vision">${fv.vision}　六個價值輪流當主角，明天輪到「${VALUES[(FEATURED+1)%6].name}」。</p></div>
+<div class="lead-scene"><canvas data-lead="${FEATURED}" aria-hidden="true"></canvas><span class="rs-cap">來自${fv.place}的一封信</span></div>`;
 
 let TODAY_QUOTE=null,refreshSeen=()=>{};
 /* 今日一句＋換一句＋我的收藏 */
@@ -2079,11 +2082,11 @@ lifeCv.addEventListener('click',e=>{const i=lifeHit(e);if(i>=0)openLife(i)});
 
 /* ═════════ 人生的每一站：小劇場 ═════════ */
 const LIFE_HM=[8,15.5,18.3,10,14,17,21.5];const lifeSc=new Map();
-function drawLifeScenes(t){for(const cv of document.querySelectorAll('.lsc-scene canvas,#lc-scene canvas,.fd-scene canvas,.pol-scene canvas,.nt-scene canvas,.dy-scene canvas,#dy-prev,.ml-scene canvas,.vc-scene canvas')){if(cv.closest('[hidden]'))continue;
+function drawLifeScenes(t){for(const cv of document.querySelectorAll('.lsc-scene canvas,#lc-scene canvas,.fd-scene canvas,.pol-scene canvas,.nt-scene canvas,.dy-scene canvas,#dy-prev,.ml-scene canvas,.vc-scene canvas,.lead-scene canvas')){if(cv.closest('[hidden]'))continue;
   const r=cv.getBoundingClientRect();let sc=lifeSc.get(cv);if(!sc){sc={cv,c:cv.getContext('2d'),w:0,h:0,W:320};lifeSc.set(cv,sc)}
   if((r.bottom<-40||r.top>innerHeight+40)&&sc.drawn)continue;sc.drawn=true;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)continue;const d=Math.min(LITE?1:COARSE?1.5:2,devicePixelRatio||1);
   if(sc.w!==w||sc.h!==h){sc.w=w;sc.h=h;cv.width=Math.round(w*d);cv.height=Math.round(h*d)}const k=cv.height/130;sc.W=cv.width/k;sc.c.setTransform(k,0,0,k,0,0);
-  try{if(cv.dataset.vc!=null)drawValueScene(sc.c,sc.W,+cv.dataset.vc,t);else if(cv.dataset.ms!=null)drawMailScene(sc.c,sc.W,cv.dataset.ms,t);else if(cv.dataset.dm!=null)drawDiaryScene(sc.c,sc.W,+cv.dataset.dm,+cv.dataset.dv,t);else if(cv.dataset.nt!=null)drawNoticeScene(sc.c,sc.W,cv.dataset.nt,t);else if(cv.dataset.pol!=null)drawPolScene(sc.c,sc.W,+cv.dataset.pol,t);else if(cv.dataset.fd!=null)drawFinderScene(sc.c,sc.W,+cv.dataset.fd,t);else drawLifeScene(sc.c,sc.W,+cv.dataset.life,t)}catch(e){if(!drawLifeScenes.w){drawLifeScenes.w=1;console.error(e)}}}}
+  try{if(cv.dataset.lead!=null)drawLeadScene(sc.c,sc.W,+cv.dataset.lead,t);else if(cv.dataset.vc!=null)drawValueScene(sc.c,sc.W,+cv.dataset.vc,t);else if(cv.dataset.ms!=null)drawMailScene(sc.c,sc.W,cv.dataset.ms,t);else if(cv.dataset.dm!=null)drawDiaryScene(sc.c,sc.W,+cv.dataset.dm,+cv.dataset.dv,t);else if(cv.dataset.nt!=null)drawNoticeScene(sc.c,sc.W,cv.dataset.nt,t);else if(cv.dataset.pol!=null)drawPolScene(sc.c,sc.W,+cv.dataset.pol,t);else if(cv.dataset.fd!=null)drawFinderScene(sc.c,sc.W,+cv.dataset.fd,t);else drawLifeScene(sc.c,sc.W,+cv.dataset.life,t)}catch(e){if(!drawLifeScenes.w){drawLifeScenes.w=1;console.error(e)}}}}
 function lsBg(c,W,hm,t){SN=nightAt(hm);const n=SN,[st,sb]=skyAt(hm);const g=c.createLinearGradient(0,0,0,130);g.addColorStop(0,rgba(st));g.addColorStop(1,rgba(sb));c.fillStyle=g;c.fillRect(0,0,W,130);
   if(n>.1)for(let i=0;i<26;i++){c.globalAlpha=n*(.5+.5*Math.sin(t*1.4+i));c.fillStyle='#FFF8E6';c.fillRect((i*97.3+13)%W,(i*37.7)%58,1.4,1.4)}c.globalAlpha=1;return n}
 function lsRoom(c,W,wall,floor){c.fillStyle=shn(wall,.5);c.fillRect(0,0,W,104);c.fillStyle=shn(floor,.5);c.fillRect(0,104,W,26);c.fillStyle='rgba(0,0,0,.08)';c.fillRect(0,102,W,3)}
@@ -2177,6 +2180,21 @@ function drawValueScene(c,W,i,t){const GY=104,cx=W/2,P=(j,k=.3)=>shn(PAL[((j%6)+
     const sx=W*.88;c.fillStyle=shn('#C35A3C',.45);mRR(c,sx-14,GY-20,28,14,2);c.fill();c.fillStyle=shn('#9097A6',.4);mRR(c,sx-7,GY-26,14,6,2);c.fill();for(let q=0;q<4;q++){const ph=(t*.45+q/4)%1;c.fillStyle=`rgba(255,255,255,${.5*(1-ph)})`;mC(c,sx+Math.sin(t*2+q)*3,GY-28-ph*24,2+ph*4);c.fill()}
     const bx=W*.4;c.fillStyle=shn('#8A6A52',.5);c.fillRect(bx-14,GY-6,28,3);mSeat(c,bx-5,GY-4,P(1),.9,0);mSeat(c,bx+5,GY-4,P(4),.85,-1.2);break}
   }SN=N}
+
+/* ═════════ 今日城市來信：小劇場 ═════════ */
+function drawLeadScene(c,W,vi,t){c.save();c.translate(-W*.0,0);drawValueScene(c,W*.62,vi,t);c.restore();
+  const n=nightAt(hourNow());c.save();c.beginPath();c.rect(W*.62,0,W*.38,130);c.clip();const[st,sb]=skyAt(hourNow());const g=c.createLinearGradient(0,0,0,130);g.addColorStop(0,rgba(st));g.addColorStop(1,rgba(sb));c.fillStyle=g;c.fillRect(W*.62,0,W*.38,130);
+  if(n>.1)for(let q=0;q<16;q++){c.fillStyle=`rgba(255,248,230,${n*(.5+.5*Math.sin(t*1.4+q))})`;c.fillRect(W*.62+((q*41.3)%(W*.38)),(q*23.7)%60,1.4,1.4)}
+  c.fillStyle=shn('#C7CBD6',.65);c.fillRect(W*.62,104,W*.38,30);c.restore();
+  const fadeG=c.createLinearGradient(W*.58,0,W*.66,0);fadeG.addColorStop(0,'rgba(255,255,255,0)');fadeG.addColorStop(1,'rgba(255,255,255,0)');
+  const col=VALUES[vi].color,hx=W*.86,hy=96;
+  c.fillStyle=shn('#EFD2B8',.3);c.beginPath();c.ellipse(hx,hy+6,22,7,0,0,Math.PI);c.fill();c.beginPath();c.ellipse(hx-14,hy+2,6,4,-.5,0,Math.PI*2);c.ellipse(hx+14,hy+2,6,4,.5,0,Math.PI*2);c.fill();
+  const CY=7,u=(t%CY)/CY,v=clamp(u/.8,0,1),e=v*v*(3-2*v);const x0=W*.32,y0=60,x=lerp(x0,hx,e),y=lerp(y0,hy-4,e)-Math.sin(e*Math.PI)*46,rot=Math.sin(t*3)*.25*(1-e)+(1-e)*.6;
+  for(let q=1;q<8;q++){const ve=Math.max(0,e-q*.04),tx=lerp(x0,hx,ve),ty=lerp(y0,hy-4,ve)-Math.sin(ve*Math.PI)*46;c.fillStyle=rgba(R(col),.6*(1-q/8)*(v<1?1:0));sparkleC(c,tx,ty,1.4)}
+  if(u<.98){c.save();c.translate(x,y);c.rotate(rot);const sc=.7+.5*e;c.scale(sc,sc);c.fillStyle='#FFFAF2';c.fillRect(-14,-9,28,18);c.strokeStyle='#E5D6C1';c.lineWidth=.8;c.strokeRect(-14,-9,28,18);
+    c.fillStyle=col;c.fillRect(5,-7,7,8);c.strokeStyle='#9A775E';c.lineWidth=.6;c.beginPath();c.arc(2,-1,5,0,Math.PI*2);c.stroke();c.strokeStyle='#C9B8A4';for(let q=0;q<3;q++){c.beginPath();c.moveTo(-11,-2+q*3.5);c.lineTo(-1,-2+q*3.5);c.stroke()}c.restore()}
+  if(v>=1){const hp=(u-.8)/.2;c.fillStyle=`rgba(229,85,63,${1-hp})`;c.font='14px serif';c.textAlign='center';c.fillText('♥',hx,hy-18-hp*20);c.fillStyle='#FFFAF2';c.fillRect(hx-10,hy-8,20,12);c.fillStyle=col;c.fillRect(hx+3,hy-7,5,6)}
+  SN=N}
 
 /* ═════════ 心事信箱：小劇場 ═════════ */
 function mLetter(c,x,y,rot,heart,a=1){c.save();c.translate(x,y);c.rotate(rot);c.globalAlpha=a;c.fillStyle='#FFF8E8';c.fillRect(-7,-5,14,10);c.strokeStyle='#C9A26B';c.lineWidth=.8;c.strokeRect(-7,-5,14,10);c.beginPath();c.moveTo(-7,-5);c.lineTo(0,1);c.lineTo(7,-5);c.stroke();if(heart){c.fillStyle='#E5553F';c.font='7px serif';c.textAlign='center';c.fillText('♥',0,4)}c.restore();c.globalAlpha=1}
