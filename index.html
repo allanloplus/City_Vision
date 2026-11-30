@@ -291,6 +291,9 @@ html.calm-lock,html.calm-lock body{overflow:hidden;overscroll-behavior:none;back
 .lc-story{font-family:var(--f-story);font-size:15px}
 .lc-real{color:#FFE3A8}
 .lc-card .qc-btns button:disabled{opacity:.35;cursor:default}
+.fc-lead{margin:8px 0 4px;color:#AEB4D3;font-size:13px;text-align:center}
+.fc-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;color:#F5EFE2;font-family:var(--f-story);font-size:16px;line-height:1.7}
+.fc-steps b{display:inline-block;font-family:var(--f-ui);font-size:11px;color:#1E1A2E;background:var(--qc);border-radius:999px;padding:0 8px;margin-right:8px;vertical-align:2px}
 .see-btn{background:none;border:0;padding:0;color:var(--accent);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
 .see-btn:hover{text-decoration:underline}
 button.stampx{background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
@@ -571,6 +574,20 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
   </div>
 </div>
 
+<div class="qwrap" id="fcard" role="dialog" aria-modal="true" aria-labelledby="fc-q" hidden>
+  <div class="qcard lc-card">
+    <button class="qc-x" id="fc-x" type="button" aria-label="關閉">×</button>
+    <p class="qc-date">我現在遇到……</p>
+    <p class="lc-promise" id="fc-q"></p>
+    <div class="ac-scene"><canvas data-fd="0" id="fc-cv" aria-hidden="true"></canvas></div>
+    <p class="fc-lead">這座城市會這樣陪你：</p>
+    <ol class="fc-steps" id="fc-steps"></ol>
+    <p class="lc-who" id="fc-who"></p>
+    <p class="lc-real" id="fc-real"></p>
+    <div class="qc-btns"><button type="button" id="fc-life">看這一站的完整政策</button><button type="button" id="fc-close">回到城市</button></div>
+  </div>
+</div>
+
 <header class="mast">
   <button type="button" class="calm-open calm-top" id="calm-open-top"><span class="calm-dot" aria-hidden="true"></span>在河邊坐一下</button>
   <div class="wrap">
@@ -588,7 +605,7 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
   <div class="toast" id="toast" role="status" hidden></div>
   <button type="button" class="act-chip" id="act-chip" hidden></button>
   <figure class="sq" id="sq" aria-labelledby="sq-h"></figure>
-  <div class="hint" id="hint">建築、星星、小站牌、小旗子都點得開。左右拖曳可以走走看。</div>
+  <div class="hint" id="hint">建築、星星、小站牌、小旗子、對話泡泡都點得開。左右拖曳可以走走看。</div>
   <div class="clock">
     <label for="clock" id="clock-label">現在</label>
     <input type="range" id="clock" min="0" max="23.99" step="0.05" aria-describedby="clock-label">
@@ -1603,10 +1620,10 @@ function hit(wx,wy){let best=-1,bd=1e9;LM.forEach((l,i)=>{const d=Math.abs(wx-l.
 cv.addEventListener('pointerdown',e=>{down={x:e.clientX,cam:camX,moved:false};camTarget=null});
 addEventListener('pointermove',e=>{
   if(down){const dx=e.clientX-down.x;if(Math.abs(dx)>6)down.moved=true;if(down.moved&&e.pointerType!=='touch'){camX=down.cam-dx/scale;clampCam();autoPause=8}}
-  if(e.target===cv){const[wx,wy]=toWorld(e);resHov=CALM?-1:resHit(wx,wy);markHov=CALM?-1:markHit(wx,wy);signHov=CALM||markHov>=0?null:signHit(wx,wy);flagHov=CALM||markHov>=0||signHov?-1:flagHit(wx,wy);if((markHov>=0||signHov||flagHov>=0)&&resHov<0){cv.classList.add('hot');hover=-1;starHov=null;return}const akh=CALM?null:actHit(wx,wy);if(akh&&resHov<0){cv.classList.add('hot');hover=-1;starHov=null;return}hover=CALM||resHov>=0?-1:hit(wx,wy);starHov=CALM||resHov>=0?null:starHit(wx,wy);cv.classList.toggle('hot',hover>=0||!!starHov||resHov>=0)}else if(hover>=0){hover=-1;cv.classList.remove('hot')}
+  if(e.target===cv){const[wx,wy]=toWorld(e);resHov=CALM?-1:resHit(wx,wy);markHov=CALM?-1:markHit(wx,wy);signHov=CALM||markHov>=0?null:signHit(wx,wy);flagHov=CALM||markHov>=0||signHov?-1:flagHit(wx,wy);bubHov=CALM||markHov>=0||signHov||flagHov>=0?-1:bubHit(wx,wy);if((markHov>=0||signHov||flagHov>=0||bubHov>=0)&&resHov<0){cv.classList.add('hot');hover=-1;starHov=null;return}const akh=CALM?null:actHit(wx,wy);if(akh&&resHov<0){cv.classList.add('hot');hover=-1;starHov=null;return}hover=CALM||resHov>=0?-1:hit(wx,wy);starHov=CALM||resHov>=0?null:starHit(wx,wy);cv.classList.toggle('hot',hover>=0||!!starHov||resHov>=0)}else if(hover>=0){hover=-1;cv.classList.remove('hot')}
 });
 addEventListener('pointercancel',()=>{down=null});
-addEventListener('pointerup',e=>{if(!down)return;const d=down;down=null;if(!d.moved&&e.target===cv&&!CALM){const[wx,wy]=toWorld(e);const ri=resHit(wx,wy);if(ri>=0){openRes(ri);return}const ak=actHit(wx,wy);if(ak){openAct(ak);return}const mk=markHit(wx,wy);if(mk>=0){openMark(mk);return}const sg=signHit(wx,wy);if(sg){openAct(sg);return}const fl=flagHit(wx,wy);if(fl>=0){openLife(fl);return}const st=starHit(wx,wy);if(st){openStar(st);return}const h=hit(wx,wy);if(h>=0){goTo(h,false)}}});
+addEventListener('pointerup',e=>{if(!down)return;const d=down;down=null;if(!d.moved&&e.target===cv&&!CALM){const[wx,wy]=toWorld(e);const ri=resHit(wx,wy);if(ri>=0){openRes(ri);return}const ak=actHit(wx,wy);if(ak){openAct(ak);return}const mk=markHit(wx,wy);if(mk>=0){openMark(mk);return}const sg=signHit(wx,wy);if(sg){openAct(sg);return}const fl=flagHit(wx,wy);if(fl>=0){openLife(fl);return}const bb=bubHit(wx,wy);if(bb>=0){openBub(bb);return}const st=starHit(wx,wy);if(st){openStar(st);return}const h=hit(wx,wy);if(h>=0){goTo(h,false)}}});
 /* 手機：水平滑動用 touch 事件，保留垂直捲動 */
 let tStart=null;
 cv.addEventListener('touchstart',e=>{const t=e.touches[0];tStart={x:t.clientX,y:t.clientY,cam:camX,lock:null}},{passive:true});
@@ -1859,7 +1876,7 @@ function frame(ts){
   ctx.setTransform(px,0,0,px,-camX*px,0);
   drawActsWater();
   if(LATE>0){ctx.fillStyle=`rgba(4,6,18,${(.24*LATE).toFixed(3)})`;ctx.fillRect(camX-4,0,viewW+8,WH)}
-  drawPetals();drawRain();if(!CALM){drawFlags();drawMarks();drawSigns();drawLabels();drawResMark();drawCompMark()}
+  drawPetals();drawRain();if(!CALM){drawBubs();drawFlags();drawMarks();drawSigns();drawLabels();drawResMark();drawCompMark()}
   Sound.update();calmTick();if(!CALM)drawScenes(performance.now());
   }catch(err){if(!frame.warned){frame.warned=1;console.error(err)}}
   requestAnimationFrame(frame);
@@ -2094,7 +2111,7 @@ lifeCv.addEventListener('click',e=>{const i=lifeHit(e);if(i>=0)openLife(i)});
 
 /* ═════════ 人生的每一站：小劇場 ═════════ */
 const LIFE_HM=[8,15.5,18.3,10,14,17,21.5];const lifeSc=new Map();
-function drawLifeScenes(t){for(const cv of document.querySelectorAll('#pc-cv,.lsc-scene canvas,#lc-scene canvas,.fd-scene canvas,.pol-scene canvas,.nt-scene canvas,.dy-scene canvas,#dy-prev,.ml-scene canvas,.vc-scene canvas,.lead-scene canvas')){if(cv.closest('[hidden]'))continue;
+function drawLifeScenes(t){for(const cv of document.querySelectorAll('#fc-cv,#pc-cv,.lsc-scene canvas,#lc-scene canvas,.fd-scene canvas,.pol-scene canvas,.nt-scene canvas,.dy-scene canvas,#dy-prev,.ml-scene canvas,.vc-scene canvas,.lead-scene canvas')){if(cv.closest('[hidden]'))continue;
   const r=cv.getBoundingClientRect();let sc=lifeSc.get(cv);if(!sc){sc={cv,c:cv.getContext('2d'),w:0,h:0,W:320};lifeSc.set(cv,sc)}
   if((r.bottom<-40||r.top>innerHeight+40)&&sc.drawn)continue;sc.drawn=true;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)continue;const d=Math.min(LITE?1:COARSE?1.5:2,devicePixelRatio||1);
   if(sc.w!==w||sc.h!==h){sc.w=w;sc.h=h;cv.width=Math.round(w*d);cv.height=Math.round(h*d)}const k=cv.height/130;sc.W=cv.width/k;sc.c.setTransform(k,0,0,k,0,0);
@@ -2491,6 +2508,20 @@ function drawFlags(){FLAG_X.forEach((x,i)=>{const l=LIFE[i],hv=i===flagHov,y=G-3
   ctx.fillStyle=l.c;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+8*s,y+3*s+w,x+15*s,y+6*s+w);ctx.lineTo(x,y+12*s);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=.8;ctx.stroke();
   ctx.fillStyle='#1E1A2E';ctx.font=`900 ${Math.round(7*s)}px "Noto Serif TC",serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(l.g,x+5*s,y+6*s);ctx.globalAlpha=1;
   if(hv){const txt=`人生的第 ${i+1} 站・${l.name}`;ctx.font='700 11px "Noto Serif TC",serif';const tw=ctx.measureText(txt).width+18;ctx.fillStyle='rgba(12,18,40,.85)';RR(x-tw/2+6,y-24,tw,18,9);ctx.fill();ctx.fillStyle='#FFF';ctx.fillText(txt,x+6,y-14.5)}})}
+const BUB_X=[1432,172,1482,1080,830,1190,82,692];let bubHov=-1;
+function bubHit(wx,wy){for(let i=0;i<BUB_X.length;i++){const x=BUB_X[i];if(Math.abs(wx-x)<10&&wy>G-44&&wy<G+2)return i}return -1}
+function drawBubs(){BUB_X.forEach((x,i)=>{const f=FINDER[i],col=LIFE[f.st].c,hv=i===bubHov,s=hv?1.3:1,bob=Math.sin(T*1.5+i)*1.2,y=G-36+bob;
+  ctx.globalAlpha=hv?1:.8;ctx.strokeStyle=sh('#9097A6',.4);ctx.lineWidth=1.1;L(x,G,x,y+7*s);
+  ctx.fillStyle='#FFFFFF';RR(x-8*s,y-6*s,16*s,11*s,5*s);ctx.fill();ctx.beginPath();ctx.moveTo(x-2*s,y+5*s);ctx.lineTo(x,y+8*s);ctx.lineTo(x+3*s,y+5*s);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.2;RR(x-8*s,y-6*s,16*s,11*s,5*s);ctx.stroke();
+  if(hv){ctx.fillStyle='#E5553F';ctx.font='9px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('♥',x,y)}else{ctx.fillStyle=col;for(let q=-1;q<=1;q++){C(x+q*3.4,y-.5,1.1);ctx.fill()}}ctx.globalAlpha=1;
+  if(hv){const txt=`我現在遇到：${f.q}`;ctx.font='700 11px "Noto Serif TC",serif';ctx.textAlign='center';ctx.textBaseline='middle';const tw=ctx.measureText(txt).width+18;let lx=clamp(x,camX+tw/2+4,camX+viewW-tw/2-4);ctx.fillStyle='rgba(12,18,40,.85)';RR(lx-tw/2,y-30,tw,18,9);ctx.fill();ctx.fillStyle='#FFF';ctx.fillText(txt,lx,y-20.5)}})}
+let fcLast=null,fcSt=0;
+function openBub(i){const f=FINDER[i],l=LIFE[f.st],fc=$('fcard');fcSt=f.st;fc.style.setProperty('--qc',l.c);$('fc-q').textContent=`「${f.q}」`;$('fc-cv').dataset.fd=i;
+  $('fc-steps').innerHTML=f.steps.map((x,k)=>`<li><b>${['第一步','第二步','第三步'][k]}</b>${x}</li>`).join('');$('fc-who').innerHTML=`<b>陪伴你的人</b>${l.who}`;$('fc-real').innerHTML=`<b>在現實裡</b>${f.real||l.real}`;
+  $('fc-life').textContent=`看「${l.name}」這一站的完整政策`;fcLast=document.activeElement;fc.hidden=false;document.documentElement.style.overflow='hidden';setTimeout(()=>{try{$('fc-close').focus({preventScroll:true})}catch(e){}},50)}
+function closeBub(){const fc=$('fcard');if(fc.hidden)return;fc.hidden=true;document.documentElement.style.overflow='';if(fcLast&&fcLast.focus)fcLast.focus({preventScroll:true})}
+$('fc-x').addEventListener('click',closeBub);$('fc-close').addEventListener('click',closeBub);$('fcard').addEventListener('click',e=>{if(e.target===$('fcard'))closeBub()});
+$('fc-life').addEventListener('click',()=>{closeBub();openLife(fcSt)});
 const COMPS=[{x:600,sp:7,dir:1},{x:1250,sp:5,dir:-1}];
 function drawCompanions(dt){COMPS.forEach((c,i)=>{c.x+=c.dir*c.sp*dt;if(c.x<40||c.x>WW-40)c.dir*=-1;const x=c.x,y=G+18,d=c.dir;if(x<camX-40||x>camX+viewW+40)return;
   if(i===0){person(x,y,sh('#9A8A7A',.3),T*2.2,true,1,d*1.3);ctx.fillStyle='#ECECEC';ctx.beginPath();ctx.arc(x+d*1.3,y-22.5,3.4,Math.PI,0);ctx.fill();ctx.strokeStyle=sh('#9A7A58',.3);ctx.lineWidth=1.3;L(x+d*5,y-10,x+d*8,y);
@@ -2603,7 +2634,7 @@ function calmTick(){if(!CALM||!calm||!calm.started||calm.done)return;const now=p
 document.querySelectorAll('.calm-open').forEach(b=>b.addEventListener('click',enterCalm));
 $('calm-x').addEventListener('click',exitCalm);$('calm-back').addEventListener('click',exitCalm);
 $('calm-pick').addEventListener('click',e=>{const b=e.target.closest('[data-min]');if(b)startCalm(+b.dataset.min)});
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('pcard').hidden){closeMark();return}if(!$('acard').hidden)return;if(!$('rcard').hidden){closeRes();return}if(!$('scard').hidden){closeStar();return}if(CALM)exitCalm()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('fcard').hidden){closeBub();return}if(!$('pcard').hidden){closeMark();return}if(!$('acard').hidden)return;if(!$('rcard').hidden){closeRes();return}if(!$('scard').hidden){closeStar();return}if(CALM)exitCalm()}});
 
 resize();
 {const[a,b]=camBounds();camX=clamp(LM[FEATURED].cx-viewW/2,a,b)}
