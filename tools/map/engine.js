@@ -209,9 +209,10 @@ function zoomAt(sx,sy,f){const wx=cam.x+(sx-cssW/2)/cam.z,wy=cam.y+(sy-cssH/2)/c
 function overview(){FOC=null;updFocus();closeSheet();flyTo(741,440,FIT,900)}
 function goTo(vi,scroll){closePanel();const c=P(...DPOS[vi]);setFocus(DPOS[vi][0],DPOS[vi][1],250,SHORT[VALUES[vi].k]);flyTo(c[0],c[1]-40,Math.max(cam.z,FIT*2.1),900);openSheet(vi)}
 /* ───── 小劇場：點了才在那一區演出 ───── */
-const inF=(px,py)=>!!FOC&&Math.hypot(px-FOC.px,py-FOC.py)<FOC.r;
+const AUTOZ=()=>Math.max(FIT*1.8,.85);let AUTO=false;
+const inF=(px,py)=>{if(FOC&&Math.hypot(px-FOC.px,py-FOC.py)<FOC.r)return true;if(!AUTO)return false;const p=P(px,py);return visP(p[0],p[1],80)};
 function setFocus(px,py,r,name){FOC={px,py,r,name};updFocus()}
-function updFocus(){const el=$('foc');if(!el)return;if(FOC){el.hidden=false;$('foc-t').textContent=`小劇場：${FOC.name}`}else el.hidden=true}
+function updFocus(){const el=$('foc');if(!el)return;if(FOC){el.hidden=false;$('foc-t').textContent=`小劇場：${FOC.name}`;$('foc-x').hidden=false}else if(AUTO){el.hidden=false;$('foc-t').textContent='放大中，畫面裡的小劇場正在演出';$('foc-x').hidden=true}else el.hidden=true}
 function districtAtPlan(px,py){let best=0,bd=1e9;DPOS.forEach((d,i)=>{const dd=Math.hypot(px-d[0],py-d[1]);if(dd<bd){bd=dd;best=i}});return best}
 /* ───── 點選與命中 ───── */
 const HRp=px=>px/cam.z;
@@ -275,7 +276,7 @@ function polyLen(pts){let s=0;const L2=[0];for(let i=1;i<pts.length;i++){s+=Math
 function along(path,u){u=((u%path.len)+path.len)%path.len;const L2=path.L;let i=1;while(i<L2.length-1&&L2[i]<u)i++;const a=path.pts[i-1],b=path.pts[i],t=(u-L2[i-1])/((L2[i]-L2[i-1])||1);return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
 const PATHS=[offR(66),offR(-66),[[0,664],[1000,664]],[[500,44],[500,656]],[[830,44],[830,656]],[[170,44],[170,656]],[[340,44],[340,300]],[[660,410],[660,656]],[[0,40],[1000,40]]].map(polyLen);
 const WALK=Array.from({length:LITE?12:28},(_,i)=>({p:i%PATHS.length,u:msr()*1000,sp:(10+msr()*10)*(msr()<.5?-1:1),c:PAL[Math.floor(msr()*6)],ph:msr()*6,s:.9+msr()*.2,pair:msr()<.35}));
-function drawWalkers(dt){if(!FOC)return;for(const w of WALK){w.u+=w.sp*dt;w.ph+=dt*Math.abs(w.sp)*.45;const pa=PATHS[w.p],[px,py]=along(pa,w.u);if(!inF(px,py))continue;const p=P(px,py);if(!vis(p[0],30))continue;
+function drawWalkers(dt){if(!FOC&&!AUTO)return;for(const w of WALK){w.u+=w.sp*dt;w.ph+=dt*Math.abs(w.sp)*.45;const pa=PATHS[w.p],[px,py]=along(pa,w.u);if(!inF(px,py))continue;const p=P(px,py);if(!vis(p[0],30))continue;
   const q=P(...along(pa,w.u+Math.sign(w.sp))),dir=q[0]>=p[0]?1:-1;person(p[0],p[1],sh(w.c,.35),w.ph,true,w.s,dir*.6);
   if(w.pair){const p2=P(...along(pa,w.u-Math.sign(w.sp)*12));person(p2[0],p2[1],sh(PAL[(PAL.indexOf(w.c)+2)%6],.35),w.ph+1,true,w.s*.85,dir*.6)}
   if(WEATHER==='rain'&&!w.pair){ctx.fillStyle=sh(w.c,.2);ctx.beginPath();ctx.arc(p[0],p[1]-26,10,Math.PI,0);ctx.fill();ctx.strokeStyle=sh('#3A3F58',.2);ctx.lineWidth=1;L(p[0],p[1]-26,p[0],p[1]-16)}}}
@@ -362,7 +363,7 @@ function tableAt(x,y,lan){if(lan||N>.3){const p0=[x-62,y-30],p1=[x+62,y-30];ctx.
   for(let k=0;k<6;k++)seated(x-50+k*20,y-2,sh(PAL[(k+1)%6],.3),.85,Math.sin(T*.8+k)*1.2);ctx.fillStyle=sh('#8A6A52',.5);ctx.fillRect(x-60,y-2,120,4);ctx.fillRect(x-56,y+2,3,8);ctx.fillRect(x+53,y+2,3,8);
   for(let k=0;k<6;k++){ctx.fillStyle=sh('#FFF8E8',.4);ctx.beginPath();ctx.ellipse(x-50+k*20,y-3,5,1.8,0,0,Math.PI*2);ctx.fill();if(k%2===0){ctx.fillStyle='rgba(255,255,255,.4)';C(x-50+k*20,y-9-((T*12+k*7)%10),1.6+((T*12+k*7)%10)*.15);ctx.fill()}}
   for(let k=0;k<6;k++)seated(x-40+k*16,y+16,sh(PAL[(k+4)%6],.3),.85,Math.sin(T*.7+k)*1.2)}
-function drawActsFront(){if(!FOC)return;const on=k=>actOn(k)&&inF(...actPl(k));
+function drawActsFront(){if(!FOC&&!AUTO)return;const on=k=>actOn(k)&&inF(...actPl(k));
   if(on('walk')){const f=fuPos();for(let k=0;k<5;k++){const px=f.px-f.dir*(18+k*13),p=P(px,riverY(px)+64+(k%2)*6);if(vis(p[0]))person(p[0],p[1],sh(PAL[(k+2)%6],.3),T*3+k,true,.9+(k%2)*.12,f.dir*.8)}}
   if(on('meal')){const p=apt('meal');tableAt(p[0],p[1],false)}
   if(on('friends')){const p=apt('friends');tableAt(p[0],p[1]+10,true)}
@@ -421,13 +422,15 @@ function pill(x,y,u,txt,sub,col,num,strong){ctx.font=`${Math.round(15*u)}px "Hun
   ctx.fillStyle=col;C(x0+h/2,y,8.5*u);ctx.fill();ctx.fillStyle='#fff';ctx.font=`${Math.round(11*u)}px "Huninn","PingFang TC",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(num,x0+h/2,y+.5*u);
   ctx.textAlign='left';ctx.font=`${Math.round(15*u)}px "Huninn","PingFang TC",sans-serif`;ctx.fillStyle=N>.45?'#FFFFFF':shd(col,.7);ctx.fillText(txt,x0+h,y+1*u);
   if(sub){ctx.font=`${Math.round(10*u)}px "Huninn","PingFang TC",sans-serif`;ctx.fillStyle=N>.45?'#C9CEE6':'#6D7896';ctx.fillText(sub,x0+h+nw+7*u,y+1.5*u)}ctx.textAlign='center'}
-function drawLabels(){const u=UK();ctx.textBaseline='middle';
+function drawLabels(){const u=UK();ctx.textBaseline='middle';TAKEN=[];
   LM.forEach((l,i)=>{const v=VALUES[i],feat=i===FEATURED,hov=i===hover||i===openVi;if(!visP(l.tx,l.ly,120))return;const y=l.ly+Math.sin(T*1.2+i)*2*u;
-    pill(l.tx,y,u*(hov?1.08:1),(feat?'★ ':'')+v.name,cam.z>FIT*1.3?SHORT[v.k]:'',v.color,String(i+1),feat||hov);
+    TAKEN.push([l.tx-60*u,y-14*u,l.tx+60*u,y+14*u]);pill(l.tx,y,u*(hov?1.08:1),(feat?'★ ':'')+v.name,cam.z>FIT*1.3?SHORT[v.k]:'',v.color,String(i+1),feat||hov);
     if(burstAt===i){const a=1-burstT/2.2;for(let k=0;k<8;k++){const an=k/8*Math.PI*2,r=(20+burstT*38)*u;ctx.fillStyle=rgba(R(v.color),a);ctx.font=`${16*u}px serif`;ctx.fillText('♥',l.tx+Math.cos(an)*r,y+Math.sin(an)*r*.6-burstT*20*u)}}})}
-function drawPois(){if(cam.z<Math.max(FIT*1.25,.55))return;const u=UK(),showName=cam.z>Math.max(FIT*1.55,.8);POIS.forEach((o,i)=>{const[x,y0]=o.tp;if(!visP(x,y0,120))return;const hv=i===hoverPoi,y=y0-16*u+Math.sin(T*1.5+i)*1.2*u;
+let TAKEN=[];const hitRect=(a)=>TAKEN.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]);
+function drawPois(){if(cam.z<Math.max(FIT*1.25,.55))return;const u=UK(),showName0=cam.z>Math.max(FIT*1.55,.8);const order=POIS.map((o,i)=>i).sort((a,b)=>(b===hoverPoi)-(a===hoverPoi));order.forEach(i=>{const o=POIS[i];const[x,y0]=o.tp;if(!visP(x,y0,120))return;const hv=i===hoverPoi,y=y0-16*u;let showName=showName0;
   ctx.strokeStyle=N>.45?'rgba(255,255,255,.5)':'rgba(40,50,80,.35)';ctx.lineWidth=1.2*u;L(x,y+10*u,x,y0);
-  if(showName||hv){const nm=hv||cam.z>FIT*2.6?o.name:o.name.split('・')[0];ctx.font=`${Math.round(12*u)}px "Huninn","PingFang TC",sans-serif`;const w=ctx.measureText(nm).width+30*u,h=22*u;ctx.fillStyle=N>.45?'rgba(14,20,44,.86)':'rgba(255,255,255,.96)';RR(x-11*u,y-h/2,w,h,h/2);ctx.fill();ctx.strokeStyle=o.c;ctx.lineWidth=1.4*u;ctx.stroke();
+  const nm=hv||cam.z>FIT*2.6?o.name:o.name.split('・')[0];ctx.font=`${Math.round(12*u)}px "Huninn","PingFang TC",sans-serif`;const nw0=ctx.measureText(nm).width+30*u,rc=[x-11*u,y-11*u,x-11*u+nw0,y+11*u];if(showName&&!hv&&hitRect(rc))showName=false;TAKEN.push(showName||hv?rc:[x-10*u,y-10*u,x+10*u,y+10*u]);
+  if(showName||hv){const w=nw0,h=22*u;ctx.fillStyle=N>.45?'rgba(14,20,44,.86)':'rgba(255,255,255,.96)';RR(x-11*u,y-h/2,w,h,h/2);ctx.fill();ctx.strokeStyle=o.c;ctx.lineWidth=1.4*u;ctx.stroke();
     ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle=N>.45?'#FFF':'#33405E';ctx.fillText(nm,x+12*u,y+1*u);ctx.textAlign='center'}
   ctx.fillStyle=o.c;C(x,y,10*u*(hv?1.15:1));ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.6*u;ctx.stroke();ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.font=`${Math.round(11*u)}px "Huninn","PingFang TC",sans-serif`;ctx.fillText(o.g,x,y+1*u)})}
 function drawResMark(){const now=performance.now(),u=UK();const list=[];if(resHov>=0)list.push(resHov);if(HL&&now<HL.until&&HL.i!==resHov)list.push(HL.i);
@@ -445,7 +448,7 @@ function showCompToast(){const n=VISIT_N;const it=COMP[n-1];const t=$('toast');
 /* ───── 晚安城市：顯示在地圖上 ───── */
 function nightNote(){const show=LATE>.5;if(show===nightShown)return;nightShown=show;let el=$('sq-night');
   if(!el){el=document.createElement('div');el.id='sq-night';el.className='sq-night map-night';stage.appendChild(el)}
-  if(show){el.innerHTML=`<p class="nn-t">晚安。今天辛苦了。</p><p class="nn-s">${NIGHT_LINES[((DAY%NIGHT_LINES.length)+NIGHT_LINES.length)%NIGHT_LINES.length]}</p>`;el.hidden=false}else el.hidden=true}
+  if(show){el.innerHTML=`<p class="nn-t">晚安。今天辛苦了。</p><p class="nn-s">${NIGHT_LINES[((DAY%NIGHT_LINES.length)+NIGHT_LINES.length)%NIGHT_LINES.length]}</p><button type="button" class="nn-x" aria-label="關閉晚安訊息">×</button>`;el.hidden=false;el.onclick=()=>{el.hidden=true};clearTimeout(nightNote.t);nightNote.t=setTimeout(()=>{el.hidden=true},12000)}else el.hidden=true}
 /* ═════════ 面板：頁面各區塊收起來，點地圖上的地方才打開 ═════════ */
 const PANELS={letter:['今日城市來信',$('lead')],season:['今日時節',$('season')],quote:['今日名言',$('sq')],six:['今天，六個街區的小事',$('cards').closest('section')],residents:['城裡的人',document.querySelector('.residents')],
   gov:['市政府・陪伴',$('gov')],mail:['心事信箱',document.querySelector('.mailbox')],notice:['市政公告',$('notices').closest('section')],diary:['心情日記',document.querySelector('.diary')]};
@@ -483,7 +486,7 @@ function drawWorld(dt){
   drawRiverFx();drawTram();drawScreen();drawPlaza();drawLighthouse();drawTower();drawOldStreet();drawFestBack();drawResBack();
   drawFerris();drawWalkers(dt);drawCompanions(dt);drawResFront(dt);drawActsFront();drawFestFront();drawParticles();drawPetals();drawMyStars();drawRain();
   if(LATE>0){ctx.fillStyle=`rgba(4,6,18,${(.2*LATE).toFixed(3)})`;ctx.fillRect(camX-4,camY-4,viewW+8,viewH+8)}
-  if(!CALM){drawFocusRing();if(MAPA>.01){ctx.globalAlpha=MAPA;drawBubs();drawFlags();drawMarks();drawSigns();ctx.globalAlpha=1}drawPois();drawLabels();drawResMark();drawCompMark()}}
+  if(!CALM){drawFocusRing();if(MAPA>.01){ctx.globalAlpha=MAPA;drawBubs();drawFlags();drawMarks();drawSigns();ctx.globalAlpha=1}drawLabels();drawPois();drawResMark();drawCompMark()}}
 frame.prev=0;
 function frame(ts){
   const cap=LITE?48:COARSE?30:0;if(cap&&ts-frame.prev<cap){requestAnimationFrame(frame);return}frame.prev=ts;
@@ -496,6 +499,7 @@ function frame(ts){
   if(CALM){if(!frame.calm){frame.calm=1;calmPx=clamp(toPlan(cam.x,cam.y)[0],120,880);const p=P(calmPx,riverY(calmPx));flyTo(p[0],p[1],FIT*1.8,1400)}else if(!camAnim&&!RM){calmPx+=calmDir*5*rdt;if(calmPx>880)calmDir=-1;if(calmPx<120)calmDir=1;const p=P(calmPx,riverY(calmPx));cam.x=lerp(cam.x,p[0],.05);cam.y=lerp(cam.y,p[1],.05)}}else frame.calm=0;
   if(camAnim){const u=clamp((ts-camAnim.t0)/camAnim.d,0,1),e=ease(u);cam.x=lerp(camAnim.f.x,camAnim.t.x,e);cam.y=lerp(camAnim.f.y,camAnim.t.y,e);cam.z=camAnim.f.z*Math.pow(camAnim.t.z/camAnim.f.z,e);if(u>=1){camAnim=null;gestureEnd=ts}}
   clampView();applyCam();
+  {const a=cam.z>=AUTOZ()&&!CALM;if(a!==AUTO){AUTO=a;updFocus()}}
   updateParticles(dt);syncBase(ts);
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
   if(STAGE_VIS||CALM){const px=cam.z*dpr;ctx.setTransform(px,0,0,px,dpr*(cssW/2-cam.x*cam.z),dpr*(cssH/2-cam.y*cam.z));drawWorld(dt)}

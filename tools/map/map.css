@@ -37,7 +37,11 @@ footer,#nav{display:none!important}
 .foc-chip i{width:8px;height:8px;border-radius:50%;background:#FFD38A;box-shadow:0 0 8px 2px rgba(255,211,138,.7);flex:none}
 .foc-chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .foc-chip button{border:1px solid rgba(255,243,220,.4);background:transparent;color:#FFF3DC;border-radius:999px;padding:2px 12px;font-size:12px;flex:none}
-.sq-night.map-night{position:absolute;left:50%;transform:translateX(-50%);top:max(118px,calc(env(safe-area-inset-top,0px) + 112px));text-align:center;background:rgba(10,14,32,.62);border-radius:16px;padding:10px 18px;max-width:calc(100% - 32px);margin:0}
+.sq-night.map-night{position:absolute;left:0;right:0;margin:0 auto;width:max-content;max-width:min(420px,calc(100% - 24px));transform:none;animation:nnin 1.6s ease both;top:max(118px,calc(env(safe-area-inset-top,0px) + 112px));text-align:center;background:rgba(10,14,32,.72);border-radius:14px;padding:8px 36px 8px 16px;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+@keyframes nnin{from{opacity:0}to{opacity:1}}
+.sq-night.map-night .nn-t{font-size:15px;letter-spacing:.2em}
+.sq-night.map-night .nn-s{font-size:13px;line-height:1.6}
+.nn-x{position:absolute;top:4px;right:6px;border:0;background:none;color:#D9DDF0;font-size:18px;line-height:1;padding:4px 6px}
 /* 面板：電腦在右側，手機從下方滑出 */
 main#panel{position:fixed;z-index:30;top:0;right:0;bottom:0;width:min(480px,100%);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);box-shadow:-18px 0 50px rgba(20,30,60,.22);transform:translateX(105%);visibility:hidden;transition:transform .35s ease,visibility 0s linear .35s;padding-bottom:env(safe-area-inset-bottom,0px)}
 body.panel-open main#panel{transform:none;visibility:visible;transition:transform .35s ease}
@@ -90,7 +94,7 @@ html.calm-lock .mast,html.calm-lock main#panel,.stage.calm .zoom-ctl,.stage.calm
   .act-chip{left:max(12px,env(safe-area-inset-left,0px));right:auto;bottom:max(96px,calc(env(safe-area-inset-bottom,0px) + 96px));max-width:calc(100% - 180px)}
   .foc-chip{top:max(62px,calc(env(safe-area-inset-top,0px) + 58px))}
   .toast{top:max(106px,calc(env(safe-area-inset-top,0px) + 102px));width:calc(100% - 24px);max-width:none}
-  .sq-night.map-night{top:max(170px,calc(env(safe-area-inset-top,0px) + 166px))}
+  .sq-night.map-night{top:max(196px,calc(env(safe-area-inset-top,0px) + 192px))}
   .map-legend{bottom:max(140px,calc(env(safe-area-inset-bottom,0px) + 140px));max-width:calc(100% - 80px)}
 }
 @media (prefers-reduced-motion:reduce){main#panel{transition:none!important}}
