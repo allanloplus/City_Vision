@@ -34,6 +34,8 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .mast{padding-block:22px 16px}
 .mast .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 28px}
 .mast h1{font-weight:900;font-size:clamp(30px,5.4vw,48px);letter-spacing:.08em;line-height:1.1}
+.ver-link{display:inline-block;margin-top:8px;font-size:13px;font-weight:600;color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 12px;background:var(--surface)}
+.ver-link:hover{border-color:var(--accent)}
 .six{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-family:var(--f-display);font-weight:600;font-size:15px;letter-spacing:.12em}
 .six span{display:inline-flex;align-items:center;gap:6px}
 .six i{width:9px;height:9px;border-radius:50%;display:inline-block}
@@ -603,6 +605,7 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
     <div>
       <h1>Allan's 城市烏托邦</h1>
       <div class="six" id="six"></div>
+      <a class="ver-link" id="ver-link" href="map.html" hidden>切換到街道地圖 →</a>
     </div>
     <div class="meta" id="meta"></div>
   </div>
@@ -1033,6 +1036,9 @@ let streak=0;{const s=new Set(visits);const d=new Date(NOW);while(s.has(keyOf(d)
 let moved=store.get('cv.moved',{});if(typeof moved!=='object'||!moved)moved={};
 const movedKey=vi=>TODAY+':'+vi;
 const movedTotal=vi=>Object.keys(moved).filter(k=>k.endsWith(':'+vi)).length;
+
+/* ───────── 版本切換：街道地圖上線後才顯示 ───────── */
+try{fetch('map.html',{method:'HEAD',cache:'no-store'}).then(r=>{if(r.ok)$('ver-link').hidden=false}).catch(()=>{})}catch(e){}
 
 /* ───────── 報頭 ───────── */
 $('six').innerHTML=VALUES.map(v=>`<span><i style="background:${v.color}"></i>${v.name}</span>`).join('');
