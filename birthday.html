@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>生日陪伴・城市烏托邦</title>
+<meta name="description" content="城市烏托邦寄來一張生日賀卡。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Allan's 城市烏托邦">
+<meta property="og:title" content="城市烏托邦寄來一張生日賀卡 🎂">
+<meta property="og:description" content="今天是你的生日。整座城市的燈，今晚為你多亮一盞。點開看看大家想對你說的話。">
+<meta property="og:image" content="https://allanloplus.github.io/City_Vision/birthday-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@600;900&display=swap">
+<style>
+[hidden]{display:none!important}
+:root{
+  --bg:#EBEFF6; --surface:#FFFFFF; --surface-2:#F4F6FB; --ink:#18203A; --muted:#58617E; --line:#D2D8E6; --accent:#B9481C;
+  --paper:#FFFAF2; --paper-ink:#3B2F27; --paper-line:#EFE2D0; --paper-edge:#E5D6C1; --postmark:#9A775E;
+  --sky1:#0B1330; --sky2:#23305E; --sky3:#4A3A6B;
+  --joy:#F2B33D; --free:#4E9FE0; --true:#3FB8A6; --brave:#E5553F; --beauty:#E87FAE; --warm:#F0883A;
+  --vc:var(--warm);
+  --f-display:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --f-story:"LXGW WenKai TC","Kaiti TC","BiauKai","DFKai-SB","Noto Serif TC",serif;
+  --f-ui:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D1224; --surface:#161D35; --surface-2:#1C2441; --ink:#E8ECF7; --muted:#9BA4C2; --line:#2A3354; --accent:#F2A365;
+  --paper:#2B2522; --paper-ink:#F1E6DA; --paper-line:#41372F; --paper-edge:#3B322C; --postmark:#C2A58E; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1224; --surface:#161D35; --surface-2:#1C2441; --ink:#E8ECF7; --muted:#9BA4C2; --line:#2A3354; --accent:#F2A365;
+  --paper:#2B2522; --paper-ink:#F1E6DA; --paper-line:#41372F; --paper-edge:#3B322C; --postmark:#C2A58E; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.65;min-height:100vh}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* 頂部 */
+.top{padding:18px 0 6px}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.brand{font-family:var(--f-display);font-weight:900;letter-spacing:.08em;font-size:20px;color:var(--ink);text-decoration:none}
+.brand small{font-family:var(--f-ui);font-weight:600;font-size:12px;letter-spacing:.12em;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 10px;margin-left:8px;vertical-align:.2em}
+.pill{display:inline-block;font-size:13px;font-weight:600;color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 12px;background:var(--surface)}
+.pill:hover{border-color:var(--accent)}
+
+/* 製作頁 */
+.make{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;padding-top:14px;padding-bottom:48px;align-items:start}
+@media (max-width:860px){.make{grid-template-columns:1fr}}
+.intro h1{font-size:clamp(26px,4.2vw,36px);letter-spacing:.06em;line-height:1.25}
+.intro p{color:var(--muted);margin:8px 0 0}
+.form{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+.field{display:block;margin-bottom:16px}
+.field>span{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:14px;margin-bottom:6px}
+.field>span em{font-style:normal;font-weight:400;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);padding:10px 12px;font-size:16px}
+.field textarea{min-height:96px;resize:vertical;font-family:var(--f-story);line-height:1.7}
+.req{color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px}
+.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.vals{display:flex;flex-wrap:wrap;gap:8px}
+.vals button{border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:5px 14px 5px 10px;display:inline-flex;align-items:center;gap:7px;font-size:14px}
+.vals button i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.vals button[aria-pressed="true"]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);font-weight:700}
+.note{font-size:12px;color:var(--muted);margin:4px 0 0}
+.share{margin-top:18px;border-top:1px dashed var(--line);padding-top:16px}
+.share h2{font-size:17px;letter-spacing:.06em;margin-bottom:10px}
+.sbtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.sbtn{display:flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:12px;padding:11px 10px;font-weight:700;font-size:15px;text-decoration:none;color:#fff;min-height:46px}
+.sbtn svg{width:20px;height:20px;flex:none}
+.s-line{background:#06C755}.s-fb{background:#1877F2}.s-mail{background:#5B6478}.s-copy{background:var(--ink);color:var(--bg)}.s-more{background:var(--accent)}
+.sbtn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.linkbox{margin-top:10px;display:flex;gap:8px}
+.linkbox input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);padding:8px 10px;font-size:13px;color:var(--muted)}
+.preview-h{font-size:13px;color:var(--muted);letter-spacing:.2em;margin:0 0 8px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#18203A;color:#F4F6FF;padding:8px 18px;border-radius:999px;font-size:14px;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+
+/* 賀卡舞台（夜空 + 城市剪影） */
+.stage{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,var(--sky1),var(--sky2) 60%,var(--sky3));padding:26px 18px 120px;isolation:isolate;box-shadow:0 14px 40px rgba(16,22,50,.25)}
+.stage.full{border-radius:0;min-height:100vh;min-height:100dvh;padding:calc(28px + env(safe-area-inset-top,0px)) 16px 150px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:none}
+.stars{position:absolute;inset:0;z-index:-2;pointer-events:none}
+.sky-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.skyline{position:absolute;left:0;right:0;bottom:0;width:100%;height:110px;z-index:-1;pointer-events:none}
+.stage.full .skyline{height:140px}
+
+.card{position:relative;width:min(560px,100%);margin:0 auto;background:var(--paper);color:var(--paper-ink);border-radius:6px;padding:26px 26px 22px;box-shadow:0 1px 0 var(--paper-edge),0 18px 44px rgba(0,0,0,.35);background-image:repeating-linear-gradient(180deg,transparent 0 33px,var(--paper-line) 33px 34px);background-position:0 92px;animation:cardin 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cardin{from{opacity:0;transform:translateY(18px) rotate(-1deg)}to{opacity:1;transform:none}}
+.card::before{content:"";position:absolute;inset:8px;border:1.5px dashed color-mix(in srgb,var(--vc) 55%,transparent);border-radius:4px;pointer-events:none}
+.stamp{position:absolute;top:16px;right:18px;width:64px;height:78px;background:var(--vc);border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:var(--f-display);font-weight:900;font-size:24px;line-height:1;box-shadow:0 0 0 4px var(--paper),0 0 0 5px var(--paper-edge);transform:rotate(4deg)}
+.stamp small{font-family:var(--f-ui);font-size:9px;letter-spacing:.1em;margin-top:6px;font-weight:600;opacity:.95}
+.postmark{position:absolute;top:22px;right:66px;width:76px;height:76px;border:2px solid var(--postmark);border-radius:50%;color:var(--postmark);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;letter-spacing:.06em;line-height:1.35;transform:rotate(-14deg);opacity:.75;z-index:1;text-align:center;pointer-events:none}
+.postmark b{font-size:11px;font-weight:700}
+.card .k{padding-right:140px;font-size:12px;letter-spacing:.3em;color:var(--postmark);margin:0 0 6px}
+.card h2{font-family:var(--f-story);font-weight:700;font-size:clamp(26px,6vw,36px);line-height:1.3;letter-spacing:.04em;padding-right:140px;min-height:1.3em;word-break:break-word}
+.card h2 .hb{display:block;white-space:nowrap}
+.card h2 .nm{display:block}
+.card h2 .nm{color:var(--vc);filter:saturate(1.1) brightness(.85)}
+:root[data-theme="dark"] .card h2 .nm{filter:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .card h2 .nm{filter:none}}
+.msg{font-family:var(--f-story);font-size:19px;line-height:34px;margin:20px 0 6px;min-height:68px;white-space:pre-wrap;word-break:break-word}
+.msg .cur{display:inline-block;width:2px;height:1.1em;background:var(--paper-ink);vertical-align:-.15em;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.sign{font-family:var(--f-story);text-align:right;font-size:18px;margin:4px 0 0}
+.sign small{display:block;font-size:13px;color:var(--postmark);font-family:var(--f-ui)}
+.town{font-size:13px;color:var(--postmark);margin:16px 0 0;padding-top:12px;border-top:1px dashed var(--paper-edge);line-height:1.8}
+
+/* 蛋糕 */
+.cake-wrap{display:flex;flex-direction:column;align-items:center;margin:16px auto 0}
+.cake{width:150px;height:auto;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cake .flame{transform-origin:50% 100%;transform-box:fill-box;animation:flick .9s ease-in-out infinite alternate}
+.cake .flame:nth-of-type(2n){animation-duration:1.15s}
+@keyframes flick{from{transform:scale(1,1) rotate(-3deg)}to{transform:scale(.88,1.08) rotate(3deg)}}
+.cake.out .flame{animation:none;opacity:0;transition:opacity .4s}
+.cake .smoke{opacity:0}
+.cake.out .smoke{animation:smoke 1.8s ease-out forwards}
+@keyframes smoke{0%{opacity:.7;transform:translateY(0)}100%{opacity:0;transform:translateY(-22px)}}
+.blow{margin-top:6px;background:var(--vc);color:#fff;border:none;border-radius:999px;padding:8px 20px;font-weight:700;letter-spacing:.06em;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.wish{font-family:var(--f-story);font-size:16px;color:var(--paper-ink);margin:8px 0 0;text-align:center}
+
+.after{position:relative;z-index:2;width:min(560px,100%);margin:18px auto 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.after a,.after button{background:rgba(255,255,255,.12);color:#F4F6FF;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 16px;font-size:14px;text-decoration:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.after a:hover,.after button:hover{background:rgba(255,255,255,.2)}
+.after .primary{background:#F2B33D;color:#2A1F05;border-color:#F2B33D;font-weight:700}
+
+@media (max-width:520px){
+  .card{padding:22px 18px 18px}
+  .stamp{width:54px;height:66px;font-size:20px;top:14px;right:14px}
+  .postmark{width:64px;height:64px;top:18px;right:54px;font-size:8.5px}
+  .card h2,.card .k{padding-right:112px}
+  .msg{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  .card,.cake .flame{animation:none}
+}
+</style>
+</head>
+<body>
+
+<!-- 製作模式 -->
+<div id="maker" hidden>
+  <header class="top"><div class="wrap">
+    <a class="brand" href="index.html">Allan's 城市烏托邦<small>生日陪伴</small></a>
+    <a class="pill" href="index.html">← 回到城市</a>
+  </div></header>
+  <main class="wrap make">
+    <div>
+      <div class="intro">
+        <h1>今天，誰生日？</h1>
+        <p>寫下壽星的名字，城市會替你做一張生日賀卡。做好後用 LINE、Facebook 或 Email 把連結傳給他——他點開，就會看到整座城市在為他慶生。</p>
+      </div>
+      <form class="form" id="form" autocomplete="off" onsubmit="return false">
+        <label class="field">
+          <span><b style="font-weight:inherit">壽星的名字 <span class="req">*</span></b><em id="c-to">0 / 20</em></span>
+          <input id="to" maxlength="20" placeholder="例如：小美、王大哥、阿嬤" required>
+        </label>
+        <div class="field">
+          <span>祝福的主題</span>
+          <div class="vals" id="vals" role="group" aria-label="祝福的主題"></div>
+        </div>
+        <label class="field">
+          <span>想對他說的話<em id="c-msg">0 / 120</em></span>
+          <textarea id="msg" maxlength="120"></textarea>
+          <div class="row" style="margin-top:6px"><button type="button" class="ghost" id="swap">換一句城市的祝福</button></div>
+        </label>
+        <label class="field">
+          <span>署名<em id="c-from">0 / 20</em></span>
+          <input id="from" maxlength="20" placeholder="例如：你的老同學 Allan（可不填）">
+        </label>
+        <p class="note">賀卡內容只放在連結裡，不會存到任何伺服器。連結會包含壽星的名字，分享給社群平台時平台也看得到；若在意，可以只寫暱稱。</p>
+
+        <div class="share" id="share">
+          <h2>分享賀卡</h2>
+          <div class="sbtns">
+            <a class="sbtn s-line" id="sh-line" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5 1.1-.5 5.9-3.5 8-5.9C21.4 14.3 22 12.7 22 11c0-4.4-4.5-8-10-8Zm-3.6 10.4H6.4c-.3 0-.5-.2-.5-.5V9c0-.3.2-.5.5-.5s.5.2.5.5v3.4h1.5c.3 0 .5.2.5.5s-.2.5-.5.5Zm2-.5c0 .3-.2.5-.5.5s-.5-.2-.5-.5V9c0-.3.2-.5.5-.5s.5.2.5.5v3.9Zm4.6 0c0 .2-.1.4-.3.5h-.2c-.2 0-.3-.1-.4-.2l-2-2.7v2.4c0 .3-.2.5-.5.5s-.5-.2-.5-.5V9c0-.2.1-.4.3-.5h.2c.2 0 .3.1.4.2l2 2.7V9c0-.3.2-.5.5-.5s.5.2.5.5v3.9Zm3.2-2.5c.3 0 .5.2.5.5s-.2.5-.5.5h-1.5v1h1.5c.3 0 .5.2.5.5s-.2.5-.5.5h-2c-.3 0-.5-.2-.5-.5V9c0-.3.2-.5.5-.5h2c.3 0 .5.2.5.5s-.2.5-.5.5h-1.5v1h1.5Z"/></svg>LINE</a>
+            <a class="sbtn s-fb" id="sh-fb" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0 0 22 12Z"/></svg>Facebook</a>
+            <a class="sbtn s-mail" id="sh-mail"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 6h18v12H3z M3 7l9 6 9-6"/></svg>Email</a>
+            <button type="button" class="sbtn s-copy" id="sh-copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg>複製連結</button>
+            <button type="button" class="sbtn s-more" id="sh-more" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 3v12M7 8l5-5 5 5M5 13v8h14v-8"/></svg>其他分享</button>
+          </div>
+          <div class="linkbox"><input id="link" readonly aria-label="賀卡連結"><a class="pill" id="open" target="_blank" rel="noopener">開啟</a></div>
+          <p class="note" id="share-note">先填壽星的名字，分享按鈕就會亮起來。</p>
+        </div>
+      </form>
+    </div>
+    <div>
+      <p class="preview-h">賀卡預覽</p>
+      <div class="stage" id="pv-stage"></div>
+    </div>
+  </main>
+</div>
+
+<!-- 收卡模式 -->
+<div id="viewer" hidden></div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const VALS=[
+  {k:'joy',  n:'快樂',c:'#F2B33D',b:[
+    '願你這一歲，笑出聲的時候，比忍住的時候多。',
+    '生日快樂！願你每天都有一件小事，值得你偷偷笑一下。',
+    '願今天的蛋糕夠甜，明天的日子也一樣甜。']},
+  {k:'free', n:'自由',c:'#4E9FE0',b:[
+    '願你這一年，想去的地方都能出發，想說的話都能說出口。',
+    '生日快樂！願你像風箏廣場上的風箏，飛得高，也知道線的另一端有人牽著。',
+    '願你不必活成誰期待的樣子，只要活成你喜歡的樣子。']},
+  {k:'true', n:'真實',c:'#3FB8A6',b:[
+    '謝謝你一直是真真實實的你。生日快樂，願你被看見、被懂得。',
+    '願你這一年，不用假裝很好；累了可以說累，開心就大聲說開心。',
+    '生日快樂！你本來的樣子，就已經很好了。']},
+  {k:'brave',n:'勇氣',c:'#E5553F',b:[
+    '願你這一歲，想試的事情都敢踏出第一步——一步一步就好。',
+    '生日快樂！過去這一年你撐過的事，比你以為的還要多。辛苦了，也謝謝你。',
+    '願你有勇氣開始，也有勇氣休息。']},
+  {k:'beauty',n:'美好',c:'#E87FAE',b:[
+    '願你這一年，常常遇見好天氣、好吃的東西和好的人。',
+    '生日快樂！你讓這個世界多了一點點美好，今天換大家把美好送給你。',
+    '願你的日子像花園一樣，每個季節都有花開。']},
+  {k:'warm', n:'溫暖',c:'#F0883A',b:[
+    '生日快樂！願你走到哪裡，都有一盞燈為你亮著。',
+    '謝謝你出生在這個世界上。有你在，真好。',
+    '願你這一年，冷的時候有人遞上一碗熱湯，難過的時候有人陪你坐一下。']}
+];
+const TOWN=[
+  '城裡的人也來了：橘貓橘子在你腳邊蹭了蹭，阿月姨端來一碗熱湯圓，阿福伯把今天的報紙摺成一頂紙帽子，小宇和阿公在河邊為你放了一盞天燈。',
+  '今晚，城市為你多亮了一盞燈。摩天輪轉到最高點的時候，車廂裡的人都對著夜空說了一聲「生日快樂」。',
+  '老街巷的窗燈一扇一扇亮起來，像在為你點蠟燭。阿月姨說：「生日要吃湯圓，圓圓滿滿。」'
+];
+const LIM={to:20,msg:120,from:20};
+const clip=(s,n)=>Array.from(String(s||'').replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g,'').trim()).slice(0,n).join('');
+const pad=n=>String(n).padStart(2,'0');
+const todayKey=()=>{const d=new Date();return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())};
+const fmtDate=k=>/^\d{8}$/.test(k)?`${k.slice(0,4)}.${k.slice(4,6)}.${k.slice(6,8)}`:'';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let toastT=0;
+function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2200)}
+
+/* 連結：資料放在網址參數（?to=…&msg=…&from=…&v=…&d=…），不經過任何伺服器保存 */
+function readParams(){
+  const q=new URLSearchParams(location.search);
+  if(!q.get('to')&&location.hash.length>1){const h=new URLSearchParams(location.hash.slice(1));if(h.get('to'))return h}
+  return q;
+}
+function cardURL(c){
+  const u=new URL('birthday.html',location.href);u.search='';u.hash='';
+  const q=new URLSearchParams();
+  q.set('to',c.to);if(c.msg)q.set('msg',c.msg);if(c.from)q.set('from',c.from);q.set('v',c.v);q.set('d',c.d);
+  return u.href+'?'+q.toString();
+}
+
+/* 夜空與城市剪影（SVG，固定亂數讓每次樣子一樣） */
+function rng(seed){let s=seed>>>0||1;return()=>(s=(s*1664525+1013904223)>>>0)/4294967296}
+function skySVG(seed){
+  const r=rng(seed);let st='';
+  for(let i=0;i<70;i++){const x=(r()*100).toFixed(2),y=(r()*62).toFixed(2),o=(.35+r()*.6).toFixed(2),s=(r()<.12?1.6:.9).toFixed(1);st+=`<circle cx="${x}%" cy="${y}%" r="${s}" fill="#fff" opacity="${o}"/>`}
+  st+='<circle cx="86%" cy="16%" r="22" fill="#FFF3C9" opacity=".92"/>';
+  return `<svg class="stars" aria-hidden="true" width="100%" height="100%">${st}</svg>`;
+}
+function skylineSVG(seed){
+  const r=rng(seed*7+3);let b='',w='',x=0;
+  while(x<1000){const bw=36+r()*60,bh=30+r()*(x>380&&x<620?70:95);
+    b+=`<rect x="${x.toFixed(1)}" y="${(140-bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}"/>`;
+    for(let yy=140-bh+8;yy<130;yy+=13)for(let xx=x+6;xx<x+bw-8;xx+=11)if(r()<.38)w+=`<rect x="${xx.toFixed(1)}" y="${yy.toFixed(1)}" width="5" height="7" rx="1"/>`;
+    x+=bw+2+r()*6}
+  return `<svg class="skyline" viewBox="0 0 1000 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#0A0F26">${b}</g><g fill="#F6C76B" opacity=".85">${w}</g><rect y="132" width="1000" height="8" fill="#1B2A55"/></svg>`;
+}
+function cakeSVG(){
+  const c=['#F2B33D','#4E9FE0','#3FB8A6','#E5553F','#E87FAE','#F0883A'];let cand='';
+  c.forEach((col,i)=>{const x=34+i*16.4;
+    cand+=`<rect x="${x-2.2}" y="30" width="4.4" height="20" rx="1.5" fill="${col}"/>`+
+      `<path class="flame" d="M${x} 16c3 4 4.2 7 4.2 9a4.2 4.2 0 0 1-8.4 0c0-2 1.2-5 4.2-9z" fill="#FFC23D"/>`+
+      `<circle class="smoke" cx="${x}" cy="24" r="2.6" fill="#C9CDD8"/>`});
+  return `<svg class="cake" viewBox="0 0 150 120" role="img" aria-label="插著六根蠟燭的生日蛋糕">
+    ${cand}
+    <rect x="22" y="50" width="106" height="30" rx="6" fill="#FFF1E2" stroke="#E8CFB4"/>
+    <path d="M22 60q8 8 13 0t13 0 13 0 13 0 13 0 13 0 13 0 13 0" fill="none" stroke="#E87FAE" stroke-width="4" stroke-linecap="round"/>
+    <rect x="12" y="80" width="126" height="30" rx="6" fill="#F7D9B8" stroke="#E2BE97"/>
+    <g fill="#E5553F">${[24,40,56,72,88,104,120].map(x=>`<circle cx="${x+4}" cy="94" r="3"/>`).join('')}</g>
+    <rect x="4" y="110" width="142" height="6" rx="3" fill="#C9B79F"/>
+  </svg>`;
+}
+function hashStr(s){let h=2166136261;for(const ch of s){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
+
+/* 賀卡本體 */
+function cardHTML(){
+  return `<article class="card" aria-live="polite">
+    <div class="stamp" aria-hidden="true"><span class="st-v"></span><small>城市郵政</small></div>
+    <div class="postmark" aria-hidden="true"><b>城市烏托邦</b><span class="pm-d"></span><span>生日郵局</span></div>
+    <p class="k">城市烏托邦・生日來信</p>
+    <h2><span class="nm"></span><span class="hb"></span></h2>
+    <p class="msg"></p>
+    <p class="sign"></p>
+    <div class="cake-wrap">${cakeSVG()}<button type="button" class="blow">許個願，吹蠟燭</button><p class="wish" hidden></p></div>
+    <p class="town"></p>
+  </article>`;
+}
+function fillCard(root,c,{type=false}={}){
+  const v=VALS[c.v]||VALS[5];
+  root.style.setProperty('--vc',v.c);
+  root.querySelector('.st-v').textContent=v.n;
+  root.querySelector('.pm-d').textContent=fmtDate(c.d);
+  root.querySelector('.nm').textContent=c.to||'壽星';
+  root.querySelector('.hb').textContent='生日快樂！';
+  const sign=root.querySelector('.sign');sign.textContent='';
+  sign.append(document.createTextNode('— '+(c.from||'城市烏托邦的大家')));
+  const sm=document.createElement('small');sm.textContent=fmtDate(c.d)+'　寄自城市烏托邦';sign.append(sm);
+  root.querySelector('.town').textContent=TOWN[hashStr((c.to||'')+c.d)%TOWN.length];
+  const msg=root.querySelector('.msg'),text=c.msg||v.b[0];
+  clearInterval(msg._t);
+  if(!type||reduce){msg.textContent=text;return}
+  const chars=Array.from(text);let i=0;msg.textContent='';
+  const cur=document.createElement('span');cur.className='cur';
+  const tn=document.createTextNode('');msg.append(tn,cur);
+  msg._t=setInterval(()=>{tn.data+=chars[i++]||'';if(i>=chars.length){clearInterval(msg._t);setTimeout(()=>cur.remove(),900)}},70);
+}
+function bindCake(root,stage,name){
+  const cake=root.querySelector('.cake'),btn=root.querySelector('.blow'),wish=root.querySelector('.wish');
+  const blow=()=>{
+    if(cake.classList.contains('out')){cake.classList.remove('out');wish.hidden=true;btn.textContent='許個願，吹蠟燭';return}
+    cake.classList.add('out');btn.textContent='再點一次蠟燭';
+    wish.hidden=false;wish.textContent=`願望已經寄出去了。${name?name+'，':''}這一年要好好的。`;
+    burst(stage);
+  };
+  btn.addEventListener('click',blow);cake.addEventListener('click',blow);
+}
+
+/* 彩帶與天燈（canvas） */
+function burst(stage){
+  if(reduce)return;
+  let cv=stage.querySelector('.sky-canvas');
+  if(!cv){cv=document.createElement('canvas');cv.className='sky-canvas';cv.setAttribute('aria-hidden','true');stage.prepend(cv)}
+  const dpr=Math.min(devicePixelRatio||1,2),W=stage.clientWidth,H=stage.clientHeight;
+  cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  const cols=VALS.map(v=>v.c),P=[];
+  for(let i=0;i<140;i++)P.push({k:'c',x:W/2+(Math.random()-.5)*120,y:H*.55,vx:(Math.random()-.5)*9,vy:-6-Math.random()*8,r:Math.random()*6.28,vr:(Math.random()-.5)*.3,c:cols[i%6],s:5+Math.random()*5});
+  for(let i=0;i<9;i++)P.push({k:'l',x:W*(.08+Math.random()*.84),y:H+20+Math.random()*120,vy:-.6-Math.random()*.7,ph:Math.random()*6,s:12+Math.random()*8});
+  const t0=performance.now();
+  (function step(t){
+    const dt=t-t0;g.clearRect(0,0,W,H);let alive=false;
+    for(const p of P){
+      if(p.k==='c'){p.vy+=.22;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+        if(p.y<H+20){alive=true;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);g.restore()}}
+      else{p.y+=p.vy;const sx=p.x+Math.sin(dt/900+p.ph)*8;
+        if(p.y>-40){alive=true;const a=Math.min(1,(H+40-p.y)/120);g.globalAlpha=a*.95;
+          const gr=g.createRadialGradient(sx,p.y,1,sx,p.y,p.s*1.8);gr.addColorStop(0,'rgba(255,200,110,.55)');gr.addColorStop(1,'rgba(255,200,110,0)');
+          g.fillStyle=gr;g.beginPath();g.arc(sx,p.y,p.s*1.8,0,7);g.fill();
+          g.fillStyle='#FFB653';g.beginPath();g.moveTo(sx-p.s*.5,p.y-p.s*.7);g.lineTo(sx+p.s*.5,p.y-p.s*.7);g.lineTo(sx+p.s*.38,p.y+p.s*.6);g.lineTo(sx-p.s*.38,p.y+p.s*.6);g.closePath();g.fill();
+          g.fillStyle='#FFE7B0';g.fillRect(sx-p.s*.22,p.y+p.s*.2,p.s*.44,p.s*.3);g.globalAlpha=1}}
+    }
+    if(alive&&dt<16000)requestAnimationFrame(step);else g.clearRect(0,0,W,H);
+  })(t0);
+}
+
+/* ===== 收卡模式 ===== */
+function showViewer(c){
+  document.title=`${c.to}，生日快樂！・城市烏托邦`;
+  const el=$('viewer');el.hidden=false;
+  el.innerHTML=`<div class="stage full">${skySVG(hashStr(c.to))}${cardHTML()}
+    <div class="after"><a class="primary" href="birthday.html">我也想做一張給朋友</a><a href="index.html">去城市烏托邦逛逛</a></div>
+    ${skylineSVG(hashStr(c.to))}</div>`;
+  const stage=el.querySelector('.stage');
+  fillCard(stage,c,{type:true});
+  bindCake(stage,stage,c.to);
+  if(!reduce)setTimeout(()=>burst(stage),700);
+}
+
+/* ===== 製作模式 ===== */
+function showMaker(){
+  $('maker').hidden=false;
+  const st={to:'',msg:'',from:'',v:5,d:todayKey(),bi:0,custom:false};
+  const vals=$('vals');
+  VALS.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.style.setProperty('--c',v.c);
+    b.innerHTML='<i aria-hidden="true"></i>';b.append(v.n);b.setAttribute('aria-pressed',i===st.v);
+    b.addEventListener('click',()=>{st.v=i;st.bi=0;[...vals.children].forEach((x,j)=>x.setAttribute('aria-pressed',j===i));
+      if(!st.custom){$('msg').value=VALS[i].b[0];st.msg=$('msg').value}update()});
+    vals.append(b)});
+  $('msg').value=VALS[st.v].b[0];st.msg=$('msg').value;
+  $('swap').addEventListener('click',()=>{const b=VALS[st.v].b;st.bi=(st.bi+1)%b.length;$('msg').value=b[st.bi];st.msg=b[st.bi];st.custom=false;update()});
+  const pv=$('pv-stage');
+  pv.innerHTML=skySVG(7)+cardHTML()+skylineSVG(7);
+  bindCake(pv,pv,'');
+  const cnt=(id,n)=>$('c-'+id).textContent=`${Array.from($(id).value).length} / ${n}`;
+  ['to','msg','from'].forEach(id=>$(id).addEventListener('input',()=>{
+    if(Array.from($(id).value).length>LIM[id])$(id).value=Array.from($(id).value).slice(0,LIM[id]).join('');
+    if(id==='msg')st.custom=true;update()}));
+  let url='';
+  function update(){
+    st.to=clip($('to').value,LIM.to);st.msg=clip($('msg').value,LIM.msg);st.from=clip($('from').value,LIM.from);
+    ['to','msg','from'].forEach(id=>cnt(id,LIM[id]));
+    fillCard(pv,st);
+    pv.querySelector('.cake-wrap .wish').textContent=`願望已經寄出去了。${st.to?st.to+'，':''}這一年要好好的。`;
+    const ok=!!st.to;
+    url=ok?cardURL(st):'';
+    $('link').value=url||'（填好壽星的名字後會出現連結）';
+    $('share-note').textContent=ok?'對方點開連結，就會看到這張賀卡（會一個字一個字寫出來，還可以吹蠟燭）。':'先填壽星的名字，分享按鈕就會亮起來。';
+    const say=`🎂 ${st.to}，生日快樂！城市烏托邦為你寄來一張生日賀卡，點開看看：`;
+    const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const set=(id,href)=>{const a=$(id);if(ok){a.href=href;a.removeAttribute('aria-disabled');a.tabIndex=0}else{a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.tabIndex=-1}};
+    set('sh-line',mobile?'https://line.me/R/share?text='+encodeURIComponent(say+'\n'+url):'https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(url));
+    set('sh-fb','https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url));
+    set('sh-mail','mailto:?subject='+encodeURIComponent(`${st.to}，生日快樂！🎂`)+'&body='+encodeURIComponent(`${st.to}：\n\n${st.msg||VALS[st.v].b[0]}\n\n${st.from?'— '+st.from+'\n\n':''}城市烏托邦為你寄來一張生日賀卡，點開看看：\n${url}\n`));
+    set('open',url);
+    ['sh-copy','sh-more'].forEach(id=>{$(id).disabled=!ok;$(id).setAttribute('aria-disabled',String(!ok))});
+    $('sh-more')._say=say;
+  }
+  $('sh-copy').addEventListener('click',async()=>{
+    if(!url)return;
+    try{await navigator.clipboard.writeText(url);toast('已複製賀卡連結')}
+    catch(e){$('link').select();try{document.execCommand('copy');toast('已複製賀卡連結')}catch(_){toast('請長按連結手動複製')}}
+  });
+  if(navigator.share){$('sh-more').hidden=false;
+    $('sh-more').addEventListener('click',()=>{if(url)navigator.share({title:`${st.to}，生日快樂！`,text:$('sh-more')._say,url}).catch(()=>{})})}
+  $('link').addEventListener('focus',e=>e.target.select());
+  update();
+  $('to').focus({preventScroll:true});
+}
+
+const p=readParams();
+const card={to:clip(p.get('to'),LIM.to),msg:clip(p.get('msg'),LIM.msg),from:clip(p.get('from'),LIM.from),
+  v:Math.max(0,Math.min(5,parseInt(p.get('v'),10)||0)),d:/^\d{8}$/.test(p.get('d')||'')?p.get('d'):todayKey()};
+if(p.get('v')===null)card.v=5;
+if(card.to)showViewer(card);else showMaker();
+</script>
+</body>
+</html>
