@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>此刻・寄給你・城市烏托邦</title>
+<meta name="description" content="有人在城市烏托邦，把這一刻寄給你。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Allan's 城市烏托邦">
+<meta property="og:title" content="有人在城市烏托邦，把這一刻寄給你 ✈️">
+<meta property="og:description" content="沒有什麼特別的事，只是在這一刻想起了你。點開，看看那時候的城市。">
+<meta property="og:image" content="https://allanloplus.github.io/City_Vision/moment-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@600;900&display=swap">
+<style>
+[hidden]{display:none!important}
+:root{
+  --bg:#EBEFF6; --surface:#FFFFFF; --surface-2:#F4F6FB; --ink:#18203A; --muted:#58617E; --line:#D2D8E6; --accent:#B9481C;
+  --paper:#FFFAF2; --paper-ink:#3B2F27; --paper-line:#EFE2D0; --paper-edge:#E5D6C1; --postmark:#9A775E;
+  --sky1:#0B1330; --sky2:#23305E; --sky3:#4A3A6B;
+  --joy:#F2B33D; --free:#4E9FE0; --true:#3FB8A6; --brave:#E5553F; --beauty:#E87FAE; --warm:#F0883A;
+  --vc:var(--warm);
+  --f-display:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --f-story:"LXGW WenKai TC","Kaiti TC","BiauKai","DFKai-SB","Noto Serif TC",serif;
+  --f-ui:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D1224; --surface:#161D35; --surface-2:#1C2441; --ink:#E8ECF7; --muted:#9BA4C2; --line:#2A3354; --accent:#F2A365;
+  --paper:#2B2522; --paper-ink:#F1E6DA; --paper-line:#41372F; --paper-edge:#3B322C; --postmark:#C2A58E; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1224; --surface:#161D35; --surface-2:#1C2441; --ink:#E8ECF7; --muted:#9BA4C2; --line:#2A3354; --accent:#F2A365;
+  --paper:#2B2522; --paper-ink:#F1E6DA; --paper-line:#41372F; --paper-edge:#3B322C; --postmark:#C2A58E; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.65;min-height:100vh}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* 頂部 */
+.top{padding:18px 0 6px}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.brand{font-family:var(--f-display);font-weight:900;letter-spacing:.08em;font-size:20px;color:var(--ink);text-decoration:none}
+.brand small{font-family:var(--f-ui);font-weight:600;font-size:12px;letter-spacing:.12em;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 10px;margin-left:8px;vertical-align:.2em}
+.pill{display:inline-block;font-size:13px;font-weight:600;color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 12px;background:var(--surface)}
+.pill:hover{border-color:var(--accent)}
+
+/* 製作頁 */
+.make{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;padding-top:14px;padding-bottom:48px;align-items:start}
+@media (max-width:860px){.make{grid-template-columns:1fr}}
+.intro h1{font-size:clamp(26px,4.2vw,36px);letter-spacing:.06em;line-height:1.25}
+.intro p{color:var(--muted);margin:8px 0 0}
+.form{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+.field{display:block;margin-bottom:16px}
+.field>span{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:14px;margin-bottom:6px}
+.field>span em{font-style:normal;font-weight:400;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);padding:10px 12px;font-size:16px}
+.field textarea{min-height:96px;resize:vertical;font-family:var(--f-story);line-height:1.7}
+.req{color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px}
+.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.vals{display:flex;flex-wrap:wrap;gap:8px}
+.vals button{border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:5px 14px 5px 10px;display:inline-flex;align-items:center;gap:7px;font-size:14px}
+.vals button i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.vals button[aria-pressed="true"]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);font-weight:700}
+.note{font-size:12px;color:var(--muted);margin:4px 0 0}
+.share{margin-top:18px;border-top:1px dashed var(--line);padding-top:16px}
+.share h2{font-size:17px;letter-spacing:.06em;margin-bottom:10px}
+.sbtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.sbtn{display:flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:12px;padding:11px 10px;font-weight:700;font-size:15px;text-decoration:none;color:#fff;min-height:46px}
+.sbtn svg{width:20px;height:20px;flex:none}
+.s-line{background:#06C755}.s-fb{background:#1877F2}.s-mail{background:#5B6478}.s-copy{background:var(--ink);color:var(--bg)}.s-more{background:var(--accent)}
+.sbtn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.linkbox{margin-top:10px;display:flex;gap:8px}
+.linkbox input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);padding:8px 10px;font-size:13px;color:var(--muted)}
+.preview-h{font-size:13px;color:var(--muted);letter-spacing:.2em;margin:0 0 8px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#18203A;color:#F4F6FF;padding:8px 18px;border-radius:999px;font-size:14px;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.vals button i.em{font-style:normal;font-size:15px;line-height:1;width:auto;height:auto;background:none;border-radius:0}
+.places{display:flex;flex-wrap:wrap;gap:6px}
+.places button{border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:4px 10px;font-size:13px}
+.places button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:700;box-shadow:inset 0 0 0 1px var(--accent)}
+.nowline{font-size:13px;color:var(--muted);background:var(--surface-2);border-radius:10px;padding:8px 12px;margin:0 0 16px}
+.nowline b{color:var(--ink)}
+
+/* 此刻舞台：寄件當下的天空 */
+.stage{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,var(--s1),var(--s2));padding:30px 18px 120px;isolation:isolate;box-shadow:0 14px 40px rgba(16,22,50,.25);min-height:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:background .8s}
+.stage.full{border-radius:0;min-height:100vh;min-height:100dvh;padding:calc(30px + env(safe-area-inset-top,0px)) 16px 150px;box-shadow:none}
+.sky{position:absolute;inset:0;z-index:-2;pointer-events:none;width:100%;height:100%}
+.skyline{position:absolute;left:0;right:0;bottom:0;width:100%;height:110px;z-index:-1;pointer-events:none}
+.stage.full .skyline{height:140px}
+.rain{position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:repeating-linear-gradient(105deg,transparent 0 22px,rgba(220,230,255,.22) 22px 23px);background-size:60px 60px;animation:rain .7s linear infinite;opacity:.8}
+@keyframes rain{to{background-position:-16px 60px}}
+
+/* 紙飛機 */
+.plane{position:absolute;left:0;top:0;width:64px;height:64px;z-index:3;pointer-events:none;animation:fly 1.9s cubic-bezier(.4,.1,.3,1) forwards}
+@keyframes fly{0%{transform:translate(-90px,12vh) rotate(8deg)}45%{transform:translate(34vw,4vh) rotate(-4deg)}80%{opacity:1;transform:translate(calc(50vw - 40px),26vh) rotate(18deg) scale(.8)}100%{opacity:0;transform:translate(calc(50vw - 32px),34vh) rotate(30deg) scale(.4)}}
+.note-card{position:relative;width:min(520px,100%);margin:0 auto;background:var(--paper);color:var(--paper-ink);border-radius:6px;padding:24px 24px 18px;box-shadow:0 1px 0 var(--paper-edge),0 18px 44px rgba(0,0,0,.35);background-image:linear-gradient(90deg,transparent calc(50% - .5px),rgba(0,0,0,.05) calc(50% - .5px) calc(50% + .5px),transparent calc(50% + .5px)),linear-gradient(180deg,transparent calc(50% - .5px),rgba(0,0,0,.05) calc(50% - .5px) calc(50% + .5px),transparent calc(50% + .5px)),repeating-linear-gradient(180deg,transparent 0 31px,var(--paper-line) 31px 32px);background-position:0 0,0 0,0 84px;transform-origin:50% 0}
+.note-card.unfold{animation:unfold 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes unfold{0%{opacity:0;transform:perspective(900px) rotateX(-80deg) scale(.6)}60%{opacity:1}100%{opacity:1;transform:none}}
+.stamp{position:absolute;top:14px;right:16px;width:62px;height:74px;background:var(--mc);border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:var(--f-display);font-weight:900;font-size:18px;line-height:1;box-shadow:0 0 0 4px var(--paper),0 0 0 5px var(--paper-edge);transform:rotate(4deg);font-variant-numeric:tabular-nums}
+.stamp .em{font-size:22px;margin-bottom:4px}
+.stamp small{font-family:var(--f-ui);font-size:9px;letter-spacing:.1em;margin-top:5px;font-weight:600;opacity:.95}
+.note-card .k{padding-right:84px;font-size:12px;letter-spacing:.3em;color:var(--postmark);margin:0 0 6px}
+.note-card h2{font-family:var(--f-story);font-weight:700;font-size:clamp(24px,5.6vw,32px);line-height:1.3;padding-right:84px;word-break:break-word}
+.cityline{font-family:var(--f-story);font-size:18px;line-height:32px;margin:14px 0 0;color:var(--paper-ink)}
+.msg{font-family:var(--f-story);font-size:19px;line-height:32px;margin:6px 0 4px;min-height:32px;white-space:pre-wrap;word-break:break-word}
+.msg .cur{display:inline-block;width:2px;height:1.1em;background:var(--paper-ink);vertical-align:-.15em;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.sign{font-family:var(--f-story);text-align:right;font-size:18px;margin:6px 0 0}
+.sign small{display:block;font-size:12px;color:var(--postmark);font-family:var(--f-ui)}
+.snap{font-size:12px;color:var(--postmark);margin:14px 0 0;padding-top:10px;border-top:1px dashed var(--paper-edge);line-height:1.8}
+.after{position:relative;z-index:2;width:min(520px,100%);margin:18px auto 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;opacity:0;animation:fadein .8s 1s forwards}
+@keyframes fadein{to{opacity:1}}
+.after a,.after button{background:rgba(255,255,255,.12);color:#F4F6FF;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 16px;font-size:14px;text-decoration:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.after a:hover{background:rgba(255,255,255,.2)}
+.after .primary{background:#F5EFE2;color:#2A1F05;border-color:#F5EFE2;font-weight:700}
+.after p{width:100%;text-align:center;margin:2px 0 0;color:#D9DDF0;font-size:12px;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+
+/* 我寄出的此刻 */
+.sent{margin-top:18px;border-top:1px dashed var(--line);padding-top:14px}
+.sent h2{font-size:16px;letter-spacing:.06em;margin-bottom:6px}
+.sent ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.sent li{display:flex;align-items:center;gap:8px;background:var(--surface-2);border-radius:10px;padding:6px 10px;font-size:13px}
+.sent li a{flex:1;min-width:0;color:var(--ink);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sent li time{color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+.sent li button{border:none;background:transparent;color:var(--muted);font-size:13px;padding:2px 6px;border-radius:6px}
+.sent li button:hover{color:var(--accent)}
+@media (max-width:520px){.note-card{padding:20px 16px 16px}.stamp{width:54px;height:66px;font-size:16px}.note-card h2,.note-card .k{padding-right:70px}}
+@media (prefers-reduced-motion:reduce){.plane{display:none}.note-card.unfold,.rain{animation:none}.after{animation:none;opacity:1}}
+</style>
+</head>
+<body>
+
+<div id="maker" hidden>
+  <header class="top"><div class="wrap">
+    <a class="brand" href="index.html">Allan's 城市烏托邦<small>此刻・寄給你</small></a>
+    <a class="pill" href="index.html">← 回到城市</a>
+  </div></header>
+  <main class="wrap make">
+    <div>
+      <div class="intro">
+        <h1>這一刻，想起了誰？</h1>
+        <p>不是節日，也沒有什麼特別的事。只是在烏托邦的這一刻，突然想起一個人。把此刻摺成一架紙飛機寄給他——他會看到你寄出那一刻的城市天空。</p>
+      </div>
+      <form class="form" id="form" autocomplete="off" onsubmit="return false">
+        <p class="nowline" id="nowline"></p>
+        <label class="field">
+          <span><b style="font-weight:inherit">想寄給誰 <span class="req">*</span></b><em id="c-to">0 / 20</em></span>
+          <input id="to" maxlength="20" placeholder="例如：阿哲、大學室友、老媽" required>
+        </label>
+        <div class="field">
+          <span>你現在在城市的哪裡</span>
+          <div class="places" id="places" role="group" aria-label="你現在在城市的哪裡"></div>
+        </div>
+        <div class="field">
+          <span>此刻的心情<em>可以不選</em></span>
+          <div class="vals" id="moods" role="group" aria-label="此刻的心情"></div>
+        </div>
+        <label class="field">
+          <span>想多說一句嗎<em id="c-msg">0 / 60</em></span>
+          <textarea id="msg" maxlength="60" style="min-height:70px" placeholder="可以不寫。城市已經替你寫好上面那一句了。"></textarea>
+        </label>
+        <label class="field">
+          <span>署名<em id="c-from">0 / 20</em></span>
+          <input id="from" maxlength="20" placeholder="例如：Allan">
+        </label>
+        <p class="note">內容只放在連結「#」後面，不會傳到網站主機，也不存在任何伺服器。用 LINE、Facebook 傳送時，那些平台看得到連結內容；在意的話可以只寫暱稱。寄出的紀錄只留在這個瀏覽器，會一起放進城市的備份檔。</p>
+
+        <div class="share" id="share">
+          <h2>把此刻寄出去</h2>
+          <div class="sbtns">
+            <a class="sbtn s-line" id="sh-line" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5 1.1-.5 5.9-3.5 8-5.9C21.4 14.3 22 12.7 22 11c0-4.4-4.5-8-10-8Zm-3.6 10.4H6.4c-.3 0-.5-.2-.5-.5V9c0-.3.2-.5.5-.5s.5.2.5.5v3.4h1.5c.3 0 .5.2.5.5s-.2.5-.5.5Zm2-.5c0 .3-.2.5-.5.5s-.5-.2-.5-.5V9c0-.3.2-.5.5-.5s.5.2.5.5v3.9Zm4.6 0c0 .2-.1.4-.3.5h-.2c-.2 0-.3-.1-.4-.2l-2-2.7v2.4c0 .3-.2.5-.5.5s-.5-.2-.5-.5V9c0-.2.1-.4.3-.5h.2c.2 0 .3.1.4.2l2 2.7V9c0-.3.2-.5.5-.5s.5.2.5.5v3.9Zm3.2-2.5c.3 0 .5.2.5.5s-.2.5-.5.5h-1.5v1h1.5c.3 0 .5.2.5.5s-.2.5-.5.5h-2c-.3 0-.5-.2-.5-.5V9c0-.3.2-.5.5-.5h2c.3 0 .5.2.5.5s-.2.5-.5.5h-1.5v1h1.5Z"/></svg>LINE</a>
+            <a class="sbtn s-fb" id="sh-fb" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0 0 22 12Z"/></svg>Facebook</a>
+            <a class="sbtn s-mail" id="sh-mail"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 6h18v12H3z M3 7l9 6 9-6"/></svg>Email</a>
+            <button type="button" class="sbtn s-copy" id="sh-copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg>複製連結</button>
+            <button type="button" class="sbtn s-more" id="sh-more" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 3v12M7 8l5-5 5 5M5 13v8h14v-8"/></svg>其他分享</button>
+          </div>
+          <div class="linkbox"><input id="link" readonly aria-label="此刻的連結"><a class="pill" id="open" target="_blank" rel="noopener">開啟</a></div>
+          <p class="note" id="share-note">先寫下想寄給誰，按鈕就會亮起來。</p>
+        </div>
+        <div class="sent" id="sent" hidden>
+          <h2>我寄出的此刻</h2>
+          <ul id="sent-list"></ul>
+        </div>
+      </form>
+    </div>
+    <div>
+      <p class="preview-h">他會看到的樣子</p>
+      <div class="stage" id="pv-stage"></div>
+    </div>
+  </main>
+</div>
+
+<div id="viewer" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const LIM={to:20,msg:60,from:20};
+const clip=(s,n)=>Array.from(String(s||'').replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g,'').trim()).slice(0,n).join('');
+const pad=n=>String(n).padStart(2,'0');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let toastT=0;
+function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2200)}
+
+const PLACES=[
+  {n:'河邊長椅',s:'我坐在河邊的長椅上'},
+  {n:'摩天輪下',s:'我在河濱摩天輪底下'},
+  {n:'風箏廣場',s:'我在風箏廣場的草地上'},
+  {n:'玻璃燈塔',s:'我站在玻璃燈塔旁邊'},
+  {n:'勇氣之塔',s:'我爬到勇氣之塔的半路'},
+  {n:'社區花園',s:'我在社區花園的樹下'},
+  {n:'老街巷',s:'我走在亮著燈的老街巷'},
+  {n:'橋上',s:'我走到河上的橋中間'},
+  {n:'城市郵局前',s:'我在城市郵局前的郵筒旁'}
+];
+const MOODS=[
+  {n:'想念',e:'🌙',c:'#6C7BD0',s:'突然很想你。'},
+  {n:'平靜',e:'🍃',c:'#3FB8A6',s:'心裡很安靜，想把這份安靜分一點給你。'},
+  {n:'有點累',e:'☕',c:'#9A775E',s:'有點累，可是想到你，就覺得還可以。'},
+  {n:'開心',e:'🌤',c:'#F2B33D',s:'心情很好，第一個想到的是你。'},
+  {n:'看到風景',e:'🌅',c:'#F0883A',s:'看到一個很好看的風景，第一個想告訴你。'},
+  {n:'只是想說嗨',e:'👋',c:'#4E9FE0',s:'沒什麼事，只是想跟你說聲嗨。'},
+  {n:'謝謝你還在',e:'🕯',c:'#E87FAE',s:'想到你還在，就覺得很謝謝。'}
+];
+const NOMOOD={n:'',e:'✈',c:'#5B6478',s:'想起了你。'};
+
+/* 與城市相同的天氣與節氣算法（index.html），讓此刻的城市和那一天的城市一致 */
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const dayNumOf=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+function weatherOf(d){const wr=rng(dayNumOf(d)*7919+13)();return wr<.6?'sun':wr<.86?'cloud':'rain'}
+const TERMS=['春分','清明','穀雨','立夏','小滿','芒種','夏至','小暑','大暑','立秋','處暑','白露','秋分','寒露','霜降','立冬','小雪','大雪','冬至','小寒','大寒','立春','雨水','驚蟄'];
+function sunLon(d){const n=d.getTime()/864e5+2440587.5-2451545,L=280.46+.9856474*n,g=(357.528+.9856003*n)*Math.PI/180;return((L+1.915*Math.sin(g)+.02*Math.sin(2*g))%360+360)%360}
+const termAt=d=>Math.floor(sunLon(d)/15);
+const dayAt=(b,o)=>new Date(b.getFullYear(),b.getMonth(),b.getDate()+o);
+function termOf(b){const ti=termAt(dayAt(b,1));let since=0;while(since<20&&termAt(dayAt(b,-since))===ti)since++;return{name:TERMS[ti],day:since+1,today:since===0}}
+
+const tKey=d=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}${pad(d.getHours())}${pad(d.getMinutes())}`;
+function tParse(s){if(!/^\d{12}$/.test(s||''))return null;const d=new Date(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8),+s.slice(8,10),+s.slice(10,12));return isNaN(d)?null:d}
+const hhmm=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const ymd=d=>`${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}`;
+function partOfDay(h){return h<5?'深夜':h<8?'清晨':h<11?'早上':h<13?'中午':h<17?'午後':h<19?'傍晚':h<23?'晚上':'深夜'}
+function weatherLine(w,h){const night=h<6||h>=18;
+  if(w==='rain')return night?'窗外下著小雨，路燈都濕濕亮亮的':'外面下著小雨，河面一圈一圈的';
+  if(w==='cloud')return night?'雲很多，月亮躲躲藏藏':'雲很多，風很輕';
+  return night?'天上有星星':h<8?'天剛亮，光很柔':h>=16?'夕陽把河面染成橘色':'陽光剛剛好'}
+const WTXT={sun:'晴',cloud:'多雲',rain:'小雨'};
+function snapshot(d){const w=weatherOf(d),t=termOf(d);return{w,t,h:d.getHours()+d.getMinutes()/60}}
+function cityLine(c){const d=c.at,s=snapshot(d),pl=PLACES[c.p]||PLACES[0],m=MOODS[c.m]||NOMOOD;
+  return `${partOfDay(d.getHours())} ${hhmm(d)}，${pl.s}，${weatherLine(s.w,d.getHours())}。${m.s}`}
+
+/* 寄件那一刻的天空 */
+const SKY=[[0,'#070C22','#1A2350'],[4.5,'#0B1330','#23305E'],[5.5,'#2B3A6B','#C98A8A'],[6.5,'#5E86C2','#F2C29A'],[8,'#6FA8DC','#CFE6F5'],[16,'#6FA8DC','#D8E8F2'],[17.3,'#4E6FB0','#F2B07A'],[18.4,'#2E3570','#D8806A'],[19.4,'#141B44','#3A3466'],[24,'#070C22','#1A2350']];
+const hx=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
+const mix=(a,b,k)=>'#'+a.map((v,i)=>Math.round(v+(b[i]-v)*k).toString(16).padStart(2,'0')).join('');
+function skyAt(h,w){let i=0;while(i<SKY.length-2&&SKY[i+1][0]<=h)i++;const A=SKY[i],B=SKY[i+1],k=(h-A[0])/(B[0]-A[0]||1);
+  let s1=mix(hx(A[1]),hx(B[1]),k),s2=mix(hx(A[2]),hx(B[2]),k);
+  if(w!=='sun'){const g=w==='rain'?.4:.25;s1=mix(hx(s1),[118,126,146],g*day(h));s2=mix(hx(s2),[160,168,182],g*day(h))}
+  return[s1,s2]}
+function night(h){return h<5||h>=19.5?1:h<7?(7-h)/2:h>17.5?Math.min(1,(h-17.5)/2):0}
+const day=h=>1-night(h);
+function srng(seed){let s=seed>>>0||1;return()=>(s=(s*1664525+1013904223)>>>0)/4294967296}
+function skyLayer(h,w,seed){const r=srng(seed),n=night(h);let s='';
+  if(n>.15&&w!=='rain'){for(let i=0;i<70;i++){const x=(r()*100).toFixed(2),y=(r()*60).toFixed(2),o=((.3+r()*.6)*n*(w==='cloud'?.5:1)).toFixed(2);s+=`<circle cx="${x}%" cy="${y}%" r="${r()<.12?1.6:.9}" fill="#fff" opacity="${o}"/>`}
+    s+=`<circle cx="84%" cy="15%" r="20" fill="#FFF3C9" opacity="${(.9*n*(w==='cloud'?.6:1)).toFixed(2)}"/>`}
+  else if(n<.6&&w==='sun'){const x=h<12?20+(h-6)*8:20+(h-6)*5;s+=`<circle cx="${Math.min(88,Math.max(10,x))}%" cy="${h<8||h>16?34:14}%" r="26" fill="#FFF1C6" opacity=".9"/>`}
+  if(w!=='sun'){const cc=n>.5?'#2C355E':'#FFFFFF',op=w==='rain'?.55:.7;for(let i=0;i<6;i++){const x=r()*100,y=6+r()*36,sc=.7+r()*.8;s+=`<g opacity="${op}"><ellipse cx="${x}%" cy="${y}%" rx="${60*sc}" ry="${16*sc}" fill="${cc}"/><ellipse cx="${(x+2.5).toFixed(1)}%" cy="${(y-1.5).toFixed(1)}%" rx="${30*sc}" ry="${20*sc}" fill="${cc}"/></g>`}}
+  return `<svg class="sky" aria-hidden="true">${s}</svg>`}
+function skylineSVG(seed,h){const r=srng(seed*7+3),n=night(h);let b='',w='',x=0;
+  while(x<1000){const bw=36+r()*60,bh=30+r()*(x>380&&x<620?70:95);
+    b+=`<rect x="${x.toFixed(1)}" y="${(140-bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}"/>`;
+    for(let yy=140-bh+8;yy<130;yy+=13)for(let xx=x+6;xx<x+bw-8;xx+=11)if(r()<.38)w+=`<rect x="${xx.toFixed(1)}" y="${yy.toFixed(1)}" width="5" height="7" rx="1"/>`;
+    x+=bw+2+r()*6}
+  const bc=mix([10,15,38],[70,86,120],1-n);
+  return `<svg class="skyline" viewBox="0 0 1000 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="${bc}">${b}</g><g fill="#F6C76B" opacity="${(.15+.75*n).toFixed(2)}">${w}</g><rect y="132" width="1000" height="8" fill="${mix([27,42,85],[90,130,170],1-n)}"/></svg>`}
+const PLANE=`<svg class="plane" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 30 60 8 40 56 30 38Z" fill="#F5EFE2"/><path d="M30 38 60 8 22 34Z" fill="#D9CDB8"/><path d="M30 38 32 50 40 56Z" fill="#C2B49C"/></svg>`;
+
+function noteHTML(){return `<article class="note-card" aria-live="polite">
+  <div class="stamp" aria-hidden="true"><span class="em"></span><span class="st-t"></span><small>此刻</small></div>
+  <p class="k">城市烏托邦・此刻</p>
+  <h2 class="to"></h2>
+  <p class="cityline"></p>
+  <p class="msg"></p>
+  <p class="sign"></p>
+  <p class="snap"></p></article>`}
+function fillNote(root,c,{type=false}={}){
+  const m=MOODS[c.m]||NOMOOD,s=snapshot(c.at);
+  root.style.setProperty('--mc',m.c);
+  root.querySelector('.em').textContent=m.e;
+  root.querySelector('.st-t').textContent=hhmm(c.at);
+  root.querySelector('.to').textContent=(c.to||'你')+'：';
+  root.querySelector('.cityline').textContent=cityLine(c);
+  const sign=root.querySelector('.sign');sign.textContent='— '+(c.from||'城市烏托邦的一個人');
+  const sm=document.createElement('small');sm.textContent=`${ymd(c.at)} ${hhmm(c.at)}　寄自城市烏托邦・${(PLACES[c.p]||PLACES[0]).n}`;sign.append(sm);
+  root.querySelector('.snap').textContent=`那一刻的城市：${WTXT[s.w]}・${s.t.name}${s.t.today?'交節的那一天':`的第 ${s.t.day} 天`}${m.n?`・心情「${m.n}」`:''}`;
+  const msg=root.querySelector('.msg');clearInterval(msg._t);msg.hidden=!c.msg;
+  if(!c.msg)return;
+  if(!type||reduce){msg.textContent=c.msg;return}
+  const chars=Array.from(c.msg);let i=0;msg.textContent='';const cur=document.createElement('span');cur.className='cur';const tn=document.createTextNode('');msg.append(tn,cur);
+  msg._t=setInterval(()=>{tn.data+=chars[i++]||'';if(i>=chars.length){clearInterval(msg._t);setTimeout(()=>cur.remove(),900)}},80);
+}
+function paintStage(stage,c){const s=snapshot(c.at),[s1,s2]=skyAt(s.h,s.w);stage.style.setProperty('--s1',s1);stage.style.setProperty('--s2',s2);
+  stage.querySelectorAll('.sky,.skyline,.rain').forEach(e=>e.remove());
+  stage.insertAdjacentHTML('afterbegin',skyLayer(s.h,s.w,(c.at.getDate()*31+c.p*7)|0)+(s.w==='rain'?'<div class="rain" aria-hidden="true"></div>':''));
+  stage.insertAdjacentHTML('beforeend',skylineSVG(c.at.getDate()+3,s.h))}
+
+/* 連結：資料放在 # 後面，不會送到網站主機 */
+function readParams(){const h=new URLSearchParams(location.hash.slice(1));if(h.get('to')||h.get('re')!==null)return h;return new URLSearchParams(location.search)}
+function momentURL(c){const u=new URL('moment.html',location.href);u.search='';u.hash='';
+  const q=new URLSearchParams();q.set('to',c.to);if(c.from)q.set('from',c.from);if(c.msg)q.set('msg',c.msg);if(c.m>=0)q.set('m',c.m);q.set('p',c.p);q.set('t',tKey(c.at));
+  return u.href+'#'+q.toString()}
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+
+/* ===== 收件 ===== */
+function showViewer(c){
+  document.title=`${c.to}，有人把此刻寄給你・城市烏托邦`;
+  const el=$('viewer');el.hidden=false;
+  const reply=new URL('moment.html',location.href);reply.search='';reply.hash='re='+encodeURIComponent(c.from||'');
+  el.innerHTML=`<div class="stage full">${reduce?'':PLANE}${noteHTML()}
+    <div class="after"><a class="primary" href="${reply.href}">也寄一個此刻回去（不用急）</a><a href="index.html">去烏托邦走走</a>
+    <p>這不用回覆。收到了，就好。</p></div></div>`;
+  const stage=el.querySelector('.stage');paintStage(stage,c);
+  const card=stage.querySelector('.note-card');card.style.opacity=0;
+  setTimeout(()=>{card.style.opacity='';card.classList.add('unfold');fillNote(stage,c,{type:true})},reduce?0:1700);
+}
+
+/* ===== 寄件 ===== */
+function showMaker(re){
+  $('maker').hidden=false;
+  const st={to:re||'',from:'',msg:'',m:-1,p:0,at:new Date()};
+  const pl=new URLSearchParams(location.search).get('p');if(/^[0-8]$/.test(pl||''))st.p=+pl;
+  const places=$('places');
+  PLACES.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.textContent=p.n;b.setAttribute('aria-pressed',i===st.p);
+    b.addEventListener('click',()=>{st.p=i;[...places.children].forEach((x,j)=>x.setAttribute('aria-pressed',j===i));update()});places.append(b)});
+  const moods=$('moods');
+  MOODS.forEach((m,i)=>{const b=document.createElement('button');b.type='button';b.style.setProperty('--c',m.c);
+    b.innerHTML=`<i class="em" aria-hidden="true">${m.e}</i>`;b.append(m.n);b.setAttribute('aria-pressed','false');
+    b.addEventListener('click',()=>{st.m=st.m===i?-1:i;[...moods.children].forEach((x,j)=>x.setAttribute('aria-pressed',j===st.m));update()});moods.append(b)});
+  const last=store.get('cv.momentFrom','');if(typeof last==='string')$('from').value=last.slice(0,20);
+  $('to').value=st.to;
+  const pv=$('pv-stage');pv.innerHTML=noteHTML();
+  const cnt=id=>$('c-'+id).textContent=`${Array.from($(id).value).length} / ${LIM[id]}`;
+  ['to','msg','from'].forEach(id=>$(id).addEventListener('input',()=>{if(Array.from($(id).value).length>LIM[id])$(id).value=Array.from($(id).value).slice(0,LIM[id]).join('');update()}));
+  let url='',lastPaint='';
+  function update(){
+    st.to=clip($('to').value,LIM.to);st.msg=clip($('msg').value,LIM.msg);st.from=clip($('from').value,LIM.from);
+    ['to','msg','from'].forEach(cnt);
+    const s=snapshot(st.at);
+    $('nowline').innerHTML=`此刻：<b>${ymd(st.at)} ${hhmm(st.at)}</b>・${WTXT[s.w]}・${s.t.name}　<span style="opacity:.8">（城市會把這一刻的天空一起寄出去）</span>`;
+    const key=tKey(st.at)+st.p;if(key!==lastPaint){paintStage(pv,st);lastPaint=key}
+    fillNote(pv,st);
+    const ok=!!st.to;url=ok?momentURL(st):'';
+    $('link').value=url||'（寫下想寄給誰後會出現連結）';
+    $('share-note').textContent=ok?'他點開連結，會先看到紙飛機飛過那一刻的天空，然後展開你的此刻。':'先寫下想寄給誰，按鈕就會亮起來。';
+    const say=`✈️ ${st.to}，我在城市烏托邦，把此刻寄給你：`;
+    const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const set=(id,href)=>{const a=$(id);if(ok){a.href=href;a.removeAttribute('aria-disabled');a.tabIndex=0}else{a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.tabIndex=-1}};
+    set('sh-line',mobile?'https://line.me/R/share?text='+encodeURIComponent(say+'\n'+url):'https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(url));
+    set('sh-fb','https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url));
+    set('sh-mail','mailto:?subject='+encodeURIComponent(`${st.to}，此刻想起你 ✈️`)+'&body='+encodeURIComponent(`${st.to}：\n\n${cityLine(st)}\n${st.msg?st.msg+'\n':''}\n${st.from?'— '+st.from+'\n\n':''}點開看看那一刻的城市：\n${url}\n`));
+    set('open',url);
+    ['sh-copy','sh-more'].forEach(id=>{$(id).disabled=!ok;$(id).setAttribute('aria-disabled',String(!ok))});
+    $('sh-more')._say=say;
+  }
+  /* 寄出紀錄：只存在這個瀏覽器（cv.moments），會一起放進城市備份檔 */
+  function record(){if(!url)return;let L=store.get('cv.moments',[]);if(!Array.isArray(L))L=[];
+    if(!L.some(x=>x&&x.url===url)){L.push({at:`${ymd(st.at).replace(/\./g,'-')} ${hhmm(st.at)}`,to:st.to,from:st.from,m:st.m,p:st.p,msg:st.msg,url});store.set('cv.moments',L.slice(-200))}
+    if(st.from)store.set('cv.momentFrom',st.from);renderSent()}
+  function renderSent(){let L=store.get('cv.moments',[]);if(!Array.isArray(L))L=[];$('sent').hidden=!L.length;const ul=$('sent-list');ul.innerHTML='';
+    L.slice().reverse().forEach(x=>{if(!x||typeof x.url!=='string')return;const li=document.createElement('li');const tm=document.createElement('time');tm.textContent=String(x.at||'').slice(5);
+      const a=document.createElement('a');a.href=x.url.startsWith(location.origin)||x.url.startsWith('moment.html')?x.url:'#';a.target='_blank';a.rel='noopener';
+      const m=MOODS[x.m];a.textContent=`${m?m.e+' ':''}給 ${x.to||'某個人'}${x.msg?'：'+x.msg:''}`;
+      const del=document.createElement('button');del.type='button';del.textContent='刪除';del.setAttribute('aria-label',`刪除寄給 ${x.to} 的紀錄`);
+      del.addEventListener('click',()=>{store.set('cv.moments',store.get('cv.moments',[]).filter(y=>y.url!==x.url));renderSent()});
+      li.append(tm,a,del);ul.append(li)})}
+  ['sh-line','sh-fb','sh-mail','open'].forEach(id=>$(id).addEventListener('click',record));
+  $('sh-copy').addEventListener('click',async()=>{if(!url)return;record();
+    try{await navigator.clipboard.writeText(url);toast('已複製此刻的連結')}
+    catch(e){$('link').select();try{document.execCommand('copy');toast('已複製此刻的連結')}catch(_){toast('請長按連結手動複製')}}});
+  if(navigator.share){$('sh-more').hidden=false;$('sh-more').addEventListener('click',()=>{if(url){record();navigator.share({title:`${st.to}，此刻想起你`,text:$('sh-more')._say,url}).catch(()=>{})}})}
+  $('link').addEventListener('focus',e=>e.target.select());
+  setInterval(()=>{const n=new Date();if(hhmm(n)!==hhmm(st.at)){st.at=n;update()}},15000);
+  update();renderSent();
+  $('to').focus({preventScroll:true});
+}
+
+const p=readParams();
+const at=tParse(p.get('t'));
+const c={to:clip(p.get('to'),LIM.to),from:clip(p.get('from'),LIM.from),msg:clip(p.get('msg'),LIM.msg),
+  m:/^[0-6]$/.test(p.get('m')||'')?+p.get('m'):-1,p:/^[0-8]$/.test(p.get('p')||'')?+p.get('p'):0,at:at||new Date()};
+if(c.to)showViewer(c);else showMaker(clip(p.get('re'),LIM.to));
+</script>
+</body>
+</html>
