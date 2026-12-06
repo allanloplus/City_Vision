@@ -517,9 +517,9 @@ function renderLetters(p){const box=$('letters');box.innerHTML='';const gone=p.k
     a.querySelector('p').textContent=L.t;a.querySelector('.del').addEventListener('click',()=>{if(!confirm('刪除這封信？'))return;p.letters=p.letters.filter(x=>x.id!==L.id);save();renderLetters(p);renderLists()});box.append(a)}}
 
 /* 坐一下 */
-function sitWith(p){const mems=(p.mems||[]);const d=document.createElement('div');d.className='sit';d.setAttribute('role','dialog');d.setAttribute('aria-label',`在${p.call}的樹下坐一下`);
+function sitWith(p){const mems=(p.mems||[]);/* 紀念頁是 modal 對話框（在最上層），先關掉才看得到坐一下的畫面 */if($('d-person').open)$('d-person').close();const d=document.createElement('div');d.className='sit';d.setAttribute('role','dialog');d.setAttribute('aria-label',`在${p.call}的樹下坐一下`);
   d.innerHTML=`<p class="word" aria-live="polite">吸氣</p><div class="orb"></div><small>在${esc(p.call)}的樹下坐一下・一分鐘</small><button type="button">起來</button>`;document.body.append(d);
-  const orb=d.querySelector('.orb'),w=d.querySelector('.word');let t=0,on=true;const close=()=>{on=false;clearTimeout(tm);d.remove()};d.querySelector('button').addEventListener('click',close);
+  const orb=d.querySelector('.orb'),w=d.querySelector('.word');let t=0,on=true;const close=()=>{on=false;clearTimeout(tm);d.remove();if(byId(p.id))openPerson(p.id)};d.querySelector('button').addEventListener('click',close);
   const cyc=()=>{if(!on)return;if(t>=60){w.remove();orb.remove();const m=mems.length?mems[Math.floor(Math.random()*mems.length)].t:`${p.call}，我來看你了。`;d.insertAdjacentHTML('afterbegin',`<p class="mem"></p>`);d.querySelector('.mem').textContent=mems.length?`我記得……${m}`:m;d.querySelector('small').textContent='謝謝你，在這裡坐了一會兒。';d.querySelector('button').textContent='回到花園';return}
     w.textContent='吸氣';orb.classList.remove('out');orb.style.transform='scale(1)';tm=setTimeout(()=>{w.textContent='吐氣';orb.classList.add('out');orb.style.transform='scale(.7)';tm=setTimeout(()=>{t+=10;cyc()},6000)},4000)};let tm=setTimeout(cyc,200)}
 
