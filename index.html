@@ -495,6 +495,8 @@ textarea{width:100%;min-height:88px;resize:vertical;background:var(--surface);co
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 footer{padding-block:30px 48px;color:var(--muted);font-size:13px}
 footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
+.cv-credit{margin:0 auto;padding:18px 16px calc(22px + env(safe-area-inset-bottom,0px));text-align:center;font-family:var(--f-ui);font-size:12px;line-height:1.8;color:var(--muted);letter-spacing:.04em}.cv-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}.cv-credit span{display:inline-block;margin-left:10px}.cv-credit.on-dark{position:relative;z-index:2;color:rgba(244,246,255,.62);padding:14px 8px 0}
+footer .cv-credit{text-align:left;padding:12px 0 0;color:var(--muted)}
 
 .sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(580px,100%);max-height:86vh;overflow:auto;background:var(--paper);color:var(--paper-ink);border:1px solid var(--paper-edge);border-bottom:0;border-radius:10px 10px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.3);padding:22px max(22px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(22px,env(safe-area-inset-left,0px));z-index:20;animation:up .45s ease}
 @keyframes up{from{transform:translate(-50%,40px);opacity:.3}to{transform:translate(-50%,0);opacity:1}}
@@ -811,6 +813,7 @@ html.calm-lock .bday-card,html.calm-lock .bd-back{display:none}
 <footer>
   <div class="wrap">
     <p>這座城市還沒有存在。所以每一天，它都在等你回來。</p>
+    <p class="cv-credit">烏托邦城市設計：Allan Lo（<a href="https://www.123hi.org" target="_blank" rel="noopener">www.123hi.org</a>）<span>© 2026 Allan Lo 版權所有</span></p>
   </div>
 </footer>
 

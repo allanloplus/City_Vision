@@ -133,6 +133,7 @@ details.more[open] summary{margin-bottom:10px}
 .sent li button{border:none;background:transparent;color:var(--muted);font-size:13px;padding:2px 6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:520px){.rels{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
+.cv-credit{margin:0 auto;padding:18px 16px calc(22px + env(safe-area-inset-bottom,0px));text-align:center;font-family:var(--f-ui);font-size:12px;line-height:1.8;color:var(--muted);letter-spacing:.04em}.cv-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}.cv-credit span{display:inline-block;margin-left:10px}.cv-credit.on-dark{position:relative;z-index:2;color:rgba(244,246,255,.62);padding:14px 8px 0}
 </style>
 </head>
 <body>
@@ -208,6 +209,7 @@ details.more[open] summary{margin-bottom:10px}
       <div class="pv-ctl"><button type="button" class="go" id="pv-play">▶ 預覽整場（約兩分鐘）</button><button type="button" id="pv-snd" aria-pressed="false">♪ 音樂</button><span id="pv-tip">修改內容後，預覽會停在開場那一幕。</span></div>
     </div>
   </main>
+  <p class="cv-credit">烏托邦城市設計：Allan Lo（<a href="https://www.123hi.org" target="_blank" rel="noopener">www.123hi.org</a>）<span>© 2026 Allan Lo 版權所有</span></p>
 </div>
 
 <div id="viewer" hidden></div>
@@ -471,7 +473,7 @@ function showViewer(cfg){
     d.querySelector('[data-a="now"]').addEventListener('click',()=>{clearInterval(tm);intro()});
     const tick=()=>{const ms=cfg.s-Date.now();if(ms<=0){clearInterval(tm);intro();return}const s=Math.floor(ms/1000),dd=Math.floor(s/86400);d.querySelector('.big').textContent=`${dd?dd+' 天 ':''}${pad(Math.floor(s%86400/3600))}:${pad(Math.floor(s%3600/60))}:${pad(s%60)}`};
     const tm=setInterval(tick,1000);tick()}
-  function end(){$('v-pause').hidden=true;const d=veil(`<p class="sign"></p><h1>謝謝你看完這場表演</h1><p>這片夜空，會一直留在烏托邦。</p><div class="btns"><button type="button" class="primary" data-a="again">再看一次</button><a href="drone.html">我也想送一場</a><a href="index.html">去烏托邦走走</a></div>`);
+  function end(){$('v-pause').hidden=true;const d=veil(`<p class="sign"></p><h1>謝謝你看完這場表演</h1><p>這片夜空，會一直留在烏托邦。</p><div class="btns"><button type="button" class="primary" data-a="again">再看一次</button><a href="drone.html">我也想送一場</a><a href="index.html">去烏托邦走走</a></div><p class="cv-credit on-dark">烏托邦城市設計：Allan Lo（<a href="https://www.123hi.org" target="_blank" rel="noopener">www.123hi.org</a>）<span>© 2026 Allan Lo 版權所有</span></p>`);
     d.style.background='radial-gradient(ellipse at 50% 60%,rgba(5,8,22,.15),rgba(5,8,22,.55))';d.querySelector('.sign').textContent=`${cfg.f} 獻給 ${cfg.t}`;
     d.querySelector('[data-a="again"]').addEventListener('click',()=>start(false))}
   if(cfg.s&&cfg.s>Date.now())wait();else intro();
