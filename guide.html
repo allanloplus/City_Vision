@@ -42,7 +42,8 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .six i{width:9px;height:9px;border-radius:50%;display:inline-block}
 .meta{color:var(--muted);font-size:13px;text-align:right;font-variant-numeric:tabular-nums;line-height:1.7}
 .meta b{color:var(--ink);font-weight:600}
-@media (min-width:900px){.mast .wrap>div:first-child{flex:1 1 0;min-width:0}.mast .wrap>.meta{flex:0 0 auto;margin-left:auto}}
+@media (min-width:900px){.mast .wrap>div:first-child{flex:1 1 0;min-width:0}.mast .wrap>.meta{flex:0 0 auto;margin-left:auto}
+  .mast .wrap{position:relative}#bd-slot{position:absolute;top:2px;right:max(16px,env(safe-area-inset-right,0px))}#bd-slot .bd-chip{margin:0}}
 
 .stage{position:relative;background:#0B1330;overflow:hidden}
 #city{display:block;width:100%;height:420px;touch-action:pan-y;cursor:grab}
@@ -654,6 +655,9 @@ html.calm-lock .mast,html.calm-lock main#panel,.stage.calm .zoom-ctl,.stage.calm
 .map-legend.folded .ml-t::after{content:"  ▸"}
 @media (max-width:860px){.map-legend{left:max(10px,env(safe-area-inset-left,0px));bottom:max(140px,calc(env(safe-area-inset-bottom,0px) + 140px));font-size:11px;padding:6px 10px;max-width:min(260px,calc(100% - 80px))}}
 .map-legend{pointer-events:auto}
+
+/* 城市記得的生日標籤：地圖版留在標題下方 */
+.mast #bd-slot{position:static}.mast #bd-slot .bd-chip{margin:8px 0 2px}
 
 /* ═════════ 手繪夜光地圖（接在 tools/map/map.css 後面：版面沿用街道地圖版，這裡只放不同的地方） ═════════ */
 :root{--glass:rgba(255,250,240,.95);--glass-ink:#4A3A2E}
@@ -1700,7 +1704,7 @@ try{if(store.get('cv.rememberHide',false))$('rm-link').hidden=true}catch(e){}
     el=document.createElement('div');el.className='bday-card';el.setAttribute('role','dialog');el.setAttribute('aria-label','城市記得：今天的生日');
     el.innerHTML=`<button type="button" class="bd-x" aria-label="關閉">×</button><p class="bd-k">🎂 城市記得</p><p class="bd-t">今天是 <b>${esc(nm)}</b> 的生日</p>
     <p class="bd-s">整座城市的燈，今晚為${esc(nm)}多亮一盞。摩天輪那邊，多放了好多氣球。</p>${BDAYS.filter(b=>b.m).map(b=>`<p class="bd-m">「${esc(b.m)}」</p>`).join('')}
-    <div class="bd-a">${BDAYS.map(b=>`<a href="birthday.html?to=${encodeURIComponent(b.n)}&v=${hv(b.n)}&d=${dk}${b.m?'&msg='+encodeURIComponent(b.m):''}">打開城市寄給${esc(b.n)}的生日賀卡</a>`).join('')}</div>`;
+    <div class="bd-a">${BDAYS.map(b=>`<a href="birthday.html?to=${encodeURIComponent(b.n)}&v=${hv(b.n)}&d=${dk}${b.m?'&msg='+encodeURIComponent(b.m):''}&send=1">打開城市寄給${esc(b.n)}的生日賀卡</a>`).join('')}</div>`;
     el.querySelector('.bd-x').addEventListener('click',close);
     document.body.append(back,el);document.addEventListener('keydown',onKey);el.querySelector('.bd-x').focus()})})();
 /* 公告 */
