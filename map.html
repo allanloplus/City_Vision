@@ -2133,6 +2133,7 @@ function frame(ts){
   $('clock-label').textContent=(clockOverride==null?'現在 ':'時光 ')+fmtH(h);
   // 鏡頭
   if(camTarget!=null){camX+=(camTarget-camX)*Math.min(1,rdt*3);if(Math.abs(camTarget-camX)<.5){camX=camTarget;camTarget=null;autoPause=10}}
+  else if(!down&&!tStart&&!CALM&&autoPause<=0&&actOn('parade')){const[a,b]=camBounds(),want=clamp(paradeX()-130*paradeS()-viewW/2,a,b);camX+=(want-camX)*Math.min(1,rdt*(RM?6:1.6))}
   else if(!down&&!tStart&&(!RM||CALM)){if(autoPause>0)autoPause-=rdt;else{const[a,b]=camBounds();camX+=autoDir*(CALM?5:11)*rdt;if(camX>=b){camX=b;autoDir=-1;autoPause=4}if(camX<=a){camX=a;autoDir=1;autoPause=4}}}
   clampCam();
   updateParticles(dt);
@@ -2324,7 +2325,7 @@ let PREVIEW=null;
 function actOn(k){return demoOn(k)||((ACT_TODAY.includes(k)||PREVIEW===k)&&ACT_H>=ACTS[k].from&&ACT_H<ACTS[k].to)}
 const ACT_LOC={walk:{x:()=>fuPos().x,hw:90,y0:G-60,y1:G+30},call:{x:1390,hw:110,y0:G-170,y1:G},picnic:{x:1168,hw:110,y0:G-40,y1:G+30},meal:{x:1350,hw:80,y0:G-50,y1:G+30},tea:{x:680,hw:50,y0:G-60,y1:G+4},
   kids:{x:265,hw:70,y0:G-90,y1:G+30},friends:{x:430,hw:80,y0:G-50,y1:G+30},match:{x:300,hw:90,y0:G-10,y1:W0+150},movie:{x:300,hw:90,y0:G-10,y1:W0+150},run:{x:()=>camX+viewW/2,hw:9999,y0:G-10,y1:G+30},
-  band:{x:585,hw:50,y0:G-74,y1:G+30},parade:{x:()=>paradeX()-110,hw:150,y0:G-44,y1:G+30}};
+  band:{x:585,hw:50,y0:G-74,y1:G+30},parade:{x:()=>paradeX()-110*paradeS(),hw:150,y0:G-44,y1:G+30}};
 const locX=k=>{const v=ACT_LOC[k].x;return typeof v==='function'?v():v};
 function actHit(wx,wy){for(const k of Object.keys(ACTS)){if(!actOn(k))continue;const L=ACT_LOC[k];if(Math.abs(wx-locX(k))<L.hw&&wy>L.y0&&wy<L.y1)return k}return null}
 function seeAct(k){const a=ACTS[k];PREVIEW=k;clockOverride=k==='walk'?7:(a.from+a.to)/2;clockEl.value=clockOverride;chipKey=null;
@@ -2341,7 +2342,7 @@ function longTable(x,lan){if(lan||N>.3){const p0=[x-74,G-30],p1=[x+74,G-30];ctx.
   for(let k=0;k<7;k++){ctx.fillStyle=sh('#FFF8E8',.4);ctx.beginPath();ctx.ellipse(x-60+k*20,G+7,5,1.8,0,0,Math.PI*2);ctx.fill();if(k%2===0){ctx.fillStyle='rgba(255,255,255,.4)';C(x-60+k*20,G+1-((T*12+k*7)%10),1.6+((T*12+k*7)%10)*.15);ctx.fill()}}}
 /* ───── 城市管樂團：河堤音樂台（每週六 16:00）與節日遊行 ───── */
 const BAND_X=585;let PARADE_OFF=0;
-function paradeX(){const L0=WW+500;return(((T*26+PARADE_OFF)%L0)+L0)%L0-250}
+function paradeX(){const L0=WW+500;return(((T*26+PARADE_OFF)%L0)+L0)%L0-30}
 function bandsman(x,y,col,ph,walk,s,inst){person(x,y,col,ph,walk,s);const hy=y-21.5*s;ctx.fillStyle=sh('#FFFFFF',.35);ctx.fillRect(x-3.6*s,hy-4.8*s,7.2*s,2.4*s);ctx.fillStyle=col;ctx.fillRect(x-3.6*s,hy-2.6*s,7.2*s,1*s);
   const gd=sh('#E8C15A',.25);ctx.fillStyle=gd;ctx.strokeStyle=gd;ctx.lineWidth=1.3*s;ctx.lineCap='round';
   if(inst===0){ctx.fillRect(x+2*s,hy+.6*s,7*s,1.4*s);ctx.beginPath();ctx.moveTo(x+8*s,hy+1.3*s);ctx.lineTo(x+11.5*s,hy-1.2*s);ctx.lineTo(x+11.5*s,hy+3.8*s);ctx.fill()}
@@ -2362,19 +2363,22 @@ function drawBandstand(){const x=BAND_X,on=actOn('band'),fy=G+12,ty=G-46,lit=Mat
   ctx.fillStyle=sh('#E8C15A',.3);C(x,ty-28,2.4);ctx.fill();
   if(lit>.15)for(let k=0;k<=8;k++){const lx=x-52+k*13,ly=ty+9+Math.sin(k/8*Math.PI)*3;glow(lx,ly,9,WARM,.5*lit*(.75+.25*Math.sin(T*3+k)));ctx.fillStyle='#FFE2A6';C(lx,ly,1.2);ctx.fill()}
   if(on)bandNotes(x,ty-8,84,6)}
-function drawParade(){if(!actOn('parade'))return;const hx=paradeX(),y0=G+18;
-  for(let k=0;k<5;k++)person(hx-262-k*14,y0+(k%2)*4,sh(PAL[(k+2)%6],.3),T*6+k,true,k%2?.7:.95,1);
-  [3,3,0,0,0,0,1,1,2,0,1,2].forEach((it,k)=>bandsman(hx-70-(k>>1)*24-(k%2)*9,y0+(k%2)*4,sh(PAL[k%6],.3),T*6+k*.3,true,1,it));
-  const mx=hx-48;person(mx,y0,sh('#1E1A2E',.2),T*6,true,1.05,1);const a=T*5;ctx.strokeStyle=sh('#E8C15A',.2);ctx.lineWidth=1.4;L(mx+3,y0-15,mx+3+Math.cos(a)*9,y0-21+Math.sin(a)*9);ctx.fillStyle=sh('#E8C15A',.2);C(mx+3+Math.cos(a)*9,y0-21+Math.sin(a)*9,1.8);ctx.fill();
-  const b1=hx-40;person(hx,y0,sh('#4E9FE0',.3),T*6,true,.95,1);person(b1,y0,sh('#E5553F',.3),T*6+1,true,.95,1);ctx.strokeStyle=sh('#8A6A52',.4);ctx.lineWidth=1.2;L(hx+2,y0-14,hx+2,y0-40);L(b1+2,y0-14,b1+2,y0-40);
-  ctx.fillStyle=sh('#C8503A',.35);const wv=Math.sin(T*3)*1.5;ctx.beginPath();ctx.moveTo(b1+2,y0-40);ctx.quadraticCurveTo(hx-19,y0-40+wv,hx+2,y0-40);ctx.lineTo(hx+2,y0-28);ctx.quadraticCurveTo(hx-19,y0-28+wv,b1+2,y0-28);ctx.fill();
-  ctx.fillStyle='#FFF6E6';ctx.font='700 8px "Noto Serif TC",serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('城市管樂團',hx-19,y0-34+wv*.5);
-  bandNotes(hx-150,y0-34,220,8);
-  if(!RM)for(let k=0;k<14;k++){const ph=(T*.25+k/14)%1,cx=hx-200+((k*53)%260)+Math.sin(T*2+k)*6,cy=y0-90+ph*80;ctx.fillStyle=rgba(R(PAL[k%6]),.8*(1-ph*.6));ctx.fillRect(cx,cy,2.4,1.4)}}
+const paradeS=()=>viewW<900?1.4:1;
+function drawParade(){if(!actOn('parade'))return;const S=paradeS(),hx=paradeX(),y0=G+18;ctx.save();ctx.translate(hx,y0);ctx.scale(S,S);
+  for(let k=0;k<5;k++)person(-262-k*14,(k%2)*4,sh(PAL[(k+2)%6],.3),T*6+k,true,k%2?.7:.95,1);
+  [3,3,0,0,0,0,1,1,2,0,1,2].forEach((it,k)=>bandsman(-70-(k>>1)*24-(k%2)*9,(k%2)*4,sh(PAL[k%6],.3),T*6+k*.3,true,1,it));
+  const mx=-48;person(mx,0,sh('#1E1A2E',.2),T*6,true,1.05,1);const a=T*5;ctx.strokeStyle=sh('#E8C15A',.2);ctx.lineWidth=1.4;L(mx+3,-15,mx+3+Math.cos(a)*9,-21+Math.sin(a)*9);ctx.fillStyle=sh('#E8C15A',.2);C(mx+3+Math.cos(a)*9,-21+Math.sin(a)*9,1.8);ctx.fill();
+  const b1=-40;person(0,0,sh('#4E9FE0',.3),T*6,true,.95,1);person(b1,0,sh('#E5553F',.3),T*6+1,true,.95,1);ctx.strokeStyle=sh('#8A6A52',.4);ctx.lineWidth=1.2;L(2,-14,2,-40);L(b1+2,-14,b1+2,-40);
+  ctx.fillStyle=sh('#C8503A',.35);const wv=Math.sin(T*3)*1.5;ctx.beginPath();ctx.moveTo(b1+2,-40);ctx.quadraticCurveTo(-19,-40+wv,2,-40);ctx.lineTo(2,-28);ctx.quadraticCurveTo(-19,-28+wv,b1+2,-28);ctx.fill();
+  ctx.fillStyle='#FFF6E6';ctx.font='700 8px "Noto Serif TC",serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('城市管樂團',-19,-34+wv*.5);
+  bandNotes(-150,-34,220,8);
+  if(!RM)for(let k=0;k<14;k++){const ph=(T*.25+k/14)%1,cx=-200+((k*53)%260)+Math.sin(T*2+k)*6,cy=-90+ph*80;ctx.fillStyle=rgba(R(PAL[k%6]),.8*(1-ph*.6));ctx.fillRect(cx,cy,2.4,1.4)}
+  ctx.restore()}
 let bTaps=0,bTapT=0;
 function bandTap(wx,wy){if(Math.abs(wx-BAND_X)>52||wy<G-76||wy>G+8)return false;bTaps++;clearTimeout(bTapT);bTapT=setTimeout(()=>{const n=bTaps;bTaps=0;if(n>=5)startDemo('parade');else if(n>=3)startDemo('band');else openAct('band')},520);return true}
-function startDemo(k){DEMO={k,until:Date.now()+15*60e3};chipKey=null;if(k==='parade'){const L0=WW+500;PARADE_OFF=((camX+viewW*.15+250-T*26)%L0+L0)%L0}
-  const x=k==='band'?BAND_X:camX+viewW/2,[lo,hi]=camBounds();camTarget=clamp(x-viewW/2,lo,hi);compHL={x,until:performance.now()+5000}}
+function startDemo(k){DEMO={k,until:Date.now()+15*60e3};chipKey=null;if(k==='parade'){const L0=WW+500;PARADE_OFF=((camX+viewW*.45+30-T*26)%L0+L0)%L0;autoPause=0;camTarget=null;return}
+  const x=BAND_X,[lo,hi]=camBounds();camTarget=clamp(x-viewW/2,lo,hi);compHL={x,until:performance.now()+5000}}
+if(DEMO&&DEMO.k==='parade')setTimeout(()=>{if(demoOn('parade'))startDemo('parade')},400);
 function drawActsFront(){
   drawBandstand();drawParade();
   if(actOn('walk')){const f=fuPos();for(let k=0;k<5;k++)person(f.x-f.dir*(24+k*15),G+18,sh(PAL[(k+2)%6],.3),T*3+k,true,.9+(k%2)*.12,f.dir*.8)}
