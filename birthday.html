@@ -140,6 +140,82 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 @media (prefers-reduced-motion:reduce){
   .card,.cake .flame{animation:none}
 }
+
+/* ===== 收卡：信封 → 拆信 → 賀卡 ===== */
+.stage.full{perspective:1400px}
+.sky-front{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+.stage.sealed .card,.stage.sealed .after,.stage.sealed .send{display:none}
+.env-wrap{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:16px;margin:auto;transition:opacity .7s ease,transform .9s cubic-bezier(.5,0,.7,.4)}
+.env-wrap.gone{opacity:0;transform:translateY(70px) scale(.9);pointer-events:none}
+.env-k{color:#F6E3C2;font-size:13px;letter-spacing:.32em;margin:0;text-align:center;animation:fadein 1.2s .2s both}
+.env{position:relative;width:min(360px,84vw);aspect-ratio:1.55;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:envin 1.7s cubic-bezier(.2,.8,.2,1) both;outline:none}
+.env-in{position:absolute;inset:0;animation:envfloat 4.2s ease-in-out 1.7s infinite}
+@keyframes envin{0%{opacity:0;transform:translate(-30px,-60vh) rotate(-14deg)}55%{opacity:1;transform:translate(14px,8px) rotate(4deg)}78%{transform:translate(-4px,-4px) rotate(-1.5deg)}100%{transform:none}}
+@keyframes envfloat{50%{transform:translateY(-9px) rotate(.8deg)}}
+@keyframes fadein{from{opacity:0}}
+.env:focus-visible{outline:3px solid #F2B33D;outline-offset:8px;border-radius:8px}
+.env-back{position:absolute;inset:0;background:#E3CFB2;border-radius:7px;box-shadow:0 26px 60px rgba(0,0,0,.5),0 0 80px color-mix(in srgb,var(--vc) 35%,transparent)}
+.env-paper{position:absolute;left:6%;right:6%;top:7%;height:84%;z-index:1;background:var(--paper);border-radius:4px;background-image:repeating-linear-gradient(180deg,transparent 0 15px,var(--paper-line) 15px 16px);transition:transform 1s cubic-bezier(.3,.7,.2,1) .45s;box-shadow:0 -2px 10px rgba(0,0,0,.12)}
+.env-paper::after{content:"生日快樂";position:absolute;left:0;right:0;top:14%;text-align:center;font-family:var(--f-story);font-size:20px;color:var(--vc);letter-spacing:.2em;filter:saturate(1.1) brightness(.85)}
+.env-front{position:absolute;inset:0;z-index:2;border-radius:7px;background:#F3E3CA;clip-path:polygon(0 0,50% 46%,100% 0,100% 100%,0 100%);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:7%}
+.env-front::before{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent 49.6%,rgba(120,90,60,.13) 50%,transparent 50.6%),linear-gradient(to top left,transparent 49.6%,rgba(120,90,60,.13) 50%,transparent 50.6%)}
+.env-to{position:relative;font-family:var(--f-story);font-size:clamp(20px,5.4vw,26px);color:#4A3A2C;margin:0;letter-spacing:.06em;max-width:86%;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.env-to b{color:var(--vc);filter:saturate(1.1) brightness(.8)}
+.env-fr{position:relative;font-size:11px;color:#9A775E;letter-spacing:.22em;margin:2px 0 0}
+.env-flap{position:absolute;left:0;right:0;top:0;height:50%;z-index:3;background:#EAD6B8;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;transition:transform .75s cubic-bezier(.4,.1,.3,1);backface-visibility:visible;border-radius:7px 7px 0 0}
+.env-flap::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.25),transparent 60%)}
+.env-seal{position:absolute;left:50%;top:48%;z-index:4;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--vc) 70%,#fff),var(--vc) 55%,color-mix(in srgb,var(--vc) 70%,#000));color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--f-display);font-weight:900;font-size:21px;box-shadow:0 3px 8px rgba(0,0,0,.3),inset 0 0 0 3px rgba(255,255,255,.22);animation:sealpulse 2.4s ease-in-out 1.8s infinite;transition:transform .5s cubic-bezier(.5,-.4,.6,1),opacity .4s}
+@keyframes sealpulse{0%,100%{box-shadow:0 3px 8px rgba(0,0,0,.3),inset 0 0 0 3px rgba(255,255,255,.22),0 0 0 0 color-mix(in srgb,var(--vc) 60%,transparent)}50%{box-shadow:0 3px 8px rgba(0,0,0,.3),inset 0 0 0 3px rgba(255,255,255,.22),0 0 0 14px color-mix(in srgb,var(--vc) 0%,transparent)}}
+.env-stamp{position:absolute;right:5%;bottom:9%;z-index:3;width:34px;height:42px;background:var(--vc);border-radius:2px;box-shadow:0 0 0 3px #F3E3CA,0 0 0 4px #D8C3A5;transform:rotate(5deg);color:#fff;font-family:var(--f-display);font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center}
+.env.open .env-in{animation:none}
+.env.open .env-seal{transform:scale(1.4) translateY(-6px);opacity:0}
+.env.open .env-flap{transform:rotateX(180deg)}
+.env.open.flipped .env-flap{z-index:0}
+.env.open .env-paper{transform:translateY(-62%)}
+.env-hint{margin:0;color:#FFE9C4;font-size:15px;letter-spacing:.14em;display:flex;align-items:center;gap:8px;animation:fadein 1s 1.6s both}
+.env-hint i{font-style:normal;display:inline-block;animation:tap 1.6s ease-in-out 2s infinite}
+@keyframes tap{0%,100%{transform:none}40%{transform:translateY(-5px)}}
+.env-sub{margin:-8px 0 0;color:rgba(255,233,196,.62);font-size:12px;text-align:center;line-height:1.6;animation:fadein 1s 1.9s both;max-width:min(360px,84vw)}
+
+/* 賀卡出場：展開、名字一個字一個字亮起來、郵票蓋上去 */
+.card.unfold{animation:unfold 1.2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes unfold{0%{opacity:0;transform:translateY(90px) scale(.62) rotateX(58deg)}60%{opacity:1}100%{transform:none}}
+.card.reveal .k{animation:fadein .8s .6s both}
+.card.reveal .ch{display:inline-block;animation:chin .7s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes chin{0%{opacity:0;transform:translateY(16px) scale(.4);filter:blur(6px)}100%{opacity:1;transform:none;filter:none}}
+.card.reveal .nm .ch{text-shadow:0 0 0 transparent;animation:chin .8s cubic-bezier(.2,.9,.3,1.3) both,nmglow 3.6s ease-in-out 2.6s infinite}
+@keyframes nmglow{50%{text-shadow:0 0 14px color-mix(in srgb,var(--vc) 55%,transparent)}}
+.card.reveal .stamp{animation:stampin .55s cubic-bezier(.3,1.4,.5,1) 1.5s both}
+@keyframes stampin{0%{opacity:0;transform:scale(2.2) rotate(28deg)}100%{opacity:1;transform:rotate(4deg)}}
+.card.reveal .postmark{animation:pmin .35s cubic-bezier(.5,0,.6,1.6) 2s both}
+@keyframes pmin{0%{opacity:0;transform:scale(1.7) rotate(-14deg)}100%{opacity:.75;transform:rotate(-14deg)}}
+.card.reveal .sign,.card.reveal .cake-wrap,.card.reveal .town{opacity:0;transform:translateY(14px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.card.reveal.done .sign{opacity:1;transform:none}
+.card.reveal.done .cake-wrap{opacity:1;transform:none;transition-delay:.5s}
+.card.reveal.done .town{opacity:1;transform:none;transition-delay:1s}
+.card .wish{animation:fadein 1.2s both}
+.blow.glow{animation:blowglow 1.8s ease-in-out infinite}
+@keyframes blowglow{50%{box-shadow:0 4px 14px rgba(0,0,0,.18),0 0 0 8px color-mix(in srgb,var(--vc) 25%,transparent)}}
+
+/* 寄件人：把賀卡傳給壽星 */
+.send{position:relative;z-index:3;width:min(560px,100%);margin:18px auto 0;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:14px 16px 12px;color:#F4F6FF;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:fadein 1s both}
+.send h2{font-size:17px;letter-spacing:.06em;margin:0 0 10px;color:#FFE9C4}
+.send h2 b{color:#fff}
+.send .sbtn.s-copy{background:#F4F6FF;color:#18203A}
+.send p{font-size:12px;color:rgba(244,246,255,.75);margin:8px 0 0;line-height:1.6}
+.send .lnk{display:block;margin-top:8px;font-size:12px;color:rgba(244,246,255,.62);word-break:break-all;user-select:all;font-family:ui-monospace,Menlo,Consolas,monospace}
+
+/* 城市剪影：窗燈一扇一扇亮、遠處的摩天輪 */
+.skyline .win rect{opacity:0;animation:winon .9s ease-out forwards}
+@keyframes winon{to{opacity:1}}
+.skyline .wheel{transform-box:fill-box;transform-origin:center;animation:wheelspin 60s linear infinite}
+@keyframes wheelspin{to{transform:rotate(360deg)}}
+.skyline .wl circle{animation:wlb 2.4s ease-in-out infinite alternate}
+@keyframes wlb{to{opacity:.35}}
+@media (prefers-reduced-motion:reduce){
+  .skyline .win rect{animation:none;opacity:1}.skyline .wheel,.skyline .wl circle{animation:none}
+  .env,.env-in,.env-seal,.env-hint,.env-hint i,.env-sub,.env-k,.card.unfold,.card.reveal *,.send{animation:none!important}
+}
 </style>
 </head>
 <body>
@@ -266,13 +342,19 @@ function skySVG(seed){
   st+='<circle cx="86%" cy="16%" r="22" fill="#FFF3C9" opacity=".92"/>';
   return `<svg class="stars" aria-hidden="true" width="100%" height="100%">${st}</svg>`;
 }
-function skylineSVG(seed){
+function skylineSVG(seed,wheel){
   const r=rng(seed*7+3);let b='',w='',x=0;
   while(x<1000){const bw=36+r()*60,bh=30+r()*(x>380&&x<620?70:95);
     b+=`<rect x="${x.toFixed(1)}" y="${(140-bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}"/>`;
-    for(let yy=140-bh+8;yy<130;yy+=13)for(let xx=x+6;xx<x+bw-8;xx+=11)if(r()<.38)w+=`<rect x="${xx.toFixed(1)}" y="${yy.toFixed(1)}" width="5" height="7" rx="1"/>`;
+    for(let yy=140-bh+8;yy<130;yy+=13)for(let xx=x+6;xx<x+bw-8;xx+=11)if(r()<.38)w+=`<rect x="${xx.toFixed(1)}" y="${yy.toFixed(1)}" width="5" height="7" rx="1" style="animation-delay:${(.2+Math.abs(xx-500)/500*1.6+r()*1.4).toFixed(2)}s"/>`;
     x+=bw+2+r()*6}
-  return `<svg class="skyline" viewBox="0 0 1000 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#0A0F26">${b}</g><g fill="#F6C76B" opacity=".85">${w}</g><rect y="132" width="1000" height="8" fill="#1B2A55"/></svg>`;
+  let fw='';
+  if(wheel){const cx=585,cy=56,R=46;let sp='',lt='';
+    for(let i=0;i<12;i++){const a=i/12*Math.PI*2,x2=(cx+Math.cos(a)*R).toFixed(1),y2=(cy+Math.sin(a)*R).toFixed(1);
+      sp+=`<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}"/>`;lt+=`<circle cx="${x2}" cy="${y2}" r="2.6" fill="${VALS[i%6].c}" style="animation-delay:${(i*.2).toFixed(1)}s"/>`}
+    fw=`<g stroke="#2A3A72" stroke-width="2.4"><line x1="${cx}" y1="${cy}" x2="${cx-26}" y2="134"/><line x1="${cx}" y1="${cy}" x2="${cx+26}" y2="134"/></g>
+      <g class="wheel"><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#2E3F7A" stroke-width="2.2"/><g stroke="#2A3A72" stroke-width="1">${sp}</g><g class="wl">${lt}</g></g>`}
+  return `<svg class="skyline" viewBox="0 0 1000 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#0A0F26">${b}</g>${fw}<g class="win" fill="#F6C76B" opacity=".85">${w}</g><rect y="132" width="1000" height="8" fill="#1B2A55"/></svg>`;
 }
 function cakeSVG(){
   const c=['#F2B33D','#4E9FE0','#3FB8A6','#E5553F','#E87FAE','#F0883A'];let cand='';
@@ -304,7 +386,7 @@ function cardHTML(){
     <p class="town"></p>
   </article>`;
 }
-function fillCard(root,c,{type=false}={}){
+function fillCard(root,c,{type=false,onDone=null}={}){
   const v=VALS[c.v]||VALS[5];
   root.style.setProperty('--vc',v.c);
   root.querySelector('.st-v').textContent=v.n;
@@ -317,11 +399,11 @@ function fillCard(root,c,{type=false}={}){
   root.querySelector('.town').textContent=TOWN[hashStr((c.to||'')+c.d)%TOWN.length];
   const msg=root.querySelector('.msg'),text=c.msg||v.b[0];
   clearInterval(msg._t);
-  if(!type||reduce){msg.textContent=text;return}
+  if(!type||reduce){msg.textContent=text;if(onDone)onDone();return}
   const chars=Array.from(text);let i=0;msg.textContent='';
   const cur=document.createElement('span');cur.className='cur';
   const tn=document.createTextNode('');msg.append(tn,cur);
-  msg._t=setInterval(()=>{tn.data+=chars[i++]||'';if(i>=chars.length){clearInterval(msg._t);setTimeout(()=>cur.remove(),900)}},70);
+  msg._t=setInterval(()=>{tn.data+=chars[i++]||'';if(i>=chars.length){clearInterval(msg._t);setTimeout(()=>{cur.remove();if(onDone)onDone()},700)}},70);
 }
 function bindCake(root,stage,name){
   const cake=root.querySelector('.cake'),btn=root.querySelector('.blow'),wish=root.querySelector('.wish');
@@ -361,17 +443,195 @@ function burst(stage){
   })(t0);
 }
 
-/* ===== 收卡模式 ===== */
-function showViewer(c){
+/* ===== 分享：網址一定單獨一行，不會和前面的文字黏在一起 ===== */
+function shareKit(c){
+  const url=cardURL(c);
+  const say=`🎂 ${c.to}，生日快樂！\n城市烏托邦為你寄來一張生日賀卡，點開看看 👇`;
+  const text=say+'\n\n'+url+'\n';
+  const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  return {url,say,text,
+    line:mobile?'https://line.me/R/share?text='+encodeURIComponent(text):'https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(url),
+    fb:'https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url),
+    mail:'mailto:?subject='+encodeURIComponent(`${c.to}，生日快樂！🎂`)+'&body='+encodeURIComponent(`${c.to}：\n\n${c.msg||(VALS[c.v]||VALS[5]).b[0]}\n\n${c.from?'— '+c.from+'\n\n':''}城市烏托邦為你寄來一張生日賀卡，點開看看：\n\n${url}\n`)};
+}
+async function copyText(t,okMsg,fallbackInput){
+  try{await navigator.clipboard.writeText(t);toast(okMsg);return}catch(e){}
+  try{const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0;top:0';document.body.append(ta);ta.select();
+    const ok=document.execCommand('copy');ta.remove();if(ok){toast(okMsg);return}}catch(e){}
+  if(fallbackInput)fallbackInput.select();toast('請長按連結手動複製');
+}
+function nativeShare(c,kit){navigator.share({title:`${c.to}，生日快樂！`,text:kit.text}).catch(()=>{})}
+
+/* ===== 音樂盒（WebAudio 合成，不載入任何音檔） ===== */
+const Music={ctx:null,until:0,
+  init(){if(this.ctx)return this.ctx;const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;
+    const c=this.ctx=new A();this.out=c.createGain();this.out.gain.value=.55;
+    const d=c.createDelay(),fb=c.createGain(),lp=c.createBiquadFilter(),wet=c.createGain();
+    d.delayTime.value=.24;fb.gain.value=.3;lp.type='lowpass';lp.frequency.value=2600;wet.gain.value=.45;
+    this.out.connect(c.destination);this.out.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(wet);wet.connect(c.destination);
+    return c},
+  note(f,t,vol=.2,len=1.6){const c=this.ctx;
+    for(const [m,g] of [[1,1],[2,.3],[3.98,.08]]){const o=c.createOscillator(),e=c.createGain();o.type='sine';o.frequency.value=f*m;
+      e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(vol*g,t+.006);e.gain.exponentialRampToValueAtTime(.0004,t+len/m**.4);
+      o.connect(e);e.connect(this.out);o.start(t);o.stop(t+len+.1)}},
+  song(){const c=this.init();if(!c)return;if(c.state==='suspended')c.resume();if(c.currentTime<this.until)return;
+    const N={G3:196,C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,C6:1046.5};
+    const mel=[['G4',.75],['G4',.25],['A4',1],['G4',1],['C5',1],['B4',2],['G4',.75],['G4',.25],['A4',1],['G4',1],['D5',1],['C5',2],
+      ['G4',.75],['G4',.25],['G5',1],['E5',1],['C5',1],['B4',1],['A4',2],['F5',.75],['F5',.25],['E5',1],['C5',1],['D5',1],['C5',3]];
+    const bass=[[1,'C4'],[4,'G3'],[7,'G3'],[10,'C4'],[13,'C4'],[16,'F4'],[19,'C4'],[20,'G3'],[22,'C4']];
+    const b=.43,t0=c.currentTime+.2;let t=t0;
+    for(const [n,d] of mel){this.note(N[n],t,.2,Math.max(1.1,d*b*2.6));t+=d*b}
+    for(const [beat,n] of bass)this.note(N[n]/2,t0+beat*b,.12,2.2);
+    this.note(N.C6,t+.1,.08,2.4);this.until=t+.6},
+  chime(){const c=this.init();if(!c)return;if(c.state==='suspended')c.resume();const t=c.currentTime+.05;
+    [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>this.note(f,t+i*.09,.12,1.8))}
+};
+
+/* ===== 夜空：天燈、氣球、煙火、彩帶、許願的星星 ===== */
+class Sky{
+  constructor(stage){
+    const mk=cls=>{const c=document.createElement('canvas');c.className=cls;c.setAttribute('aria-hidden','true');return c};
+    this.stage=stage;this.back=mk('sky-canvas');this.front=mk('sky-front');
+    stage.prepend(this.back);stage.append(this.front);
+    this.P=[];this.stars=[];this.run=false;this.amb=false;this.lastL=0;
+    this.resize();new ResizeObserver(()=>this.resize()).observe(stage);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)this.start()});
+  }
+  resize(){const d=Math.min(devicePixelRatio||1,2);this.W=this.stage.clientWidth;this.H=this.stage.clientHeight;
+    for(const c of [this.back,this.front]){c.width=Math.round(this.W*d);c.height=Math.round(this.H*d);c.getContext('2d').setTransform(d,0,0,d,0,0)}}
+  view(){const r=this.stage.getBoundingClientRect(),top=Math.max(0,-r.top);return{top,bot:Math.min(this.H,top+innerHeight)}}
+  rel(el){const a=el.getBoundingClientRect(),s=this.stage.getBoundingClientRect();return{x:a.left-s.left+a.width/2,y:a.top-s.top+a.height/2}}
+  start(){if(this.run||reduce||document.hidden)return;this.run=true;this.prev=performance.now();requestAnimationFrame(t=>this.step(t))}
+  lantern(y){const v=this.view();this.P.push({k:'l',x:this.W*(.04+Math.random()*.92),y:y??v.bot+20,vy:-(.22+Math.random()*.3),ph:Math.random()*6,s:8+Math.random()*9});this.start()}
+  balloons(n){const v=this.view();for(let i=0;i<n;i++)this.P.push({k:'b',x:this.W*(.05+Math.random()*.9),y:v.bot+30+Math.random()*220,vy:-(1+Math.random()*.9),ph:Math.random()*6,s:13+Math.random()*8,c:VALS[(Math.random()*6)|0].c});this.start()}
+  firework(delay=0){const v=this.view(),h=v.bot-v.top,card=this.stage.querySelector('.card');let x,front=0;
+    const cr=card&&card.offsetParent?this.rel(card):null,cw=card?card.offsetWidth:0,side=(this.W-cw)/2;
+    if(!cr||side>130){const l=Math.random()<.5;x=cr?(l?side*(.2+Math.random()*.6):this.W-side*(.2+Math.random()*.6)):this.W*(.12+Math.random()*.76)}
+    else{x=this.W*(.15+Math.random()*.7);front=1}
+    this.P.push({k:'r',f:front,wait:delay,x,y:v.bot,ty:v.top+h*(.06+Math.random()*(front?.14:.3)),c:VALS[(Math.random()*6)|0].c});this.start()}
+  confetti(x,y,n=110){for(let i=0;i<n;i++)this.P.push({k:'c',f:1,x:x+(Math.random()-.5)*60,y,vx:(Math.random()-.5)*9,vy:-5-Math.random()*8,r:Math.random()*6.28,vr:(Math.random()-.5)*.3,c:VALS[i%6].c,s:5+Math.random()*5});this.start()}
+  wish(x,y){const v=this.view();const tx=this.W*(.2+Math.random()*.6),ty=v.top+(v.bot-v.top)*.08+Math.random()*40;
+    this.P.push({k:'w',f:1,x,y,sx:x,sy:y,tx,ty,t:0});this.start()}
+  step(now){
+    if(document.hidden){this.run=false;return}
+    const f=Math.min(3,(now-this.prev)/16.7);this.prev=now;
+    const W=this.W,H=this.H,b=this.back.getContext('2d'),fr=this.front.getContext('2d');
+    b.clearRect(0,0,W,H);fr.clearRect(0,0,W,H);
+    if(this.amb&&now-this.lastL>2800){this.lastL=now;this.lantern()}
+    // 許願變成的星星，留在夜空
+    for(const s of this.stars){const tw=.65+.35*Math.sin(now/600+s.ph);
+      const g=b.createRadialGradient(s.x,s.y,0,s.x,s.y,16);g.addColorStop(0,`rgba(255,240,200,${.9*tw})`);g.addColorStop(1,'rgba(255,240,200,0)');
+      b.fillStyle=g;b.beginPath();b.arc(s.x,s.y,16,0,7);b.fill();
+      b.strokeStyle=`rgba(255,250,230,${.8*tw})`;b.lineWidth=1;b.beginPath();b.moveTo(s.x-9*tw,s.y);b.lineTo(s.x+9*tw,s.y);b.moveTo(s.x,s.y-9*tw);b.lineTo(s.x,s.y+9*tw);b.stroke()}
+    const add=[];
+    for(const p of this.P){
+      const g=p.f?fr:b;
+      if(p.k==='l'){p.y+=p.vy*f;const sx=p.x+Math.sin(now/1100+p.ph)*9;if(p.y<-40){p.dead=1;continue}
+        const a=Math.min(1,(H+20-p.y)/140);g.globalAlpha=a*.95;
+        const gr=g.createRadialGradient(sx,p.y,1,sx,p.y,p.s*2);gr.addColorStop(0,'rgba(255,200,110,.5)');gr.addColorStop(1,'rgba(255,200,110,0)');
+        g.fillStyle=gr;g.beginPath();g.arc(sx,p.y,p.s*2,0,7);g.fill();
+        g.fillStyle='#FFB653';g.beginPath();g.moveTo(sx-p.s*.5,p.y-p.s*.7);g.lineTo(sx+p.s*.5,p.y-p.s*.7);g.lineTo(sx+p.s*.38,p.y+p.s*.6);g.lineTo(sx-p.s*.38,p.y+p.s*.6);g.closePath();g.fill();
+        g.fillStyle='#FFE7B0';g.fillRect(sx-p.s*.22,p.y+p.s*.2,p.s*.44,p.s*.3);g.globalAlpha=1}
+      else if(p.k==='b'){p.y+=p.vy*f;const sx=p.x+Math.sin(now/900+p.ph)*12;if(p.y<-80){p.dead=1;continue}
+        g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1;g.beginPath();g.moveTo(sx,p.y+p.s*1.2);
+        g.quadraticCurveTo(sx+Math.sin(now/500+p.ph)*8,p.y+p.s*2.4,sx,p.y+p.s*3.6);g.stroke();
+        g.fillStyle=p.c;g.beginPath();g.ellipse(sx,p.y,p.s*.86,p.s*1.08,0,0,7);g.fill();
+        g.beginPath();g.moveTo(sx-3,p.y+p.s*1.18);g.lineTo(sx+3,p.y+p.s*1.18);g.lineTo(sx,p.y+p.s*1.02);g.fill();
+        g.fillStyle='rgba(255,255,255,.4)';g.beginPath();g.ellipse(sx-p.s*.3,p.y-p.s*.4,p.s*.18,p.s*.3,-.5,0,7);g.fill()}
+      else if(p.k==='r'){if(p.wait>0){p.wait-=16.7*f;continue}
+        p.y-=7.5*f;g.fillStyle='rgba(255,230,180,.9)';g.fillRect(p.x-1,p.y,2,9);
+        if(p.y<=p.ty){p.dead=1;const n=64+((Math.random()*30)|0),sp=2.6+Math.random()*1.6;
+          for(let i=0;i<n;i++){const a=i/n*6.283,v=sp*(.75+Math.random()*.35);add.push({k:'s',f:p.f,x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c:Math.random()<.25?'#FFF3D0':p.c,life:1,dl:.010+Math.random()*.008})}
+          add.push({k:'fl',f:p.f,x:p.x,y:p.y,life:1})}}
+      else if(p.k==='s'){p.vx*=.982**f;p.vy=p.vy*.982**f+.035*f;p.x+=p.vx*f;p.y+=p.vy*f;p.life-=p.dl*f;if(p.life<=0){p.dead=1;continue}
+        g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(1,p.life*1.4);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,1.6+p.life*1.2,0,7);g.fill();
+        g.globalAlpha=p.life*.35;g.beginPath();g.arc(p.x-p.vx*2,p.y-p.vy*2,1.2,0,7);g.fill();g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+      else if(p.k==='fl'){p.life-=.06*f;if(p.life<=0){p.dead=1;continue}
+        const gr=g.createRadialGradient(p.x,p.y,0,p.x,p.y,90);gr.addColorStop(0,`rgba(255,240,210,${.35*p.life})`);gr.addColorStop(1,'rgba(255,240,210,0)');g.fillStyle=gr;g.beginPath();g.arc(p.x,p.y,90,0,7);g.fill()}
+      else if(p.k==='c'){p.vy+=.22*f;p.vx*=.99;p.x+=p.vx*f;p.y+=p.vy*f;p.r+=p.vr*f;if(p.y>H+20){p.dead=1;continue}
+        g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);g.restore()}
+      else if(p.k==='w'){p.t+=.0075*f;const e=1-(1-Math.min(1,p.t))**3;
+        const x=p.sx+(p.tx-p.sx)*e+Math.sin(p.t*9)*18*(1-e),y=p.sy+(p.ty-p.sy)*e;
+        const gr=g.createRadialGradient(x,y,0,x,y,22);gr.addColorStop(0,'rgba(255,244,210,.95)');gr.addColorStop(1,'rgba(255,244,210,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,22,0,7);g.fill();
+        if(Math.random()<.7)add.push({k:'s',f:1,x,y,vx:(Math.random()-.5)*.8,vy:Math.random()*.6,c:'#FFE7B0',life:.8,dl:.025});
+        if(p.t>=1){p.dead=1;this.stars.push({x:p.tx,y:p.ty,ph:Math.random()*6});add.push({k:'fl',x:p.tx,y:p.ty,life:1})}}
+    }
+    this.P=this.P.filter(p=>!p.dead).concat(add);
+    if(this.P.length||this.amb||this.stars.length)requestAnimationFrame(t=>this.step(t));else this.run=false;
+  }
+}
+
+/* ===== 收卡模式：信封 → 拆信 → 賀卡 ===== */
+function splitChars(el,start,gap){const t=Array.from(el.textContent);el.textContent='';
+  t.forEach((ch,i)=>{const s=document.createElement('span');s.className='ch';s.textContent=ch;s.style.animationDelay=(start+i*gap).toFixed(2)+'s'+(el.classList.contains('nm')?`,${(2.6+i*.12).toFixed(2)}s`:'');el.append(s)});return start+t.length*gap}
+function showViewer(c,sender){
   document.title=`${c.to}，生日快樂！・城市烏托邦`;
+  const v=VALS[c.v]||VALS[5];
   const el=$('viewer');el.hidden=false;
-  el.innerHTML=`<div class="stage full">${skySVG(hashStr(c.to))}${cardHTML()}
-    <div class="after"><a class="primary" href="birthday.html">我也想做一張給朋友</a><a href="index.html">去城市烏托邦逛逛</a></div>
-    ${skylineSVG(hashStr(c.to))}</div>`;
-  const stage=el.querySelector('.stage');
-  fillCard(stage,c,{type:true});
-  bindCake(stage,stage,c.to);
-  if(!reduce)setTimeout(()=>burst(stage),700);
+  el.innerHTML=`<div class="stage full${reduce?'':' sealed'}">${skySVG(hashStr(c.to))}
+    ${reduce?'':`<div class="env-wrap">
+      <p class="env-k">城市烏托邦・生日郵局</p>
+      <div class="env" role="button" tabindex="0"><div class="env-in">
+        <div class="env-back"></div><div class="env-paper"></div>
+        <div class="env-front"><p class="env-to">給 <b></b></p><p class="env-fr">寄自城市烏托邦</p></div>
+        <div class="env-stamp" aria-hidden="true"></div><div class="env-flap"></div><div class="env-seal" aria-hidden="true"></div>
+      </div></div>
+      <p class="env-hint"><i aria-hidden="true">👆</i>點一下，拆開這封信</p>
+      <p class="env-sub">${sender?'這是城市為壽星準備的生日信。拆開看看，下面可以把它傳給壽星。':'打開時會有一點點音樂 🎵'}</p>
+    </div>`}
+    ${cardHTML()}
+    ${sender?`<section class="send" aria-label="把賀卡傳給壽星"><h2>把這張賀卡傳給 <b></b></h2><div class="sbtns"></div>
+      <p>對方點開連結，就會收到這封會被拆開的生日信。傳出去的文字裡，連結會單獨放在最後一行。</p><span class="lnk"></span></section>`:''}
+    <div class="after">${reduce?'':'<button type="button" class="again">🎵 再聽一次生日歌</button>'}<a class="primary" href="birthday.html">我也想做一張給朋友</a><a href="index.html">去城市烏托邦逛逛</a></div>
+    ${skylineSVG(hashStr(c.to),true)}</div>`;
+  const stage=el.querySelector('.stage'),card=stage.querySelector('.card');
+  stage.style.setProperty('--vc',v.c);
+
+  if(sender){const kit=shareKit(c),box=stage.querySelector('.send');
+    box.querySelector('h2 b').textContent=c.to;box.querySelector('.lnk').textContent=kit.url;
+    const sb=box.querySelector('.sbtns');sb.innerHTML=document.querySelector('#share .sbtns').innerHTML;
+    sb.querySelectorAll('[id]').forEach(x=>{x.dataset.k=x.id.slice(3);x.removeAttribute('id')});
+    const q=k=>sb.querySelector(`[data-k="${k}"]`);
+    q('line').href=kit.line;q('fb').href=kit.fb;q('mail').href=kit.mail;
+    q('copy').addEventListener('click',()=>copyText(kit.url,'已複製賀卡連結'));
+    if(navigator.share){q('more').hidden=false;q('more').addEventListener('click',()=>nativeShare(c,kit))}}
+
+  if(reduce){fillCard(stage,c);bindCake(stage,stage,c.to);return}
+
+  const sky=new Sky(stage);
+  const env=stage.querySelector('.env'),wrap=stage.querySelector('.env-wrap');
+  env.querySelector('.env-to b').textContent=c.to;env.querySelector('.env-stamp').textContent=v.n.slice(0,1);
+  env.querySelector('.env-seal').textContent=v.n.slice(-1);env.setAttribute('aria-label',`拆開給${c.to}的生日信`);
+  sky.amb=true;sky.lantern(sky.view().bot*.7);sky.lantern(sky.view().bot*.45);sky.start();
+  let opened=false;
+  const open=()=>{if(opened)return;opened=true;
+    Music.song();
+    env.classList.add('open');setTimeout(()=>env.classList.add('flipped'),380);
+    setTimeout(()=>{wrap.classList.add('gone')},1500);
+    setTimeout(()=>{
+      wrap.remove();stage.classList.remove('sealed');sky.resize();
+      card.classList.add('unfold','reveal');
+      fillCard(stage,c);
+      const end=splitChars(card.querySelector('.nm'),.7,.14);splitChars(card.querySelector('.hb'),end+.05,.09);
+      const msg=card.querySelector('.msg');msg.style.visibility='hidden';
+      setTimeout(()=>{msg.style.visibility='';fillCard(stage,c,{type:true,onDone:()=>{card.classList.add('done');setTimeout(()=>card.querySelector('.blow').classList.add('glow'),1600)}})},2300);
+      sky.balloons(12);sky.firework(200);sky.firework(900);sky.firework(1500);
+    },2200);
+  };
+  env.addEventListener('click',open);
+  env.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
+
+  const cake=card.querySelector('.cake'),btn=card.querySelector('.blow'),wish=card.querySelector('.wish');
+  const blow=()=>{
+    btn.classList.remove('glow');
+    if(cake.classList.contains('out')){cake.classList.remove('out');wish.hidden=true;btn.textContent='許個願，吹蠟燭';return}
+    cake.classList.add('out');btn.textContent='再點一次蠟燭';Music.chime();
+    wish.hidden=false;wish.textContent=`願望已經寄出去了，變成夜空裡多出來的那一顆星。${c.to}，這一年要好好的。`;
+    const p=sky.rel(cake);sky.wish(p.x,p.y-30);sky.confetti(p.x,p.y);
+    for(let i=0;i<5;i++)sky.firework(500+i*450);sky.balloons(8);
+  };
+  btn.addEventListener('click',blow);cake.addEventListener('click',blow);
+  stage.querySelector('.again').addEventListener('click',()=>{Music.song();sky.firework(0);sky.firework(500)});
 }
 
 /* ===== 製作模式 ===== */
@@ -403,23 +663,19 @@ function showMaker(){
     url=ok?cardURL(st):'';
     $('link').value=url||'（填好壽星的名字後會出現連結）';
     $('share-note').textContent=ok?'對方點開連結，就會看到這張賀卡（會一個字一個字寫出來，還可以吹蠟燭）。':'先填壽星的名字，分享按鈕就會亮起來。';
-    const say=`🎂 ${st.to}，生日快樂！城市烏托邦為你寄來一張生日賀卡，點開看看：`;
-    const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const kit=ok?shareKit(st):null;
     const set=(id,href)=>{const a=$(id);if(ok){a.href=href;a.removeAttribute('aria-disabled');a.tabIndex=0}else{a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.tabIndex=-1}};
-    set('sh-line',mobile?'https://line.me/R/share?text='+encodeURIComponent(say+'\n'+url):'https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(url));
-    set('sh-fb','https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url));
-    set('sh-mail','mailto:?subject='+encodeURIComponent(`${st.to}，生日快樂！🎂`)+'&body='+encodeURIComponent(`${st.to}：\n\n${st.msg||VALS[st.v].b[0]}\n\n${st.from?'— '+st.from+'\n\n':''}城市烏托邦為你寄來一張生日賀卡，點開看看：\n${url}\n`));
+    set('sh-line',kit&&kit.line);set('sh-fb',kit&&kit.fb);set('sh-mail',kit&&kit.mail);
     set('open',url);
     ['sh-copy','sh-more'].forEach(id=>{$(id).disabled=!ok;$(id).setAttribute('aria-disabled',String(!ok))});
-    $('sh-more')._say=say;
+    $('sh-more')._kit=kit;
   }
   $('sh-copy').addEventListener('click',async()=>{
     if(!url)return;
-    try{await navigator.clipboard.writeText(url);toast('已複製賀卡連結')}
-    catch(e){$('link').select();try{document.execCommand('copy');toast('已複製賀卡連結')}catch(_){toast('請長按連結手動複製')}}
+    copyText(url,'已複製賀卡連結',$('link'));
   });
   if(navigator.share){$('sh-more').hidden=false;
-    $('sh-more').addEventListener('click',()=>{if(url)navigator.share({title:`${st.to}，生日快樂！`,text:$('sh-more')._say,url}).catch(()=>{})})}
+    $('sh-more').addEventListener('click',()=>{if(url)nativeShare(st,$('sh-more')._kit)})}
   $('link').addEventListener('focus',e=>e.target.select());
   update();
   $('to').focus({preventScroll:true});
@@ -429,7 +685,7 @@ const p=readParams();
 const card={to:clip(p.get('to'),LIM.to),msg:clip(p.get('msg'),LIM.msg),from:clip(p.get('from'),LIM.from),
   v:Math.max(0,Math.min(5,parseInt(p.get('v'),10)||0)),d:/^\d{8}$/.test(p.get('d')||'')?p.get('d'):todayKey()};
 if(p.get('v')===null)card.v=5;
-if(card.to)showViewer(card);else showMaker();
+if(card.to)showViewer(card,p.get('send')==='1');else showMaker();
 </script>
 </body>
 </html>

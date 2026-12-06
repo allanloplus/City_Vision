@@ -110,3 +110,6 @@ html.calm-lock .mast,html.calm-lock main#panel,.stage.calm .zoom-ctl,.stage.calm
 .map-legend.folded .ml-t::after{content:"  ▸"}
 @media (max-width:860px){.map-legend{left:max(10px,env(safe-area-inset-left,0px));bottom:max(140px,calc(env(safe-area-inset-bottom,0px) + 140px));font-size:11px;padding:6px 10px;max-width:min(260px,calc(100% - 80px))}}
 .map-legend{pointer-events:auto}
+
+/* 城市記得的生日標籤：地圖版留在標題下方 */
+.mast #bd-slot{position:static}.mast #bd-slot .bd-chip{margin:8px 0 2px}
