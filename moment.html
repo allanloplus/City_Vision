@@ -135,6 +135,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .sent li button:hover{color:var(--accent)}
 @media (max-width:520px){.note-card{padding:20px 16px 16px}.stamp{width:54px;height:66px;font-size:16px}.note-card h2,.note-card .k{padding-right:70px}}
 @media (prefers-reduced-motion:reduce){.plane{display:none}.note-card.unfold,.rain{animation:none}.after{animation:none;opacity:1}}
+.cv-credit{margin:0 auto;padding:18px 16px calc(22px + env(safe-area-inset-bottom,0px));text-align:center;font-family:var(--f-ui);font-size:12px;line-height:1.8;color:var(--muted);letter-spacing:.04em}.cv-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}.cv-credit span{display:inline-block;margin-left:10px}.cv-credit.on-dark{position:relative;z-index:2;color:rgba(244,246,255,.62);padding:14px 8px 0}
 </style>
 </head>
 <body>
@@ -197,6 +198,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
       <div class="stage" id="pv-stage"></div>
     </div>
   </main>
+  <p class="cv-credit">烏托邦城市設計：Allan Lo（<a href="https://www.123hi.org" target="_blank" rel="noopener">www.123hi.org</a>）<span>© 2026 Allan Lo 版權所有</span></p>
 </div>
 
 <div id="viewer" hidden></div>
@@ -327,7 +329,8 @@ function showViewer(c){
   const reply=new URL('moment.html',location.href);reply.search='';reply.hash='re='+encodeURIComponent(c.from||'');
   el.innerHTML=`<div class="stage full">${reduce?'':PLANE}${noteHTML()}
     <div class="after"><a class="primary" href="${reply.href}">也寄一個此刻回去（不用急）</a><a href="index.html">去烏托邦走走</a>
-    <p>這不用回覆。收到了，就好。</p></div></div>`;
+    <p>這不用回覆。收到了，就好。</p></div>
+    <p class="cv-credit on-dark">烏托邦城市設計：Allan Lo（<a href="https://www.123hi.org" target="_blank" rel="noopener">www.123hi.org</a>）<span>© 2026 Allan Lo 版權所有</span></p></div>`;
   const stage=el.querySelector('.stage');paintStage(stage,c);
   const card=stage.querySelector('.note-card');card.style.opacity=0;
   setTimeout(()=>{card.style.opacity='';card.classList.add('unfold');fillNote(stage,c,{type:true})},reduce?0:1700);

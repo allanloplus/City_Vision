@@ -204,6 +204,7 @@ textarea.w{width:100%;border:1px solid var(--line);border-radius:12px;background
 .memo .after a{background:rgba(255,255,255,.12);color:#F4F6FF;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 16px;font-size:14px;text-decoration:none}
 .memo .after a.primary{background:#F5EFE2;color:#2A1F05;font-weight:700}
 @media (prefers-reduced-motion:reduce){.sit-line,.sit-photo{transition:none}}
+.cv-credit{margin:0 auto;padding:18px 16px calc(22px + env(safe-area-inset-bottom,0px));text-align:center;font-family:var(--f-ui);font-size:12px;line-height:1.8;color:var(--muted);letter-spacing:.04em}.cv-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}.cv-credit span{display:inline-block;margin-left:10px}.cv-credit.on-dark{position:relative;z-index:2;color:rgba(244,246,255,.62);padding:14px 8px 0}
 </style>
 </head>
 <body>
@@ -256,6 +257,7 @@ textarea.w{width:100%;border:1px solid var(--line);border-radius:12px;background
       <p class="note" style="margin:0">所有內容（含照片）只存在這個瀏覽器，不會上傳。除非你自己按「分享紀念頁」，選好要公開的內容，才會產生一個連結。清除瀏覽器資料會一併清除這裡，請記得備份。</p>
     </section>
   </main>
+  <p class="cv-credit">烏托邦城市設計：Allan Lo（<a href="https://www.123hi.org" target="_blank" rel="noopener">www.123hi.org</a>）<span>© 2026 Allan Lo 版權所有</span></p>
 </div>
 
 <!-- 一個人的紀念頁 -->
@@ -707,7 +709,8 @@ async function showMemo(s){let o;try{o=await unpack(s)}catch(e){o=null}
   v.innerHTML=`<div class="memo"><canvas id="memo-sc" aria-hidden="true"></canvas><article class="card">
     <p class="k">${re?'城市烏托邦・寄給重逢的你':kind==='gone'?'城市烏托邦・記得的花園':'城市烏托邦・燈塔的守望'}</p>
     <h1></h1><p class="dates"></p><div id="m-mem"></div><div id="m-let"></div><p class="sign"></p></article>
-    <div class="after"><a class="primary" href="remember.html">在烏托邦，也為你想念的人留一個位置</a><a href="index.html">去烏托邦走走</a></div></div>`;
+    <div class="after"><a class="primary" href="remember.html">在烏托邦，也為你想念的人留一個位置</a><a href="index.html">去烏托邦走走</a></div>
+    <p class="cv-credit">烏托邦城市設計：Allan Lo（<a href="https://www.123hi.org" target="_blank" rel="noopener">www.123hi.org</a>）<span>© 2026 Allan Lo 版權所有</span></p></div>`;
   const h=v.querySelector('h1');h.textContent=call;if(o.n){const sm=document.createElement('small');sm.textContent=clip(o.n,20);h.append(sm)}
   v.querySelector('.dates').textContent=[b?`生日 ${+b.slice(5,7)} 月 ${+b.slice(8)} 日`:'',g?`${dot(g)} 離開`:'',re?'':kind==='lost'?'不知道你在哪裡，燈塔每晚都替我找你。':''].filter(Boolean).join('・');
   if(mems.length){const box=v.querySelector('#m-mem');box.innerHTML='<h2>我記得……</h2><ul></ul>';const ul=box.querySelector('ul');for(const m of mems){const li=document.createElement('li');li.textContent=m.t;ul.append(li)}}
