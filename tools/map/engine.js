@@ -352,12 +352,12 @@ function drawParticles(){
 function drawPetals(){ctx.fillStyle=sh(BLOSSOM.petal,.35,.9);for(const p of petals){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.beginPath();ctx.ellipse(0,0,3.2,1.8,0,0,Math.PI*2);ctx.fill();ctx.restore()}}
 function drawRain(){if(WEATHER!=='rain')return;const u=UK();ctx.strokeStyle=N>.5?'rgba(200,210,240,.35)':'rgba(255,255,255,.5)';ctx.lineWidth=u;const n=LITE?60:RAIN.length;for(let i=0;i<n;i++){const d=RAIN[i],x=camX+d.fx*viewW,y=camY+((d.fy*viewH+T*d.sp*u)%viewH);L(x,y,x-3*u,y+12*u)}}
 /* ───── 市府活動在地圖上（點了那一區才看得到） ───── */
-const AP={call:[500,432],picnic:[800,0,96],meal:[548,548],tea:[532,248],kids:[256,580],friends:[170,165],match:[660,0,56],movie:[660,0,56]};
+const AP={band:[470,0,-70],call:[500,432],picnic:[800,0,96],meal:[548,548],tea:[532,248],kids:[256,580],friends:[170,165],match:[660,0,56],movie:[660,0,56]};
 const apl=k=>{const a=AP[k];return a.length===3?[a[0],riverY(a[0])+a[2]]:a};
 const apt=k=>P(...apl(k));
-Object.keys(ACT_LOC).forEach(k=>{const L0=ACT_LOC[k];if(k==='walk'){L0.x=()=>fuPos().x;return}if(k==='run'){L0.x=()=>P(...along(PATHS[1],T*60))[0];return}const p=apt(k);L0.x=regSpot(p[0],p[1]);L0.hw=46;L0.y0=p[1]-60;L0.y1=p[1]+20});
-const actPl=k=>k==='walk'?(f=>[f.px,f.py])(fuPos()):k==='run'?along(PATHS[1],T*60):apl(k);
-function actHit(wx,wy){for(const k of Object.keys(ACTS)){if(!actOn(k)||k==='run')continue;const pl=actPl(k);if(!inF(...pl))continue;let x,y;if(k==='walk'){const f=fuPos();x=f.x-f.dir*40;y=f.y}else{const p=apt(k);x=p[0];y=p[1]}if(Math.abs(wx-x)<Math.max(46,30/cam.z)&&wy>y-60&&wy<y+22)return k}return null}
+Object.keys(ACT_LOC).forEach(k=>{const L0=ACT_LOC[k];if(k==='walk'){L0.x=()=>fuPos().x;return}if(k==='run'){L0.x=()=>P(...along(PATHS[1],T*60))[0];return}if(k==='parade'){L0.x=()=>P(...along(PATHS[0],T*30))[0];return}const p=apt(k);L0.x=regSpot(p[0],p[1]);L0.hw=46;L0.y0=p[1]-60;L0.y1=p[1]+20});
+const actPl=k=>k==='walk'?(f=>[f.px,f.py])(fuPos()):k==='run'?along(PATHS[1],T*60):k==='parade'?along(PATHS[0],T*30):apl(k);
+function actHit(wx,wy){for(const k of Object.keys(ACTS)){if(!actOn(k)||k==='run'||k==='parade')continue;const pl=actPl(k);if(!inF(...pl))continue;let x,y;if(k==='walk'){const f=fuPos();x=f.x-f.dir*40;y=f.y}else{const p=apt(k);x=p[0];y=p[1]}if(Math.abs(wx-x)<Math.max(46,30/cam.z)&&wy>y-60&&wy<y+22)return k}return null}
 function seeAct(k){const a=ACTS[k];PREVIEW=k;clockOverride=k==='walk'?7:(a.from+a.to)/2;clockEl.value=clockOverride;chipKey=null;closePanel(true);
   setTimeout(()=>{const pl=actPl(k),p=P(...pl);setFocus(pl[0],pl[1],230,a.name);flyTo(p[0],p[1]-20,Math.max(cam.z,FIT*2),900);compHL={x:regSpot(p[0],p[1]),until:performance.now()+7000}},k==='walk'?120:0)}
 function tableAt(x,y,lan){if(lan||N>.3){const p0=[x-62,y-30],p1=[x+62,y-30];ctx.strokeStyle=sh('#3A3F58',.2,.6);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(...p0);ctx.quadraticCurveTo(x,y-16,...p1);ctx.stroke();
@@ -366,6 +366,8 @@ function tableAt(x,y,lan){if(lan||N>.3){const p0=[x-62,y-30],p1=[x+62,y-30];ctx.
   for(let k=0;k<6;k++){ctx.fillStyle=sh('#FFF8E8',.4);ctx.beginPath();ctx.ellipse(x-50+k*20,y-3,5,1.8,0,0,Math.PI*2);ctx.fill();if(k%2===0){ctx.fillStyle='rgba(255,255,255,.4)';C(x-50+k*20,y-9-((T*12+k*7)%10),1.6+((T*12+k*7)%10)*.15);ctx.fill()}}
   for(let k=0;k<6;k++)seated(x-40+k*16,y+16,sh(PAL[(k+4)%6],.3),.85,Math.sin(T*.7+k)*1.2)}
 function drawActsFront(){if(!FOC&&!AUTO)return;const on=k=>actOn(k)&&inF(...actPl(k));
+  if(on('band')){const[x,y]=apt('band');if(N>.1)glow(x,y-20,60,WARM,.45*N);[[-30,3],[-17,1],[-4,0],[9,0],[22,1],[34,2]].forEach(([dx,it],k)=>bandsman(x+dx,y-4+(k%2)*5,sh(PAL[k%6],.3),0,false,.8,it));person(x-2,y+14,sh('#1E1A2E',.2),0,false,.9,-.6);bandNotes(x,y-34,80,6)}
+  if(actOn('parade'))for(let k=0;k<12;k++){const pl=along(PATHS[0],T*30-k*16);if(!inF(...pl))continue;const p=P(...pl);bandsman(p[0],p[1],sh(PAL[k%6],.3),T*6+k*.3,true,1,[0,0,1,0,2,1,0,3,2,0,1,3][k])}
   if(on('walk')){const f=fuPos();for(let k=0;k<5;k++){const px=f.px-f.dir*(18+k*13),p=P(px,riverY(px)+64+(k%2)*6);if(vis(p[0]))person(p[0],p[1],sh(PAL[(k+2)%6],.3),T*3+k,true,.9+(k%2)*.12,f.dir*.8)}}
   if(on('meal')){const p=apt('meal');tableAt(p[0],p[1],false)}
   if(on('friends')){const p=apt('friends');tableAt(p[0],p[1]+10,true)}
@@ -381,7 +383,7 @@ function drawActsWater(){}
 /* ───── 陪伴地圖：站牌、活動牌、人生小旗、對話泡泡（大小不隨縮放改變） ───── */
 const MARK_AT=[[262,470],[600,628],[262,214],[720,412],[566,262]];
 MARKS.forEach((m,i)=>{const p=P(...(MARK_AT[m.pi]||MARK_AT[i]));m.x=p[0];m.y=p[1]});
-const SIGN_AT={walk:[380,0,78],call:[540,452],picnic:[760,0,80],meal:[430,540],tea:[548,268],kids:[210,600],friends:[234,236],match:[620,0,78],movie:[620,0,78],run:[300,0,-80]};const SIGN_Y={};
+const SIGN_AT={band:[440,0,-84],parade:[350,0,84],walk:[380,0,78],call:[540,452],picnic:[760,0,80],meal:[430,540],tea:[548,268],kids:[210,600],friends:[234,236],match:[620,0,78],movie:[620,0,78],run:[300,0,-80]};const SIGN_Y={};
 Object.keys(SIGN_X).forEach(k=>{const a=SIGN_AT[k]||[500,450],py=a.length===3?riverY(a[0])+a[2]:a[1],p=P(a[0],py);SIGN_X[k]=p[0];SIGN_Y[k]=p[1]});
 const FLAG_AT=[[760,612],[110,420],[912,612],[722,256],[912,252],[612,640],[60,262]];const FLAG_Y=[];
 FLAG_X.forEach((_,i)=>{const p=P(...FLAG_AT[i]);FLAG_X[i]=p[0];FLAG_Y[i]=p[1]});
@@ -467,7 +469,7 @@ const menu=document.createElement('section');menu.className='city-menu';menu.dat
 function renderMenu(){menu.innerHTML=`<div class="cm-meta">${$('meta').innerHTML}</div>
   <h3>六個街區</h3><div class="cm-row">${VALUES.map((v,i)=>`<button type="button" data-go="${i}"><i style="background:${v.color}"></i>${v.name}<small>${SHORT[v.k]}</small></button>`).join('')}</div>
   <h3>城市裡的地方</h3><div class="cm-list">${POIS.map((o,i)=>`<button type="button" data-poi="${i}"><b style="background:${o.c}">${o.g}</b>${o.name}</button>`).join('')}</div>
-  <h3>地圖</h3><div class="cm-row"><button type="button" data-act="all">全覽整座城市</button><button type="button" data-act="calm">在河邊坐一下</button><button type="button" class="comp-open">🌱 城市為你多了的東西</button><a class="ver-link" href="index.html">切換到天際線城市 →</a><a class="ver-link" href="guide.html">切換到手繪夜光地圖 →</a><a class="ver-link" href="birthday.html">🎂 生日陪伴：做一張賀卡</a><a class="ver-link" href="moment.html">✈️ 此刻・寄給你</a><a class="ver-link" href="drone.html">✨ 夜空・無人機表演</a><a class="ver-link" href="remember.html">🕯 寄不出的信</a></div>
+  <h3>地圖</h3><div class="cm-row"><button type="button" data-act="all">全覽整座城市</button><button type="button" data-act="calm">在河邊坐一下</button><button type="button" class="comp-open">🌱 城市為你多了的東西</button><a class="ver-link" href="index.html">切換到天際線城市 →</a><a class="ver-link" href="guide.html">切換到手繪夜光地圖 →</a><a class="ver-link" href="birthday.html">🎂 生日陪伴：做一張賀卡</a><a class="ver-link" href="moment.html">✈️ 此刻・寄給你</a><a class="ver-link" href="drone.html">✨ 夜空・無人機表演</a> <a class="ver-link" href="band.html">🎺 城市管樂團</a><a class="ver-link" href="remember.html">🕯 寄不出的信</a></div>
   <p class="cm-tip">拖曳可以移動地圖，滾輪或兩指可以縮放。點街區、建築與地圖上的圓形地標，會打開故事和小劇場。</p>
   <p class="cv-credit">烏托邦城市設計：Allan Lo（<a href="https://www.123hi.org" target="_blank" rel="noopener">www.123hi.org</a>）<span>© 2026 Allan Lo 版權所有</span></p>`}
 menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go){goTo(+b.dataset.go)}else if(b.dataset.poi){poiGo(+b.dataset.poi)}else if(b.dataset.act==='all'){closePanel();overview()}else if(b.dataset.act==='calm'){closePanel();enterCalm()}});

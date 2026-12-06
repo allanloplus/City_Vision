@@ -806,7 +806,7 @@ html.gd-night .zoom-ctl button{border-color:rgba(255,200,119,.3)}
       <span id="bd-slot"></span>
       <div class="six" id="six"></div>
       <a class="ver-link" id="ver-link" href="index.html">切換到天際線城市 →</a> <a class="ver-link" id="ver-link2" href="map.html" hidden>切換到街道地圖 →</a>
-      <a class="ver-link bday-link" href="birthday.html">🎂 生日陪伴：做一張賀卡</a> <a class="ver-link bday-link" href="moment.html">✈️ 此刻・寄給你</a> <a class="ver-link bday-link" href="drone.html">✨ 夜空・無人機表演</a> <a class="ver-link bday-link" id="rm-link" href="remember.html">🕯 寄不出的信</a>
+      <a class="ver-link bday-link" href="birthday.html">🎂 生日陪伴：做一張賀卡</a> <a class="ver-link bday-link" href="moment.html">✈️ 此刻・寄給你</a> <a class="ver-link bday-link" href="drone.html">✨ 夜空・無人機表演</a> <a class="ver-link bday-link" href="band.html">🎺 城市管樂團</a> <a class="ver-link bday-link" id="rm-link" href="remember.html">🕯 寄不出的信</a>
     </div>
     <div class="meta" id="meta"></div>
   </div>
@@ -1556,9 +1556,17 @@ kids:{name:'親子泡泡日',place:'摩天輪公園',host:'小宇與阿公示範
 friends:{name:'朋友長桌',place:'風箏廣場',host:'社區志工',from:18.5,to:21.5,g:'友',c:'#E87FAE',desc:'帶一道菜或一個故事來。好久不見的朋友，今晚約在這裡。'},
 match:{name:'河岸一起看比賽',place:'河上大螢幕',host:'市府轉播',from:19,to:22,g:'賽',c:'#E5553F',desc:'一個人看比賽太安靜。贏了一起歡呼，輸了一起嘆氣。'},
 movie:{name:'露天電影夜',place:'河上大螢幕',host:'市府放映',from:19,to:21.5,g:'影',c:'#8A7FD8',desc:'帶一條毯子來。笑點和哭點，都有人陪你。'},
-run:{name:'河濱夜跑',place:'河堤步道',host:'市府夜跑團',from:19.5,to:21,g:'跑',c:'#6F9BD1',desc:'跑多快都可以，跑不動就用走的，大家會等你。'}};
-const WEEK_ACTS=[['walk','picnic','movie'],['walk','call','meal'],['walk','tea','run'],['walk','meal','kids'],['walk','call','friends'],['walk','kids','match'],['walk','picnic','match']];
-const ACT_TODAY=WEEK_ACTS[NOW.getDay()];
+run:{name:'河濱夜跑',place:'河堤步道',host:'市府夜跑團',from:19.5,to:21,g:'跑',c:'#6F9BD1',desc:'跑多快都可以，跑不動就用走的，大家會等你。'},
+band:{name:'河堤管樂音樂會',place:'河堤音樂台',host:'城市管樂團',from:16,to:17.5,g:'樂',c:'#C8503A',desc:'公車司機、退休老師、高中生和燈塔守夜人組成的管樂團。坐在草地上聽就好，也可以上台指揮一首。'},
+parade:{name:'河濱管樂遊行',place:'河濱大街',host:'城市管樂團',from:15,to:16.5,g:'遊',c:'#D9A21E',when:'節日的下午舉行',desc:'節日的下午，管樂團沿著河濱大街一路吹過去。跟在隊伍後面走一段，也算一起遊行。'}};
+const WEEK_ACTS=[['walk','picnic','movie'],['walk','call','meal'],['walk','tea','run'],['walk','meal','kids'],['walk','call','friends'],['walk','kids','match'],['walk','picnic','band']];
+/* 節日（和平紀念日、清明除外）：第三個活動換成管樂遊行 */
+const PARADE_DAY=!!FEST&&FK!=='peace'&&FEST.name!=='清明節';
+const ACT_TODAY=PARADE_DAY?[...WEEK_ACTS[NOW.getDay()].slice(0,2),'parade']:WEEK_ACTS[NOW.getDay()];
+/* 隱藏版：網址加 ?show=band（音樂會）或 ?show=parade／?parade（遊行），
+   或在天際線的河堤音樂台上連點 3 下（音樂會）、5 下（遊行），樂團立刻上台演 15 分鐘 */
+let DEMO=null;{const q=new URLSearchParams(location.search),v=q.get('show'),k=q.has('parade')?'parade':(v==='band'||v==='parade')?v:null;if(k)DEMO={k,until:Date.now()+15*60e3}}
+const demoOn=k=>!!DEMO&&DEMO.k===k&&Date.now()<DEMO.until;
 const fmtT=x=>`${pad(Math.floor(x))}:${pad(Math.round((x%1)*60))}`;
 let joined=store.get('cv.join',{});if(typeof joined!=='object'||!joined)joined={};
 let pass=store.get('cv.pass',{});if(typeof pass!=='object'||!pass)pass={};
@@ -1573,7 +1581,9 @@ kids:['今天摩天輪下吹出了不知道幾百個泡泡，最大的一顆是�
 friends:['今晚的長桌坐滿了。有人帶了滷味，有人帶了一個很長的故事。','兩個十年沒見的老同學，在長桌的兩端認出了彼此。','長桌最後只剩五個人，大家一起把燈泡串收好才回家。'],
 match:['今晚比賽最後一分鐘逆轉，整條河堤的人一起站了起來。','輸了。但散場的時候，大家互相拍拍肩膀說：「下次會更好。」','有個一個人來看球的大叔，最後被三個陌生人邀去吃宵夜。'],
 movie:['今晚放的是一部老電影。最後一幕，河堤上有好幾個人偷偷擦眼淚。','電影放到一半下起小雨，大家撐起傘，沒有一個人離開。','散場後，有人在河堤上哼著電影的配樂，走得很慢。'],
-run:['今晚的夜跑團有二十三個人。最後一位跑完的時候，大家都在終點等他。','有一位第一次來的人說，她是因為心情不好才來跑的，跑完說好多了。','跑到一半下起毛毛雨，大家乾脆一路笑著跑完。']};
+run:['今晚的夜跑團有二十三個人。最後一位跑完的時候，大家都在終點等他。','有一位第一次來的人說，她是因為心情不好才來跑的，跑完說好多了。','跑到一半下起毛毛雨，大家乾脆一路笑著跑完。'],
+band:['今天的音樂會，草地上坐滿了人。最後一首〈望春風〉，好幾位阿嬤跟著輕輕哼。','一個小男孩上台指揮，揮得太快，整團跟著他越吹越快，最後大家一起笑了出來。','吹低音號的是開公車的阿德。他說，一週裡最期待的就是這一個半小時。'],
+parade:['遊行隊伍經過老街口，阿月姨從攤子後面跑出來，跟著走了一整段。','走在最後面的是一群小朋友，拿著紙捲當小號，吹得比誰都大聲。','隊伍走到河堤盡頭，大家停下來，對著河面吹完了最後一個長音。']};
 const MAKEUP={
 walk:{ask:'替明天的晨走，留一句早安給阿福伯。',ph:'例如：阿福伯早安，明天也請帶大家慢慢走。',reply:'阿福伯收到了。他說明天走到摩天輪的時候，會替你跟大家說一聲早安。'},
 call:{ask:'你也打一通電話吧：給一個很久沒聯絡、或你想念的人。打完了，回來告訴城市。',ph:'（可以不寫）例如：打給外婆，她說今天煮了我愛吃的菜。',btn:'我打了',opt:1,reply:'謝謝你。這座城市的問候電話，今天又多了一通。'},
@@ -1584,7 +1594,9 @@ kids:{ask:'寫一句話給小時候的自己，或給你身邊的孩子。',ph:'
 friends:{ask:'寫下一位好久不見的朋友，和你想對他說的一句話。',ph:'例如：阿明，好久不見，下個月一起吃飯吧。',reply:'長桌替你們留了兩個位子。現在，就傳個訊息給他吧。'},
 match:{ask:'你今天想為誰加油？可以是一支球隊、一個人，或你自己。',ph:'例如：為正在準備考試的妹妹加油。',reply:'河堤上的大家，替你一起喊了一聲：加油！'},
 movie:{ask:'寫下一部陪你度過難熬時光的電影或故事。',ph:'例如：《心靈捕手》，那句「不是你的錯」陪了我很久。',reply:'市府記下了。也許下一次的露天電影夜，就放這一部。'},
-run:{ask:'今天有沒有好好動一動身體？伸個懶腰、多走一段路都算。',ph:'（可以不寫）例如：下班多走了一站路回家。',btn:'我動了',opt:1,reply:'夜跑團說：跑多快都不重要，願意動起來，就是最好的速度。'}};
+run:{ask:'今天有沒有好好動一動身體？伸個懶腰、多走一段路都算。',ph:'（可以不寫）例如：下班多走了一站路回家。',btn:'我動了',opt:1,reply:'夜跑團說：跑多快都不重要，願意動起來，就是最好的速度。'},
+band:{ask:'點一首曲子，獻給一個你想念的人。寫下他的名字，和你想點的歌。',ph:'例如：給外婆，〈望春風〉，她以前常常哼。',reply:'團長收到了。下個星期六的音樂會，這首會在最後演奏。'},
+parade:{ask:'寫下一個你想跟誰一起走一段路的地方。',ph:'例如：想和爸爸再走一次小時候放學的那條路。',reply:'遊行隊伍替你們留了兩個位置。下次，就一起走吧。'}};
 let openMk=null;
 function renderActs(){const now=new Date(),h=now.getHours()+now.getMinutes()/60;
   $('acts').innerHTML=ACT_TODAY.map(k=>{const a=ACTS[k],jv=joined[jKey(k)],j=!!jv,mk=jv&&typeof jv==='object',st=h>=a.to?'done':h>=a.from?'on':'soon',M=MAKEUP[k];
@@ -1617,7 +1629,7 @@ function openAct(k){const a=ACTS[k],n=pass[k]||0,recs=actRecords(k);acK=k;const 
   $('ac-meta').textContent=`陪伴護照・${n?`蓋了 ${n} 次`:'還沒蓋章'}`;$('ac-theme').innerHTML=`<span class="ac-g">${a.g}</span> <b>${a.name}</b>`;
   $('ac-scene').querySelector('canvas').dataset.act=k;$('ac-cap').textContent=`${fmtT(a.from)}–${fmtT(a.to)}・${a.place}`;$('ac-desc').textContent=`${a.desc}（${a.host}）`;
   const days=WEEK_ACTS.map((l,i)=>l.includes(k)?'日一二三四五六'[i]:'').filter(Boolean).join('、');
-  $('ac-recs').innerHTML=`<p class="ac-when">每週${days.length>=13?'每天':days}舉行</p>`+(recs.length?`<ol>${recs.map(r=>`<li><span class="ac-d">${r.d.replace(/-/g,'．')}</span><span class="ac-k ${typeof r.v==='object'?'mk':''}">${typeof r.v==='object'?'補上陪伴':'參加'}</span>${typeof r.v==='object'&&r.v.t?`<span class="ac-t">「${escT(r.v.t)}」</span>`:''}</li>`).join('')}</ol>`
+  $('ac-recs').innerHTML=`<p class="ac-when">${a.when||`每週${days.length>=13?'每天':days}舉行`}${k==='band'||k==='parade'?'　<a href="band.html">🎺 打開城市管樂團，聽他們演奏 →</a>':''}</p>`+(recs.length?`<ol>${recs.map(r=>`<li><span class="ac-d">${r.d.replace(/-/g,'．')}</span><span class="ac-k ${typeof r.v==='object'?'mk':''}">${typeof r.v==='object'?'補上陪伴':'參加'}</span>${typeof r.v==='object'&&r.v.t?`<span class="ac-t">「${escT(r.v.t)}」</span>`:''}</li>`).join('')}</ol>`
     :`<p class="ac-none">${n?'這些章是從備份載入的，沒有詳細紀錄。':'還沒有這個章。參加一次，或錯過時補上陪伴，就會蓋在這裡。'}</p>`);
   collectActScenes();acLast=document.activeElement;ac.hidden=false;document.documentElement.style.overflow='hidden';setTimeout(()=>{try{$('ac-close').focus({preventScroll:true})}catch(e){}},50)}
 function closeAct(){const ac=$('acard');if(ac.hidden)return;ac.hidden=true;document.documentElement.style.overflow='';if(acLast&&acLast.focus)acLast.focus({preventScroll:true})}
@@ -1715,6 +1727,7 @@ try{if(store.get('cv.rememberHide',false))$('rm-link').hidden=true}catch(e){}
   const r=rng(DAY*31+5);const idx=shuffled(NOTICES.length,DAY*17+3).slice(0,3);
   const list=idx.map(i=>NOTICES[i].replace('{n}',80+Math.floor(r()*120)));
   if(WEATHER==='rain')list.unshift('今天有雨。公車站的「借你傘」已經補滿，雨停之後記得抬頭找彩虹。');
+  if(PARADE_DAY)list.unshift(`今天是${FEST.name}，下午 3 點城市管樂團會沿著河濱大街遊行，跟在隊伍後面走一段吧。`);
   list.unshift(`市府今天的陪伴活動：${ACT_TODAY.map(k=>`${ACTS[k].name}（${fmtT(ACTS[k].from)}，${ACTS[k].place}）`).join('、')}。`);
   if(FEST)list.unshift(`今天是${FEST.name}。${FEST.line}`);
   rememberLines().reverse().forEach(t=>list.unshift(t));
@@ -1903,7 +1916,7 @@ addEventListener('pointermove',e=>{
   if(e.target===cv){const[wx,wy]=toWorld(e);resHov=CALM?-1:resHit(wx,wy);markHov=CALM?-1:markHit(wx,wy);signHov=CALM||markHov>=0?null:signHit(wx,wy);flagHov=CALM||markHov>=0||signHov?-1:flagHit(wx,wy);bubHov=CALM||markHov>=0||signHov||flagHov>=0?-1:bubHit(wx,wy);if((markHov>=0||signHov||flagHov>=0||bubHov>=0)&&resHov<0){cv.classList.add('hot');hover=-1;starHov=null;return}const akh=CALM?null:actHit(wx,wy);if(akh&&resHov<0){cv.classList.add('hot');hover=-1;starHov=null;return}hover=CALM||resHov>=0?-1:hit(wx,wy);starHov=CALM||resHov>=0?null:starHit(wx,wy);cv.classList.toggle('hot',hover>=0||!!starHov||resHov>=0)}else if(hover>=0){hover=-1;cv.classList.remove('hot')}
 });
 addEventListener('pointercancel',()=>{down=null});
-addEventListener('pointerup',e=>{if(!down)return;const d=down;down=null;if(!d.moved&&e.target===cv&&!CALM){const[wx,wy]=toWorld(e);const ri=resHit(wx,wy);if(ri>=0){openRes(ri);return}const ak=actHit(wx,wy);if(ak){openAct(ak);return}const mk=markHit(wx,wy);if(mk>=0){openMark(mk);return}const sg=signHit(wx,wy);if(sg){openAct(sg);return}const fl=flagHit(wx,wy);if(fl>=0){openLife(fl);return}const bb=bubHit(wx,wy);if(bb>=0){openBub(bb);return}const st=starHit(wx,wy);if(st){openStar(st);return}const h=hit(wx,wy);if(h>=0){goTo(h,false)}}});
+addEventListener('pointerup',e=>{if(!down)return;const d=down;down=null;if(!d.moved&&e.target===cv&&!CALM){const[wx,wy]=toWorld(e);if(bandTap(wx,wy))return;const ri=resHit(wx,wy);if(ri>=0){openRes(ri);return}const ak=actHit(wx,wy);if(ak){openAct(ak);return}const mk=markHit(wx,wy);if(mk>=0){openMark(mk);return}const sg=signHit(wx,wy);if(sg){openAct(sg);return}const fl=flagHit(wx,wy);if(fl>=0){openLife(fl);return}const bb=bubHit(wx,wy);if(bb>=0){openBub(bb);return}const st=starHit(wx,wy);if(st){openStar(st);return}const h=hit(wx,wy);if(h>=0){goTo(h,false)}}});
 /* 手機：水平滑動用 touch 事件，保留垂直捲動 */
 let tStart=null;
 cv.addEventListener('touchstart',e=>{const t=e.touches[0];tStart={x:t.clientX,y:t.clientY,cam:camX,lock:null}},{passive:true});
@@ -2333,24 +2346,62 @@ function drawScenes(now){if(now-sceneLast<((RM||LITE)?1000:33))return;sceneLast=
 /* ═════════ 市府活動（畫面） ═════════ */
 let ACT_H=12,chipKey=null;
 let PREVIEW=null;
-function actOn(k){return (ACT_TODAY.includes(k)||PREVIEW===k)&&ACT_H>=ACTS[k].from&&ACT_H<ACTS[k].to}
+function actOn(k){return demoOn(k)||((ACT_TODAY.includes(k)||PREVIEW===k)&&ACT_H>=ACTS[k].from&&ACT_H<ACTS[k].to)}
 const ACT_LOC={walk:{x:()=>fuPos().x,hw:90,y0:G-60,y1:G+30},call:{x:1390,hw:110,y0:G-170,y1:G},picnic:{x:1168,hw:110,y0:G-40,y1:G+30},meal:{x:1350,hw:80,y0:G-50,y1:G+30},tea:{x:680,hw:50,y0:G-60,y1:G+4},
-  kids:{x:265,hw:70,y0:G-90,y1:G+30},friends:{x:430,hw:80,y0:G-50,y1:G+30},match:{x:300,hw:90,y0:G-10,y1:W0+150},movie:{x:300,hw:90,y0:G-10,y1:W0+150},run:{x:()=>camX+viewW/2,hw:9999,y0:G-10,y1:G+30}};
+  kids:{x:265,hw:70,y0:G-90,y1:G+30},friends:{x:430,hw:80,y0:G-50,y1:G+30},match:{x:300,hw:90,y0:G-10,y1:W0+150},movie:{x:300,hw:90,y0:G-10,y1:W0+150},run:{x:()=>camX+viewW/2,hw:9999,y0:G-10,y1:G+30},
+  band:{x:585,hw:50,y0:G-74,y1:G+30},parade:{x:()=>paradeX()-110,hw:150,y0:G-44,y1:G+30}};
 const locX=k=>{const v=ACT_LOC[k].x;return typeof v==='function'?v():v};
 function actHit(wx,wy){for(const k of Object.keys(ACTS)){if(!actOn(k))continue;const L=ACT_LOC[k];if(Math.abs(wx-locX(k))<L.hw&&wy>L.y0&&wy<L.y1)return k}return null}
 function seeAct(k){const a=ACTS[k];PREVIEW=k;clockOverride=k==='walk'?7:(a.from+a.to)/2;clockEl.value=clockOverride;chipKey=null;
   document.querySelector('.stage').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
   setTimeout(()=>{const x=locX(k),[lo,hi]=camBounds();camTarget=clamp(x-viewW/2,lo,hi);compHL={x,until:performance.now()+7000}},k==='walk'?120:0)}
-function actChip(){if(PREVIEW&&clockOverride==null)PREVIEW=null;const on=Object.keys(ACTS).filter(actOn);const key=CALM?'':(PREVIEW?'P':'')+on.join(',');if(key===chipKey)return;chipKey=key;const el=$('act-chip');
-  if(!key||!on.length){el.hidden=true;return}el.innerHTML=PREVIEW?`<i aria-hidden="true"></i>預覽：${on.map(k=>ACTS[k].name).join('、')}・點活動看小劇場，按「回到現在」結束`:`<i aria-hidden="true"></i>市府活動進行中：${on.map(k=>ACTS[k].name).join('、')}`;el.hidden=false}
-$('act-chip').addEventListener('click',()=>$('gov').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}));
+function actChip(){if(PREVIEW&&clockOverride==null)PREVIEW=null;const on=Object.keys(ACTS).filter(actOn);const dm=on.some(demoOn),key=CALM?'':(PREVIEW?'P':'')+(dm?'D':'')+on.join(',');if(key===chipKey)return;chipKey=key;const el=$('act-chip');
+  if(!key||!on.length){el.hidden=true;return}el.innerHTML=PREVIEW?`<i aria-hidden="true"></i>預覽：${on.map(k=>ACTS[k].name).join('、')}・點活動看小劇場，按「回到現在」結束`:dm?`<i aria-hidden="true"></i>🎺 樂團臨時加演：${on.filter(demoOn).map(k=>ACTS[k].name).join('、')}・點這裡一起聽`:`<i aria-hidden="true"></i>市府活動進行中：${on.map(k=>ACTS[k].name).join('、')}`;el.hidden=false}
+$('act-chip').addEventListener('click',()=>{if(DEMO&&demoOn(DEMO.k)){location.href=DEMO.k==='parade'?'band.html?play=saints':'band.html';return}$('gov').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})});
 function seated(x,y,col,s=.8,face=0){ctx.fillStyle=col;RR(x-3*s,y-12*s,6*s,9*s,2.5*s);ctx.fill();ctx.fillStyle=sh('#EFD2B8',.45);C(x+face,y-15*s,3.2*s);ctx.fill()}
 function longTable(x,lan){if(lan||N>.3){const p0=[x-74,G-30],p1=[x+74,G-30];ctx.strokeStyle=sh('#3A3F58',.2,.6);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(...p0);ctx.quadraticCurveTo(x,G-16,...p1);ctx.stroke();
     for(let k=1;k<6;k++){const t=k/6,lx=(1-t)**2*p0[0]+2*(1-t)*t*x+t*t*p1[0],ly=(1-t)**2*p0[1]+2*(1-t)*t*(G-16)+t*t*p1[1];if(N>.1)glow(lx,ly+5,20,WARM,.55*N);ctx.fillStyle=N>.1?'#FFD38A':sh('#F2C14E',.3);C(lx,ly+5,3.2);ctx.fill()}}
   for(let k=0;k<7;k++)seated(x-60+k*20,G+8,sh(PAL[(k+1)%6],.3),.85,Math.sin(T*.8+k)*1.2);
   ctx.fillStyle=sh('#8A6A52',.5);ctx.fillRect(x-72,G+8,144,4);ctx.fillRect(x-68,G+12,3,10);ctx.fillRect(x+65,G+12,3,10);
   for(let k=0;k<7;k++){ctx.fillStyle=sh('#FFF8E8',.4);ctx.beginPath();ctx.ellipse(x-60+k*20,G+7,5,1.8,0,0,Math.PI*2);ctx.fill();if(k%2===0){ctx.fillStyle='rgba(255,255,255,.4)';C(x-60+k*20,G+1-((T*12+k*7)%10),1.6+((T*12+k*7)%10)*.15);ctx.fill()}}}
+/* ───── 城市管樂團：河堤音樂台（每週六 16:00）與節日遊行 ───── */
+const BAND_X=585;let PARADE_OFF=0;
+function paradeX(){const L0=WW+500;return(((T*26+PARADE_OFF)%L0)+L0)%L0-250}
+function bandsman(x,y,col,ph,walk,s,inst){person(x,y,col,ph,walk,s);const hy=y-21.5*s;ctx.fillStyle=sh('#FFFFFF',.35);ctx.fillRect(x-3.6*s,hy-4.8*s,7.2*s,2.4*s);ctx.fillStyle=col;ctx.fillRect(x-3.6*s,hy-2.6*s,7.2*s,1*s);
+  const gd=sh('#E8C15A',.25);ctx.fillStyle=gd;ctx.strokeStyle=gd;ctx.lineWidth=1.3*s;ctx.lineCap='round';
+  if(inst===0){ctx.fillRect(x+2*s,hy+.6*s,7*s,1.4*s);ctx.beginPath();ctx.moveTo(x+8*s,hy+1.3*s);ctx.lineTo(x+11.5*s,hy-1.2*s);ctx.lineTo(x+11.5*s,hy+3.8*s);ctx.fill()}
+  else if(inst===1){C(x+1.5*s,y-12*s,3.6*s);ctx.stroke();ctx.beginPath();ctx.ellipse(x-1.5*s,y-19*s,3.2*s,1.3*s,0,0,Math.PI*2);ctx.fill()}
+  else if(inst===2){ctx.fillStyle=sh('#F4F1EA',.4);C(x+4*s,y-11*s,4.4*s);ctx.fill();ctx.strokeStyle=col;C(x+4*s,y-11*s,4.4*s);ctx.stroke()}
+  else{ctx.strokeStyle=sh('#D6DDE8',.3);L(x+1*s,hy+2.4*s,x+12*s,hy+.8*s)}}
+function bandNotes(x,y,w,n){ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='11px serif';for(let k=0;k<n;k++){const ph=(T*.45+k/n)%1;ctx.fillStyle=rgba(R(PAL[k%6]),.9*(1-ph));ctx.fillText(k%2?'♪':'♫',x+((k*37)%w)-w/2+Math.sin(T*2+k)*4,y-ph*42)}}
+function drawBandstand(){const x=BAND_X,on=actOn('band'),fy=G+12,ty=G-46,lit=Math.max(N,on?.45:0);
+  ctx.fillStyle=sh('#CDBB9E',.5);ctx.fillRect(x-46,fy-4,92,5);ctx.fillStyle=sh('#A8916F',.55);ctx.fillRect(x-46,fy+1,92,4);
+  ctx.fillStyle=sh('#E4DCCB',.55);for(const dx of[-22,22])ctx.fillRect(x+dx-1.2,ty,2.4,fy-4-ty);
+  if(on){const B=[[-30,3],[-17,1],[-4,0],[9,0],[22,1],[34,2]];B.forEach(([dx,it],k)=>{const bob=Math.max(0,Math.sin(T*6+k))*1;bandsman(x+dx,fy-4-bob,sh(PAL[k%6],.3),0,false,.72,it)});
+    const cx=x-2,cy=G+22;person(cx,cy,sh('#1E1A2E',.2),0,false,.9,-.6);const a=-1.9+Math.abs(Math.sin(T*3.2))*1.1;ctx.strokeStyle=sh('#FFFFFF',.2);ctx.lineWidth=1;L(cx+2,cy-15,cx+2+Math.cos(a)*10,cy-15+Math.sin(a)*10);
+    for(const dx of[-60,-50,50,62])seated(x+dx,G+22,sh(PAL[(dx+70)%6],.3),.8,Math.sin(T*.8+dx)*1)}
+  ctx.fillStyle=sh('#F4EFE6',.5);for(const dx of[-42,42])ctx.fillRect(x+dx-1.6,ty,3.2,fy-4-ty);
+  ctx.fillStyle=sh('#C8503A',.45);ctx.beginPath();ctx.moveTo(x-52,ty+1);ctx.quadraticCurveTo(x-22,ty-8,x,ty-26);ctx.quadraticCurveTo(x+22,ty-8,x+52,ty+1);ctx.closePath();ctx.fill();
+  ctx.fillStyle=sh('#E06A4E',.45);ctx.beginPath();ctx.moveTo(x-16,ty-6);ctx.quadraticCurveTo(x-6,ty-14,x,ty-26);ctx.quadraticCurveTo(x+6,ty-14,x+16,ty-6);ctx.closePath();ctx.fill();
+  ctx.fillStyle=sh('#FFF6E6',.45);for(let k=0;k<8;k++){ctx.beginPath();ctx.arc(x-52+6.5+k*13,ty+1,6.5,0,Math.PI);ctx.fill()}
+  ctx.fillStyle=sh('#E8C15A',.3);C(x,ty-28,2.4);ctx.fill();
+  if(lit>.15)for(let k=0;k<=8;k++){const lx=x-52+k*13,ly=ty+9+Math.sin(k/8*Math.PI)*3;glow(lx,ly,9,WARM,.5*lit*(.75+.25*Math.sin(T*3+k)));ctx.fillStyle='#FFE2A6';C(lx,ly,1.2);ctx.fill()}
+  if(on)bandNotes(x,ty-8,84,6)}
+function drawParade(){if(!actOn('parade'))return;const hx=paradeX(),y0=G+18;
+  for(let k=0;k<5;k++)person(hx-262-k*14,y0+(k%2)*4,sh(PAL[(k+2)%6],.3),T*6+k,true,k%2?.7:.95,1);
+  [3,3,0,0,0,0,1,1,2,0,1,2].forEach((it,k)=>bandsman(hx-70-(k>>1)*24-(k%2)*9,y0+(k%2)*4,sh(PAL[k%6],.3),T*6+k*.3,true,1,it));
+  const mx=hx-48;person(mx,y0,sh('#1E1A2E',.2),T*6,true,1.05,1);const a=T*5;ctx.strokeStyle=sh('#E8C15A',.2);ctx.lineWidth=1.4;L(mx+3,y0-15,mx+3+Math.cos(a)*9,y0-21+Math.sin(a)*9);ctx.fillStyle=sh('#E8C15A',.2);C(mx+3+Math.cos(a)*9,y0-21+Math.sin(a)*9,1.8);ctx.fill();
+  const b1=hx-40;person(hx,y0,sh('#4E9FE0',.3),T*6,true,.95,1);person(b1,y0,sh('#E5553F',.3),T*6+1,true,.95,1);ctx.strokeStyle=sh('#8A6A52',.4);ctx.lineWidth=1.2;L(hx+2,y0-14,hx+2,y0-40);L(b1+2,y0-14,b1+2,y0-40);
+  ctx.fillStyle=sh('#C8503A',.35);const wv=Math.sin(T*3)*1.5;ctx.beginPath();ctx.moveTo(b1+2,y0-40);ctx.quadraticCurveTo(hx-19,y0-40+wv,hx+2,y0-40);ctx.lineTo(hx+2,y0-28);ctx.quadraticCurveTo(hx-19,y0-28+wv,b1+2,y0-28);ctx.fill();
+  ctx.fillStyle='#FFF6E6';ctx.font='700 8px "Noto Serif TC",serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('城市管樂團',hx-19,y0-34+wv*.5);
+  bandNotes(hx-150,y0-34,220,8);
+  if(!RM)for(let k=0;k<14;k++){const ph=(T*.25+k/14)%1,cx=hx-200+((k*53)%260)+Math.sin(T*2+k)*6,cy=y0-90+ph*80;ctx.fillStyle=rgba(R(PAL[k%6]),.8*(1-ph*.6));ctx.fillRect(cx,cy,2.4,1.4)}}
+let bTaps=0,bTapT=0;
+function bandTap(wx,wy){if(Math.abs(wx-BAND_X)>52||wy<G-76||wy>G+8)return false;bTaps++;clearTimeout(bTapT);bTapT=setTimeout(()=>{const n=bTaps;bTaps=0;if(n>=5)startDemo('parade');else if(n>=3)startDemo('band');else openAct('band')},520);return true}
+function startDemo(k){DEMO={k,until:Date.now()+15*60e3};chipKey=null;if(k==='parade'){const L0=WW+500;PARADE_OFF=((camX+viewW*.15+250-T*26)%L0+L0)%L0}
+  const x=k==='band'?BAND_X:camX+viewW/2,[lo,hi]=camBounds();camTarget=clamp(x-viewW/2,lo,hi);compHL={x,until:performance.now()+5000}}
 function drawActsFront(){
+  drawBandstand();drawParade();
   if(actOn('walk')){const f=fuPos();for(let k=0;k<5;k++)person(f.x-f.dir*(24+k*15),G+18,sh(PAL[(k+2)%6],.3),T*3+k,true,.9+(k%2)*.12,f.dir*.8)}
   if(actOn('meal'))longTable(1350,false);
   if(actOn('friends'))longTable(430,true);
@@ -2765,6 +2816,18 @@ function drawActScene(sc,t){const c=sc.c,W=sc.W,GY=104,cx=W/2,a=ACTS[sc.k],hm=(a
     for(let i=0;i<5;i++){const x=W*.42+i*34+Math.sin(t*1.5+i)*6;mPerson(c,x,GY,P(i),.9,t*5+i,Math.sin(t+i)>0)}mPerson(c,W*.42+180,GY,shn('#4E9FE0',.3),1.35,0,false,-1,'#E4E4E4');
     for(let i=0;i<16;i++){const ph=(t*.25+i/16)%1,bx=W*.42+(i%5)*34+ph*W*.3+Math.sin(t*1.6+i)*8,by=GY-24-ph*86,rr=3+(i%3)*2,al=Math.min(1,ph*5)*(1-ph);c.strokeStyle=`rgba(255,255,255,${.85*al})`;c.lineWidth=1;mC(c,bx,by,rr);c.stroke();c.fillStyle=`rgba(200,230,255,${.2*al})`;c.fill()}
     break}
+  case 'band':{c.fillStyle=shn('#9CC98A',.6);c.fillRect(0,GY-16,W,40);const ty=22,fy=GY-12;c.fillStyle=shn('#CDBB9E',.5);c.fillRect(cx-110,fy,220,8);
+    c.fillStyle=shn('#F4EFE6',.5);for(const dx of[-100,-34,34,100])c.fillRect(cx+dx-2,ty,4,fy-ty);
+    [[-80,'#4E9FE0'],[-50,'#3FB8A6'],[-20,'#F2B33D'],[10,'#F2B33D'],[40,'#E5553F'],[70,'#8A7FD8']].forEach(([dx,col],i)=>{const x=cx+dx,b=Math.max(0,Math.sin(t*6+i))*1.5;mPerson(c,x,fy-b,shn(col,.3),.9,0,false);c.fillStyle=shn('#E8C15A',.25);c.fillRect(x+3,fy-27-b,10,2.2);c.fillStyle='#FFF';c.fillRect(x-4.5,fy-35-b,9,2.6)});
+    c.fillStyle=shn('#C8503A',.4);c.beginPath();c.moveTo(cx-122,ty);c.quadraticCurveTo(cx-40,ty-6,cx,ty-20);c.quadraticCurveTo(cx+40,ty-6,cx+122,ty);c.closePath();c.fill();
+    c.fillStyle=shn('#FFF6E6',.4);for(let k=0;k<12;k++){c.beginPath();c.arc(cx-122+10.2+k*20.3,ty,10.2,0,Math.PI);c.fill()}
+    c.textAlign='center';c.textBaseline='middle';c.font='14px serif';for(let k=0;k<7;k++){const ph=(t*.4+k/7)%1;c.fillStyle=rgba(R(PAL[k%6]),.9*(1-ph));c.fillText(k%2?'♪':'♫',cx-90+k*30+Math.sin(t*2+k)*5,fy-40-ph*30)}
+    const nn=Math.floor(W/26);for(let i=0;i<nn;i++)if(Math.abs(i*26+13-cx)>18)mSeat(c,i*26+13,GY+14+(i%2)*4,P(i),1.05,Math.sin(t*2+i)*1);
+    mPerson(c,cx,GY+10,shn('#1E1A2E',.2),1,0,false);c.strokeStyle='#FFF';c.lineWidth=1.4;const a=-1.9+Math.abs(Math.sin(t*3.2))*1.1;c.beginPath();c.moveTo(cx+3,GY-16);c.lineTo(cx+3+Math.cos(a)*14,GY-16+Math.sin(a)*14);c.stroke();break}
+  case 'parade':{c.fillStyle=shn('#C7CBD6',.72);c.fillRect(0,GY-14,W,16);const hx=((t*30)%(W+260))-20;
+    for(let k=0;k<9;k++){const x=hx-40-k*24,y=GY+(k%2)*3;mPerson(c,x,y,P(k),.9,t*6+k,true,1);c.fillStyle='#FFF';c.fillRect(x-4.5,y-35,9,2.6);c.fillStyle=shn('#E8C15A',.25);c.fillRect(x+3,y-27,10,2.2)}
+    mPerson(c,hx,GY,shn('#4E9FE0',.3),.9,t*6,true,1);mPerson(c,hx-34,GY,shn('#E5553F',.3),.9,t*6+1,true,1);c.fillStyle=shn('#C8503A',.3);c.fillRect(hx-32,GY-56,34,14);c.fillStyle='#FFF6E6';c.font='700 9px "Noto Serif TC",serif';c.textAlign='center';c.textBaseline='middle';c.fillText('城市管樂團',hx-15,GY-49);
+    for(let k=0;k<20;k++){const ph=(t*.3+k/20)%1;c.fillStyle=rgba(R(PAL[k%6]),.85);c.fillRect((k*71+t*8)%W,ph*GY,3,2)}break}
   case 'match':case 'movie':{c.fillStyle=shn('#C7CBD6',.72);c.fillRect(0,GY-4,W,30);const sw=Math.min(W*.5,220),sh2=64,sx=cx-sw/2,sy=10;c.fillStyle='#1A2036';mRR(c,sx-4,sy-4,sw+8,sh2+8,4);c.fill();
     if(sc.k==='match'){c.fillStyle='#3E8F4E';c.fillRect(sx,sy,sw,sh2);c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=1;c.strokeRect(sx+5,sy+5,sw-10,sh2-10);c.beginPath();c.moveTo(cx,sy+5);c.lineTo(cx,sy+sh2-5);c.stroke();mC(c,cx,sy+sh2/2,10);c.stroke();
       for(let i=0;i<10;i++){c.fillStyle=i<5?'#F2B33D':'#4E9FE0';mC(c,cx+Math.sin(t*.7+i*1.9)*(sw/2-12),sy+sh2/2+Math.cos(t*.9+i*2.3)*(sh2/2-10),2.4);c.fill()}}
@@ -2796,7 +2859,7 @@ function openMark(i){const p=POLICY[MARKS[i].pi],pc=$('pcard');pc.style.setPrope
 function closeMark(){const pc=$('pcard');if(pc.hidden)return;pc.hidden=true;document.documentElement.style.overflow='';if(pcLast&&pcLast.focus)pcLast.focus({preventScroll:true})}
 $('pc-x').addEventListener('click',closeMark);$('pc-close').addEventListener('click',closeMark);$('pcard').addEventListener('click',e=>{if(e.target===$('pcard'))closeMark()});
 $('pc-more').addEventListener('click',()=>{closeMark();$('gov').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})});
-const SIGN_X={walk:590,call:1470,picnic:1130,meal:1308,tea:655,kids:300,friends:455,match:362,movie:362,run:880};let signHov=null;
+const SIGN_X={band:540,parade:1000,walk:590,call:1470,picnic:1130,meal:1308,tea:655,kids:300,friends:455,match:362,movie:362,run:880};let signHov=null;
 const signList=()=>{const l=ACT_TODAY.slice();if(PREVIEW&&!l.includes(PREVIEW))l.push(PREVIEW);return l};
 const signState=k=>{const a=ACTS[k];return ACT_H>=a.to?'done':ACT_H>=a.from?'on':'soon'};
 function signHit(wx,wy){if(!MAPON)return null;for(const k of signList()){const x=SIGN_X[k];if(Math.abs(wx-x)<9&&wy>G-34&&wy<G+2)return k}return null}
@@ -3376,12 +3439,12 @@ function drawParticles(){
 function drawPetals(){ctx.fillStyle=sh(BLOSSOM.petal,.35,.9);for(const p of petals){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.beginPath();ctx.ellipse(0,0,3.2,1.8,0,0,Math.PI*2);ctx.fill();ctx.restore()}}
 function drawRain(){if(WEATHER!=='rain')return;const u=UK();ctx.strokeStyle=N>.5?'rgba(200,210,240,.35)':'rgba(120,140,170,.45)';ctx.lineWidth=u;const n=LITE?60:RAIN.length;for(let i=0;i<n;i++){const d=RAIN[i],x=camX+d.fx*viewW,y=camY+((d.fy*viewH+T*d.sp*u)%viewH);L(x,y,x-3*u,y+12*u)}}
 /* ───── 市府活動在地圖上（點了那一區才看得到） ───── */
-const AP={call:[500,452],picnic:[800,0,96],meal:[548,548],tea:[536,252],kids:[256,584],friends:[170,165],match:[660,0,58],movie:[660,0,58]};
+const AP={band:[470,0,-70],call:[500,452],picnic:[800,0,96],meal:[548,548],tea:[536,252],kids:[256,584],friends:[170,165],match:[660,0,58],movie:[660,0,58]};
 const apl=k=>{const a=AP[k];return a.length===3?[a[0],riverY(a[0])+a[2]]:a};
 const apt=k=>P(...apl(k));
-Object.keys(ACT_LOC).forEach(k=>{const L0=ACT_LOC[k];if(k==='walk'){L0.x=()=>fuPos().x;return}if(k==='run'){L0.x=()=>P(...along(PATHS[1],T*60))[0];return}const p=apt(k);L0.x=regSpot(p[0],p[1]);L0.hw=46;L0.y0=p[1]-60;L0.y1=p[1]+20});
-const actPl=k=>k==='walk'?(f=>[f.px,f.py])(fuPos()):k==='run'?along(PATHS[1],T*60):apl(k);
-function actHit(wx,wy){for(const k of Object.keys(ACTS)){if(!actOn(k)||k==='run')continue;const pl=actPl(k);if(!inF(...pl))continue;let x,y;if(k==='walk'){const f=fuPos();x=f.x-f.dir*40;y=f.y}else{const p=apt(k);x=p[0];y=p[1]}if(Math.abs(wx-x)<Math.max(46,30/cam.z)&&wy>y-60&&wy<y+22)return k}return null}
+Object.keys(ACT_LOC).forEach(k=>{const L0=ACT_LOC[k];if(k==='walk'){L0.x=()=>fuPos().x;return}if(k==='run'){L0.x=()=>P(...along(PATHS[1],T*60))[0];return}if(k==='parade'){L0.x=()=>P(...along(PATHS[0],T*30))[0];return}const p=apt(k);L0.x=regSpot(p[0],p[1]);L0.hw=46;L0.y0=p[1]-60;L0.y1=p[1]+20});
+const actPl=k=>k==='walk'?(f=>[f.px,f.py])(fuPos()):k==='run'?along(PATHS[1],T*60):k==='parade'?along(PATHS[0],T*30):apl(k);
+function actHit(wx,wy){for(const k of Object.keys(ACTS)){if(!actOn(k)||k==='run'||k==='parade')continue;const pl=actPl(k);if(!inF(...pl))continue;let x,y;if(k==='walk'){const f=fuPos();x=f.x-f.dir*40;y=f.y}else{const p=apt(k);x=p[0];y=p[1]}if(Math.abs(wx-x)<Math.max(46,30/cam.z)&&wy>y-60&&wy<y+22)return k}return null}
 function seeAct(k){const a=ACTS[k];PREVIEW=k;clockOverride=k==='walk'?7:(a.from+a.to)/2;clockEl.value=clockOverride;chipKey=null;closePanel(true);
   setTimeout(()=>{const pl=actPl(k),p=P(...pl);setFocus(pl[0],pl[1],230,a.name);flyTo(p[0],p[1]-20,Math.max(cam.z,FIT*2),900);compHL={x:regSpot(p[0],p[1]),until:performance.now()+7000}},k==='walk'?120:0)}
 function tableAt(x,y,lan){if(lan||N>.3){const p0=[x-62,y-30],p1=[x+62,y-30];ctx.strokeStyle=sh('#3A3F58',.2,.6);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(...p0);ctx.quadraticCurveTo(x,y-16,...p1);ctx.stroke();
@@ -3390,6 +3453,8 @@ function tableAt(x,y,lan){if(lan||N>.3){const p0=[x-62,y-30],p1=[x+62,y-30];ctx.
   for(let k=0;k<6;k++){ctx.fillStyle=sh('#FFF8E8',.4);ctx.beginPath();ctx.ellipse(x-50+k*20,y-3,5,1.8,0,0,Math.PI*2);ctx.fill();if(k%2===0){ctx.fillStyle='rgba(255,255,255,.4)';C(x-50+k*20,y-9-((T*12+k*7)%10),1.6+((T*12+k*7)%10)*.15);ctx.fill()}}
   for(let k=0;k<6;k++)seated(x-40+k*16,y+16,sh(PAL[(k+4)%6],.3),.85,Math.sin(T*.7+k)*1.2)}
 function drawActsFront(){if(!FOC&&!AUTO)return;const on=k=>actOn(k)&&inF(...actPl(k));
+  if(on('band')){const[x,y]=apt('band');if(N>.1)glow(x,y-20,60,WARM,.45*N);[[-30,3],[-17,1],[-4,0],[9,0],[22,1],[34,2]].forEach(([dx,it],k)=>bandsman(x+dx,y-4+(k%2)*5,sh(PAL[k%6],.3),0,false,.8,it));person(x-2,y+14,sh('#1E1A2E',.2),0,false,.9,-.6);bandNotes(x,y-34,80,6)}
+  if(actOn('parade'))for(let k=0;k<12;k++){const pl=along(PATHS[0],T*30-k*16);if(!inF(...pl))continue;const p=P(...pl);bandsman(p[0],p[1],sh(PAL[k%6],.3),T*6+k*.3,true,1,[0,0,1,0,2,1,0,3,2,0,1,3][k])}
   if(on('walk')){const f=fuPos();for(let k=0;k<5;k++){const px=f.px-f.dir*(18+k*13),p=P(px,riverY(px)+64+(k%2)*6);if(vis(p[0]))person(p[0],p[1],sh(PAL[(k+2)%6],.3),T*3+k,true,.9+(k%2)*.12,f.dir*.8)}}
   if(on('meal')){const p=apt('meal');tableAt(p[0],p[1],false)}
   if(on('friends')){const p=apt('friends');tableAt(p[0],p[1]+10,true)}
@@ -3405,7 +3470,7 @@ function drawActsWater(){}
 /* ───── 陪伴地圖：站牌、活動牌、人生小旗、對話泡泡（大小不隨縮放改變） ───── */
 const MARK_AT=[[262,470],[600,628],[262,214],[720,412],[566,262]];
 MARKS.forEach((m,i)=>{const p=P(...(MARK_AT[m.pi]||MARK_AT[i]));m.x=p[0];m.y=p[1]});
-const SIGN_AT={walk:[380,0,78],call:[540,452],picnic:[760,0,80],meal:[430,540],tea:[548,268],kids:[210,600],friends:[234,236],match:[620,0,78],movie:[620,0,78],run:[300,0,-80]};const SIGN_Y={};
+const SIGN_AT={band:[440,0,-84],parade:[350,0,84],walk:[380,0,78],call:[540,452],picnic:[760,0,80],meal:[430,540],tea:[548,268],kids:[210,600],friends:[234,236],match:[620,0,78],movie:[620,0,78],run:[300,0,-80]};const SIGN_Y={};
 Object.keys(SIGN_X).forEach(k=>{const a=SIGN_AT[k]||[500,450],py=a.length===3?riverY(a[0])+a[2]:a[1],p=P(a[0],py);SIGN_X[k]=p[0];SIGN_Y[k]=p[1]});
 const FLAG_AT=[[760,612],[110,420],[912,612],[722,256],[912,252],[612,640],[60,262]];const FLAG_Y=[];
 FLAG_X.forEach((_,i)=>{const p=P(...FLAG_AT[i]);FLAG_X[i]=p[0];FLAG_Y[i]=p[1]});
@@ -3495,7 +3560,7 @@ function renderMenu(){menu.innerHTML=`<div class="cm-meta">${$('meta').innerHTML
   <h3>六個街區</h3><div class="cm-row">${VALUES.map((v,i)=>`<button type="button" data-go="${i}"><i style="background:${v.color}"></i>${v.name}<small>${SHORT[v.k]}</small></button>`).join('')}</div>
   <h3>城市裡的地方</h3><div class="cm-list">${POIS.map((o,i)=>`<button type="button" data-poi="${i}"><b style="background:${o.c}">${o.g}</b>${o.name}</button>`).join('')}</div>
   <h3>地圖</h3><div class="cm-row"><button type="button" data-act="all">全覽整座城市</button><button type="button" data-act="calm">在河邊坐一下</button><button type="button" class="comp-open">🌱 城市為你多了的東西</button><button type="button" data-act="route">走今日散步路線</button></div>
-  <h3>換個樣子看城市</h3><div class="cm-row"><a class="ver-link" href="index.html">切換到天際線城市 →</a><a class="ver-link" href="map.html">切換到街道地圖 →</a><a class="ver-link" href="birthday.html">🎂 生日陪伴：做一張賀卡</a><a class="ver-link" href="moment.html">✈️ 此刻・寄給你</a><a class="ver-link" href="drone.html">✨ 夜空・無人機表演</a><a class="ver-link" href="remember.html">🕯 寄不出的信</a></div>
+  <h3>換個樣子看城市</h3><div class="cm-row"><a class="ver-link" href="index.html">切換到天際線城市 →</a><a class="ver-link" href="map.html">切換到街道地圖 →</a><a class="ver-link" href="birthday.html">🎂 生日陪伴：做一張賀卡</a><a class="ver-link" href="moment.html">✈️ 此刻・寄給你</a><a class="ver-link" href="drone.html">✨ 夜空・無人機表演</a> <a class="ver-link" href="band.html">🎺 城市管樂團</a><a class="ver-link" href="remember.html">🕯 寄不出的信</a></div>
   <p class="cm-tip">這是一張手繪夜光地圖：白天是手繪導覽地圖，天黑後街燈一盞盞亮起，變成夜之燈光地圖（可用下方「時光」滑桿看不同時刻）。拖曳可以移動地圖，滾輪或兩指可以縮放；點街區、建築與圓形地標，會打開故事和小劇場。紅色虛線是今日散步路線。</p>
   <p class="cv-credit">烏托邦城市設計：Allan Lo（<a href="https://www.123hi.org" target="_blank" rel="noopener">www.123hi.org</a>）<span>© 2026 Allan Lo 版權所有</span></p>`}
 menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go){goTo(+b.dataset.go)}else if(b.dataset.poi){poiGo(+b.dataset.poi)}else if(b.dataset.act==='all'){closePanel();overview()}else if(b.dataset.act==='calm'){closePanel();enterCalm()}
