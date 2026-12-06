@@ -510,7 +510,22 @@ footer p{margin:0;font-family:var(--f-story);font-size:16px;color:var(--ink)}
 .fly{position:fixed;pointer-events:none;color:#E5553F;font-size:18px;z-index:30;animation:fly 1.3s ease-out both}
 @keyframes fly{from{transform:translate(0,0) scale(.8);opacity:1}to{transform:translate(var(--dx),-100px) scale(1.4);opacity:0}}
 @media (prefers-reduced-motion:reduce){.sheet{animation:none}.card{transition:none}}
+/* 城市記得的生日（birthdays.js） */
+.bday-card{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;width:min(440px,calc(100% - 24px));background:linear-gradient(160deg,#FFF8EC,#FFEBD3);color:#3B2F27;border-radius:18px;padding:14px 44px 14px 18px;box-shadow:0 12px 36px rgba(16,22,50,.35);border:1px solid #F2D2A6;animation:bdin .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes bdin{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translateX(-50%)}}
+.bday-card p{margin:0}
+.bday-card .bd-k{font-size:12px;letter-spacing:.24em;color:#B9481C;font-weight:700}
+.bday-card .bd-t{font-family:var(--f-story,serif);font-size:22px;line-height:1.45;margin-top:2px}
+.bday-card .bd-t b{color:#B9481C}
+.bday-card .bd-s{font-size:13px;color:#6B5848;margin-top:4px;line-height:1.6}
+.bday-card .bd-m{font-family:var(--f-story,serif);font-size:16px;margin-top:6px}
+.bday-card .bd-a{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.bday-card .bd-a a{background:#B9481C;color:#fff;text-decoration:none;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+.bday-card .bd-x{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:1px solid #E8C9A0;background:#FFF8EC;color:#6B5848;font-size:16px;line-height:1;cursor:pointer}
+html.calm-lock .bday-card{display:none}
+@media (prefers-reduced-motion:reduce){.bday-card{animation:none}}
 </style>
+<script src="birthdays.js"></script>
 
 <div class="qwrap" id="qcard" role="dialog" aria-modal="true" aria-labelledby="qc-q" hidden>
   <div class="qcard">
@@ -1056,7 +1071,12 @@ const BLOSSOM=MON===12?{name:'落羽松',c:['#D98A4E','#C9733F','#E8A86A','#B862
   :MON<=8?{name:'鳳凰木',c:['#E8503A','#F26B3A','#F59A44','#6FAE5A','#E24A36'],petal:'#F26B3A'}
   :{name:'台灣欒樹',c:['#E8C547','#F0B43C','#D9763A','#C9573A','#E0A23E'],petal:'#E0A23E'};
 const FK=FEST?FEST.k:'';
-const NIGHT_EVENT=FK==='lantern'?'lanterns':(FK==='newyear'||FK==='cny'||WEEKEND||FEATURED===0)?'fireworks':'lanterns';
+/* 城市記得的生日：名單在 birthdays.js（公開檔案，只有名字與月-日）；格式不對的一行略過 */
+const BDAYS=(()=>{const L=Array.isArray(window.CV_BIRTHDAYS)?window.CV_BIRTHDAYS:[],y=NOW.getFullYear(),leap=y%4===0&&(y%100!==0||y%400===0),md=TODAY.slice(5),out=[];
+  for(const e of L){if(!Array.isArray(e)||typeof e[0]!=='string'||!e[0].trim()||!/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(e[1]||'')){try{console.warn('birthdays.js 這一行格式不對，已略過：',e)}catch(_){}continue}
+    const d=e[1]==='02-29'&&!leap?'02-28':e[1];if(d===md)out.push({n:e[0].trim().slice(0,20),m:typeof e[2]==='string'?e[2].trim().slice(0,80):''})}
+  return out})();
+const NIGHT_EVENT=BDAYS.length?'fireworks':FK==='lantern'?'lanterns':(FK==='newyear'||FK==='cny'||WEEKEND||FEATURED===0)?'fireworks':'lanterns';
 
 let visits=store.get('cv.visits',[]);
 if(!Array.isArray(visits))visits=[];
@@ -1506,6 +1526,16 @@ function rememberLines(){let D;try{D=JSON.parse(localStorage.getItem('cv.remembe
   if(fest.length){const n=hide?'你想念的人':fest.map(nm).join('、');out.push('城市記得：'+{qingming:`清明。${n}的樹下，多了一束花。`,eve:`除夕圍爐。老街的長桌，多擺了一副碗筷，給${n}。`,moon:`中秋的月亮很圓。河邊多留了一個看月亮的位子，給${n}。`,dongzhi:`冬至。湯圓攤多盛了一碗，給${n}。`,mother:`母親節。${n}的樹上，掛了一張小卡：謝謝你。`,father:`父親節。${n}的樹上，掛了一張小卡：謝謝你。`}[fk])}
   return out}
 try{if(store.get('cv.rememberHide',false))$('rm-link').hidden=true}catch(e){}
+/* 城市記得的生日：畫面上方的生日小卡（當天按 × 收起後就不再出現） */
+(()=>{if(!BDAYS.length)return;try{if(localStorage.getItem('cv.bdayX')===TODAY)return}catch(e){}
+  const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const nm=BDAYS.map(b=>b.n).join('、'),dk=TODAY.replace(/-/g,''),hv=s=>{let h=7;for(const ch of s)h=(h*31+ch.codePointAt(0))>>>0;return h%6};
+  const el=document.createElement('div');el.className='bday-card';el.setAttribute('role','status');
+  el.innerHTML=`<button type="button" class="bd-x" aria-label="收起生日小卡">×</button><p class="bd-k">🎂 城市記得</p><p class="bd-t">今天是 <b>${esc(nm)}</b> 的生日</p>
+    <p class="bd-s">整座城市的燈，今晚為${esc(nm)}多亮一盞。摩天輪那邊，多放了好多氣球。</p>${BDAYS.filter(b=>b.m).map(b=>`<p class="bd-m">「${esc(b.m)}」</p>`).join('')}
+    <div class="bd-a">${BDAYS.map(b=>`<a href="birthday.html?to=${encodeURIComponent(b.n)}&v=${hv(b.n)}&d=${dk}${b.m?'&msg='+encodeURIComponent(b.m):''}">打開城市寄給${esc(b.n)}的生日賀卡</a>`).join('')}</div>`;
+  el.querySelector('.bd-x').addEventListener('click',()=>{el.remove();try{localStorage.setItem('cv.bdayX',TODAY)}catch(e){}});
+  document.body.append(el)})();
 /* 公告 */
 (()=>{
   const r=rng(DAY*31+5);const idx=shuffled(NOTICES.length,DAY*17+3).slice(0,3);
@@ -1514,9 +1544,10 @@ try{if(store.get('cv.rememberHide',false))$('rm-link').hidden=true}catch(e){}
   list.unshift(`市府今天的陪伴活動：${ACT_TODAY.map(k=>`${ACTS[k].name}（${fmtT(ACTS[k].from)}，${ACTS[k].place}）`).join('、')}。`);
   if(FEST)list.unshift(`今天是${FEST.name}。${FEST.line}`);
   rememberLines().reverse().forEach(t=>list.unshift(t));
+  if(BDAYS.length){const nm=BDAYS.map(b=>b.n).join('、');list.unshift(`今天是${nm}的生日 🎂 整座城市的燈，今晚為${nm}多亮一盞。`)}
   list.push(NIGHT_EVENT==='fireworks'?'今晚天黑以後，摩天輪上空會有小小的煙火。':'今晚天黑以後，老街會放起天燈，寫上你想對誰說的話。');
   const times=['06:30','08:00','12:00','15:00','18:30'];
-  const NK=[['lantern',/^城市記得：/],['fest',/^今天是/],['gov',/陪伴活動/],['rain',/有雨/],['fire',/煙火/],['lantern',/天燈/],['bus',/公車|捷運/],['library',/圖書館/],['piano',/鋼琴/],['budget',/市政會議|預算/],['fridge',/冰箱/],['song',/廣播|老歌/],['birds',/綠繡眼/],['bench',/長椅/],['cat',/橘貓/],['bike',/自行車/],['letters',/心事信箱/],['book',/借閱|繪本/],['tang',/湯圓/],['stars',/星星|路燈/]];
+  const NK=[['bday',/的生日 🎂/],['lantern',/^城市記得：/],['fest',/^今天是/],['gov',/陪伴活動/],['rain',/有雨/],['fire',/煙火/],['lantern',/天燈/],['bus',/公車|捷運/],['library',/圖書館/],['piano',/鋼琴/],['budget',/市政會議|預算/],['fridge',/冰箱/],['song',/廣播|老歌/],['birds',/綠繡眼/],['bench',/長椅/],['cat',/橘貓/],['bike',/自行車/],['letters',/心事信箱/],['book',/借閱|繪本/],['tang',/湯圓/],['stars',/星星|路燈/]];
   $('notices').innerHTML=list.map((t,i)=>{const k=(NK.find(([,re])=>re.test(t))||['city'])[0];return `<li><time>${times[i]||'—'}</time><span class="nt-scene"><canvas data-nt="${k}" aria-hidden="true"></canvas></span><span>${t}</span></li>`}).join('');
   $('notice-date').textContent=`${NOW.getMonth()+1} 月 ${NOW.getDate()} 日發布`;
 })();
@@ -1896,7 +1927,7 @@ function reflect(){
   person(bx+4,by,sh('#4E9FE0',.3),0,false,.8);if(N>.2){glow(bx-14,by-10,30,WARM,.55*N);ctx.fillStyle='#FFE3A8';C(bx-14,by-10,2.6);ctx.fill()}
 }
 function updateParticles(dt){
-  tBalloon-=dt;if(tBalloon<=0){tBalloon=2.4+Math.random()*2;balloons.push({x:130+Math.random()*60,y:G-30,c:PAL[Math.floor(Math.random()*6)],ph:Math.random()*6})}
+  tBalloon-=dt;if(tBalloon<=0){tBalloon=(BDAYS.length?.7:2.4)+Math.random()*(BDAYS.length?.8:2);balloons.push({x:130+Math.random()*60,y:G-30,c:PAL[Math.floor(Math.random()*6)],ph:Math.random()*6})}
   for(let i=balloons.length-1;i>=0;i--){const b=balloons[i];b.y-=24*dt;b.x+=(Math.sin(T*.9+b.ph)*8+WIND*10)*dt;if(b.y<-30)balloons.splice(i,1)}
   tPetal-=dt;if(tPetal<=0){tPetal=.18;const p=CANOPY[Math.floor(Math.random()*CANOPY.length)];petals.push({x:1180+p.dx,y:G-186+p.dy,r:Math.random()*6,vr:(Math.random()-.5)*4,ph:Math.random()*6})}
   for(let i=petals.length-1;i>=0;i--){const p=petals[i];p.x+=(16+WIND*24+Math.sin(T*1.5+p.ph)*10)*dt;p.y+=(16+Math.sin(T*2+p.ph)*8)*dt;p.r+=p.vr*dt;if(p.y>WH||p.x>WW+60)petals.splice(i,1)}

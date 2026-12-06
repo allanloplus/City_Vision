@@ -332,7 +332,7 @@ function drawTram(){const u=(T*40)%2600-400,ok=u>=-14&&u<=1014;TRAIN_X=ok?P(u,40
 const FERPL=[205,470],GARPL=[830,520],STALLPL=[470,545],FERP=P(...FERPL),GARP=P(830,520,40),STALLP=P(...STALLPL),WARMP=P(520,540,30);
 const FLIES2=Array.from({length:LITE?8:20},()=>({a:msr()*6.28,d:msr()*70,ph:msr()*6}));
 function updateParticles(dt){
-  tBalloon-=dt;if(tBalloon<=0){tBalloon=2.6+Math.random()*2;if(inF(...FERPL))balloons.push({x:FERP[0]+Math.random()*40-20,y:FERP[1]-20,c:PAL[Math.floor(Math.random()*6)],ph:Math.random()*6,y0:FERP[1]-240})}
+  tBalloon-=dt;if(tBalloon<=0){tBalloon=(BDAYS.length?.7:2.6)+Math.random()*(BDAYS.length?.8:2);if(inF(...FERPL))balloons.push({x:FERP[0]+Math.random()*40-20,y:FERP[1]-20,c:PAL[Math.floor(Math.random()*6)],ph:Math.random()*6,y0:FERP[1]-240})}
   for(let i=balloons.length-1;i>=0;i--){const b=balloons[i];b.y-=24*dt;b.x+=(Math.sin(T*.9+b.ph)*8+WIND*10)*dt;if(b.y<(b.y0==null?-30:b.y0))balloons.splice(i,1)}
   if(!LITE&&inF(...GARPL)){tPetal-=dt;if(tPetal<=0){tPetal=.22;petals.push({x:GARP[0]+Math.random()*120-60,y:GARP[1]-Math.random()*30,y0:GARP[1]+30,r:Math.random()*6,vr:(Math.random()-.5)*4,ph:Math.random()*6})}}
   for(let i=petals.length-1;i>=0;i--){const p=petals[i];p.x+=(10+WIND*14+Math.sin(T*1.5+p.ph)*8)*dt;p.y+=(12+Math.sin(T*2+p.ph)*6)*dt;p.r+=p.vr*dt;if(p.y>p.y0+30)petals.splice(i,1)}
