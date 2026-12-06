@@ -123,6 +123,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .after a:hover{background:rgba(255,255,255,.2)}
 .after .primary{background:#F5EFE2;color:#2A1F05;border-color:#F5EFE2;font-weight:700}
 .after p{width:100%;text-align:center;margin:2px 0 0;color:#D9DDF0;font-size:12px;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+.after p span,.stage .cv-credit.on-dark span.cv-in{display:inline-block;background:rgba(16,22,50,.34);border-radius:999px;padding:2px 12px;text-shadow:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.stage .cv-credit.on-dark{color:#EEF1FA}.stage .cv-credit.on-dark span.cv-in span{margin-left:10px}
 
 /* 我寄出的此刻 */
 .sent{margin-top:18px;border-top:1px dashed var(--line);padding-top:14px}
@@ -329,8 +331,8 @@ function showViewer(c){
   const reply=new URL('moment.html',location.href);reply.search='';reply.hash='re='+encodeURIComponent(c.from||'');
   el.innerHTML=`<div class="stage full">${reduce?'':PLANE}${noteHTML()}
     <div class="after"><a class="primary" href="${reply.href}">也寄一個此刻回去（不用急）</a><a href="index.html">去烏托邦走走</a>
-    <p>這不用回覆。收到了，就好。</p></div>
-    <p class="cv-credit on-dark">烏托邦城市設計：Allan Lo（<a href="https://www.123hi.org" target="_blank" rel="noopener">www.123hi.org</a>）<span>© 2026 Allan Lo 版權所有</span></p></div>`;
+    <p><span>這不用回覆。收到了，就好。</span></p></div>
+    <p class="cv-credit on-dark"><span class="cv-in">烏托邦城市設計：Allan Lo（<a href="https://www.123hi.org" target="_blank" rel="noopener">www.123hi.org</a>）<span>© 2026 Allan Lo 版權所有</span></span></p></div>`;
   const stage=el.querySelector('.stage');paintStage(stage,c);
   const card=stage.querySelector('.note-card');card.style.opacity=0;
   setTimeout(()=>{card.style.opacity='';card.classList.add('unfold');fillNote(stage,c,{type:true})},reduce?0:1700);
@@ -401,6 +403,8 @@ const at=tParse(p.get('t'));
 const c={to:clip(p.get('to'),LIM.to),from:clip(p.get('from'),LIM.from),msg:clip(p.get('msg'),LIM.msg),
   m:/^[0-6]$/.test(p.get('m')||'')?+p.get('m'):-1,p:/^[0-8]$/.test(p.get('p')||'')?+p.get('p'):0,at:at||new Date()};
 if(c.to)showViewer(c);else showMaker(clip(p.get('re'),LIM.to));
+/* 只改了 # 後面（例如按「也寄一個此刻回去」）時，瀏覽器不會重新載入，這裡幫它重新整理 */
+addEventListener('hashchange',()=>location.reload());
 </script>
 </body>
 </html>
