@@ -111,6 +111,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .prog-bar{height:4px;background:var(--line);border-radius:4px;margin-top:8px;overflow:hidden}
 .prog-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#F2B33D,#E5553F);transition:width .2s linear}
 
+.modes{display:flex;gap:6px;margin:14px 0 8px}.modes button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;color:var(--ink)}.modes button[aria-pressed="true"]{background:#C8503A;border-color:#C8503A;color:#fff}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .ctl button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 16px;font-size:14px;font-weight:700}
 .ctl button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -150,11 +151,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
   </div></header>
   <main class="wrap band">
     <section class="hero">
-      <h1>河堤音樂台・城市管樂團</h1>
+      <h1 id="h1">河堤音樂台・城市管樂團</h1>
       <p>城裡的管樂團，有剛下班的公車司機、退休的老師、高中生和燈塔守夜人。他們每個星期都在河邊練團。</p>
       <div class="sched"><span>🎺 每週六 16:00–17:30 河堤音樂台</span><span>🎉 節日改成河濱大街管樂遊行</span><span>✨ 這一頁，樂團隨時為你演奏</span></div>
     </section>
     <section class="gift" id="gift" hidden aria-live="polite"></section>
+    <div class="modes" role="group" aria-label="場景"><button type="button" id="m-stand" aria-pressed="true">🎺 河堤音樂台</button><button type="button" id="m-parade" aria-pressed="false">🥁 河濱大街遊行</button></div>
     <div class="stagewrap" id="sw">
       <canvas id="cv" role="img" aria-label="河堤音樂台上，城市管樂團正在演奏。台前有指揮，草地上坐著聽眾。"></canvas>
       <div class="np" id="np" hidden></div>
@@ -385,6 +387,7 @@ function glow(x,y,r,c,a){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColo
 let SK=skyAt(hourNow()),skyT=0;
 function draw(now){
   if(now-skyT>30000){SK=skyAt(hourNow());skyT=now}
+  if(MODE==='parade'){drawParadeScene(now);return}
   const N=SK.n,u=U,bt=band.playing?band.beatAt(band.now()):0,ph=bt%1,HZ=PY-118*u,playing=band.playing;
   // 天空
   let gr=g.createLinearGradient(0,0,0,HZ);gr.addColorStop(0,SK.top);gr.addColorStop(1,SK.bot);g.fillStyle=gr;g.fillRect(0,0,W,HZ+2);
@@ -426,12 +429,13 @@ function drawStand(now,u,N,bt,ph,playing){
   // 燈串（傍晚以後）
   if(N>.15)for(let k=0;k<=24;k++){const x=CX-270*u+k*22.5*u,y=ey+22*u*Math.sin(Math.PI*(k%2?.5:.2))*.4+18*u,on=.6+.4*Math.sin(now/300+k);glow(x,y,10*u,'#FFD38A',.55*N*on);g.fillStyle='#FFE2A6';C(x,y,2*u);g.fill()}
 }
-function drawPlayer(p,u,N,bt,playing){
-  const R=ROW[p.r],s=R.s*u,x=CX+p.x*u*(p.r===0?.86:p.r===1?.93:1),y=PY+R.dy*u,sec=SEC[p.s],muted=!!band.mute[p.s];
+function drawPlayer(p,u,N,bt,playing,at){
+  const R=ROW[p.r]||ROW[2],s=at?at.s:R.s*u,x=at?at.x:CX+p.x*u*(p.r===0?.86:p.r===1?.93:1),y=at?at.y:PY+R.dy*u,sec=SEC[p.s],muted=!!band.mute[p.s];
   const act=playing&&!muted&&band.active(p.s)>0,bob=act?Math.sin((bt+p.ph)*Math.PI*2)*1.4*s:0,sway=playing&&!muted?Math.sin((bt*.5+p.ph)*Math.PI)*1.2*s:0;
   g.save();g.translate(x+sway,y+bob);if(muted)g.globalAlpha=.42;
   // 腿、身體、頭
-  g.fillStyle='#1E2440';g.fillRect(-6*s,-16*s,4.5*s,16*s);g.fillRect(1.5*s,-16*s,4.5*s,16*s);
+  const stp=at&&at.step!=null?Math.sin(at.step*Math.PI):0,lf=Math.max(0,stp)*6*s,rt=Math.max(0,-stp)*6*s;
+  g.fillStyle='#1E2440';g.fillRect(-6*s,-16*s,4.5*s,16*s-lf);g.fillRect(1.5*s,-16*s,4.5*s,16*s-rt);
   g.fillStyle=NAVY;RR(-9*s,-42*s,18*s,28*s,5*s);g.fill();
   g.fillStyle=sec.c;g.beginPath();g.moveTo(-9*s,-40*s);g.lineTo(-5*s,-40*s);g.lineTo(9*s,-18*s);g.lineTo(5*s,-16*s);g.closePath();g.fill();
   g.fillStyle=SKIN;C(0,-49*s,7*s);g.fill();
@@ -482,6 +486,72 @@ function drawAudience(now,u,N,bt,playing){
 function drawNotes(u){g.textAlign='center';g.textBaseline='middle';notes=notes.filter(n=>{n.x+=n.vx;n.y+=n.vy;n.life-=.008;if(n.life<=0)return false;g.globalAlpha=Math.min(1,n.life*1.6);g.fillStyle=n.c;g.font=`700 ${n.sz}px serif`;g.fillText(n.ch,n.x,n.y);g.globalAlpha=1;return true});if(notes.length>120)notes.splice(0,notes.length-120)}
 function drawTrail(u){const t=performance.now();trail=trail.filter(p=>t-p.t<450);if(trail.length>1){g.lineCap='round';for(let i=1;i<trail.length;i++){const a=1-(t-trail[i].t)/450;g.strokeStyle=`rgba(255,226,150,${a*.85})`;g.lineWidth=(2+a*4)*u;g.beginPath();g.moveTo(trail[i-1].x,trail[i-1].y);g.lineTo(trail[i].x,trail[i].y);g.stroke()}}
   if(baton&&t-baton.t<1500){glow(baton.x,baton.y,16*u,'#FFE2A0',.7)}}
+
+/* ───── 河濱大街遊行（畫面） ───── */
+let MODE='stand',pDist=0,pLastBt=null;
+const MARCH=[['wood',['flute','clar','flute']],['sax',['sax','sax','sax']],['tpt',['tpt','tpt','tpt']],['horn',['horn','bone','bone']],['tuba',['tuba','tuba','tuba']],['perc',['snare','bass','snare']]];
+const MARCHERS=MARCH.map(([sec,ins],c)=>ins.map((i,l)=>({s:sec,i,ph:c*.7+l*.3,c,l})));
+const CONF=Array.from({length:70},()=>({x:rnd(),y:rnd(),c:VAL[Math.floor(rnd()*6)].c,sp:.3+rnd()*.5,w:rnd()*6}));
+const BALL=Array.from({length:9},(_,k)=>({k,c:VAL[k%6].c}));
+function drawParadeScene(now){
+  const N=SK.n,u=U,playing=band.playing,bt=playing?band.beatAt(band.now()):0;
+  if(playing){if(pLastBt!=null){const d=bt-pLastBt;if(d>0&&d<2)pDist+=d*15*u}pLastBt=bt}else pLastBt=null;
+  const HZ=H*.36,RV=HZ+H*.08,ST=RV+H*.07,BASE=H*.84,u2=Math.min(u,H/430);
+  let gr=g.createLinearGradient(0,0,0,HZ);gr.addColorStop(0,SK.top);gr.addColorStop(1,SK.bot);g.fillStyle=gr;g.fillRect(0,0,W,HZ+2);
+  if(N>.3)for(const[sx,sy,sz]of STARS){g.fillStyle=`rgba(255,255,255,${(N-.3)*(.4+.6*Math.abs(Math.sin(now/900+sz*9)))})`;C(sx*W,sy*HZ,sz*1.3+.4);g.fill()}
+  // 遠方的城市（慢慢往後退）
+  const off=pDist*.12;for(let r=0;r<2;r++)for(const b of CITY){const bw=b.w*W,bh=b.h*H*(r?1:.7),bx=((b.x*W*1.3+r*W*.37-off*(r?1:.6))%(W*1.3)+W*1.3)%(W*1.3)-W*.15;g.fillStyle=mixc(r?'#8FA3C8':'#A9B8D6',r?'#141B3A':'#1E2650',N);g.fillRect(bx,HZ-bh,bw,bh);
+    if(r&&N>.35){g.fillStyle=`rgba(255,214,140,${N*.8})`;b.win.forEach((o,k)=>{if(o)g.fillRect(bx+bw*.2+(k%2)*bw*.4,HZ-bh+bh*.15+Math.floor(k/2)*bh*.25,bw*.18,bh*.1)})}}
+  // 摩天輪（遠景）
+  {const fx=((W*.78-off*.8)%(W*1.6)+W*1.6)%(W*1.6)-W*.3,fy=HZ-46*u2,fr=40*u2;g.strokeStyle=mixc('#E8EEF8','#4A5480',N);g.lineWidth=2*u2;C(fx,fy,fr);g.stroke();for(let k=0;k<8;k++){const a=k/8*Math.PI*2+now/9000;g.beginPath();g.moveTo(fx,fy);g.lineTo(fx+Math.cos(a)*fr,fy+Math.sin(a)*fr);g.stroke();g.fillStyle=VAL[k%6].c;C(fx+Math.cos(a)*fr,fy+Math.sin(a)*fr,3.2*u2);g.fill()}
+    g.beginPath();g.moveTo(fx-16*u2,HZ);g.lineTo(fx,fy);g.lineTo(fx+16*u2,HZ);g.stroke()}
+  // 河
+  gr=g.createLinearGradient(0,HZ,0,RV);gr.addColorStop(0,mixc('#7FB2DA','#1B2A5A',N));gr.addColorStop(1,mixc('#5E93C4','#14204A',N));g.fillStyle=gr;g.fillRect(0,HZ,W,RV-HZ+1);
+  g.strokeStyle=`rgba(255,255,255,${.25+.2*N})`;g.lineWidth=1;for(let k=0;k<14;k++){const x=((k*97+now*.012-off*.3)%(W+80)+W+80)%(W+80)-40,y=HZ+5*u2+(k%4)*(RV-HZ)/4.5;g.beginPath();g.moveTo(x,y);g.lineTo(x+18*u2,y);g.stroke()}
+  // 河堤欄杆與人行道
+  g.fillStyle=mixc('#D9D4C8','#3A3B52',N*.8);g.fillRect(0,RV,W,ST-RV);
+  const rx=pDist*.85;g.fillStyle=mixc('#B8B2A4','#2B2C40',N*.8);g.fillRect(0,RV+2*u2,W,3*u2);for(let x=-(rx%(18*u2));x<W;x+=18*u2)g.fillRect(x,RV+2*u2,2*u2,12*u2);
+  // 路燈＋燈串
+  const LS=170*u2,lo=rx%LS;for(let x=-lo-LS;x<W+LS;x+=LS){g.fillStyle=mixc('#5B6178','#1A1D2E',N*.6);g.fillRect(x-1.5*u2,ST-90*u2,3*u2,90*u2);g.fillRect(x-8*u2,ST-90*u2,16*u2,3*u2);
+    glow(x,ST-84*u2,24*u2,'#FFE2A6',.15+.5*N);g.fillStyle='#FFE7B0';C(x,ST-85*u2,3.5*u2);g.fill();
+    for(let k=1;k<8;k++){const t=k/8,lx=x+t*LS,ly=ST-82*u2+Math.sin(t*Math.PI)*18*u2;g.fillStyle=VAL[k%6].c;g.beginPath();g.moveTo(lx-4*u2,ly);g.lineTo(lx+4*u2,ly);g.lineTo(lx,ly+8*u2);g.fill()}
+    g.strokeStyle=mixc('#5B6178','#1A1D2E',N*.6);g.lineWidth=1;g.beginPath();g.moveTo(x,ST-82*u2);g.quadraticCurveTo(x+LS/2,ST-46*u2,x+LS,ST-82*u2);g.stroke()}
+  // 後排觀眾（站在欄杆前）
+  const clap=performance.now()<applauseUntil;
+  const crowd=(y0,sp,sc,drift,seed0)=>{const o=drift%sp;for(let i=-1;i*sp<W+sp;i++){const id=Math.floor((drift)/sp)+i,x=i*sp-o,h=((id*9301+seed0)%233)/233,c=VAL[Math.abs(id+seed0)%6].c,ss=sc*(h<.2?.75:1),wave=playing?Math.sin(now/200+id)*3*ss:0;
+    g.fillStyle=mixc(c,'#141A30',.25+N*.35);RR(x-8*ss,y0-24*ss,16*ss,24*ss,6*ss);g.fill();g.fillStyle=mixc('#3A2A22','#0E1020',N*.5);C(x,y0-30*ss,6.5*ss);g.fill();
+    if(clap||(h>.55&&playing)){g.strokeStyle=mixc(c,'#141A30',.3);g.lineWidth=3*ss;g.lineCap='round';g.beginPath();g.moveTo(x+6*ss,y0-20*ss);g.lineTo(x+9*ss+wave,y0-40*ss);g.stroke();
+      if(h>.8){g.fillStyle=VAL[(Math.abs(id)+2)%6].c;g.fillRect(x+9*ss+wave,y0-52*ss,12*ss,8*ss)}}
+    if(h>.9){g.strokeStyle='rgba(80,80,80,.5)';g.lineWidth=1;const bx=x-10*ss,by=y0-70*ss+Math.sin(now/700+id)*3*ss;g.beginPath();g.moveTo(x-6*ss,y0-22*ss);g.lineTo(bx,by);g.stroke();g.fillStyle=VAL[Math.abs(id)%6].c;g.beginPath();g.ellipse(bx,by-7*ss,6*ss,7.5*ss,0,0,Math.PI*2);g.fill()}}};
+  crowd(ST+2*u2,24*u2,.8*u2,rx,7);
+  // 街道
+  gr=g.createLinearGradient(0,ST,0,H);gr.addColorStop(0,mixc('#B9B4AA','#2A2C40',N*.8));gr.addColorStop(1,mixc('#A29C90','#20223A',N*.8));g.fillStyle=gr;g.fillRect(0,ST+2*u2,W,H);
+  g.fillStyle=mixc('#E8E4DA','#4A4C64',N*.7);const dl=pDist%(60*u2);for(let x=-dl;x<W;x+=60*u2)g.fillRect(x,(ST+BASE)/2+10*u2,28*u2,3*u2);
+  // 樂隊方陣：從前（右）到後（左）
+  hitBoxes=[];const cs=Math.min(48*u2,W/10.5),fx=CX+cs*1.2,lanes=[[BASE-(BASE-ST)*.62,.8],[BASE-(BASE-ST)*.32,.9],[BASE,1]];
+  for(let l=0;l<3;l++){const[y,sc]=lanes[l];
+    for(const col of MARCHERS){const p=col[l],x=fx-p.c*cs-l*7*u2,step=playing?bt+(p.c%2)*0:null;drawPlayer(p,u2,N,bt,playing,{x,y,s:sc*u2*1.02,step})}
+    if(l===1){// 鼓號樂隊長
+      const x=fx+cs*1.25,y=lanes[1][0],sc2=u2*1.05,lift=playing?Math.max(0,Math.sin(bt*Math.PI))*6*sc2:0;g.save();g.translate(x,y);
+      g.fillStyle='#14182C';g.fillRect(-6*sc2,-16*sc2,4.5*sc2,16*sc2-lift);g.fillRect(1.5*sc2,-16*sc2,4.5*sc2,16*sc2-Math.max(0,-Math.sin(bt*Math.PI))*6*sc2*(playing?1:0));
+      g.fillStyle='#F4EFE6';RR(-10*sc2,-44*sc2,20*sc2,30*sc2,5*sc2);g.fill();g.fillStyle='#C8503A';g.fillRect(-10*sc2,-30*sc2,20*sc2,3*sc2);
+      g.fillStyle=SKIN;C(0,-51*sc2,7*sc2);g.fill();g.fillStyle='#14182C';RR(-7*sc2,-74*sc2,14*sc2,18*sc2,3*sc2);g.fill();g.fillStyle='#F2B33D';C(0,-76*sc2,4*sc2);g.fill();
+      const a=playing?bt*Math.PI:now/600,mx=9*sc2,my=-38*sc2;g.strokeStyle='#E8C15A';g.lineWidth=2.4*sc2;g.lineCap='round';g.beginPath();g.moveTo(mx-Math.cos(a)*16*sc2,my-Math.sin(a)*16*sc2);g.lineTo(mx+Math.cos(a)*16*sc2,my+Math.sin(a)*16*sc2);g.stroke();
+      g.fillStyle='#E8C15A';C(mx+Math.cos(a)*16*sc2,my+Math.sin(a)*16*sc2,3.4*sc2);g.fill();g.restore();
+      if(now-condPulse<220)glow(x,y-50*sc2,40*u2,'#FFD58A',.5*(1-(now-condPulse)/220));
+      // 橫幅
+      const b0=x+cs*.9,b1=b0+cs*1.9,yy=lanes[2][0],bs=u2;for(const[bx,c]of[[b0,'#4E9FE0'],[b1,'#E5553F']]){const st=playing?Math.sin(bt*Math.PI):0;g.save();g.translate(bx,yy);
+        g.fillStyle='#1E2440';g.fillRect(-5*bs,-15*bs,4*bs,15*bs-Math.max(0,st)*5*bs);g.fillRect(1*bs,-15*bs,4*bs,15*bs-Math.max(0,-st)*5*bs);g.fillStyle=c;RR(-8*bs,-40*bs,16*bs,26*bs,5*bs);g.fill();g.fillStyle=SKIN;C(0,-46*bs,6.5*bs);g.fill();
+        g.fillStyle='#8A6A52';g.fillRect(6*bs,-96*bs,2.6*bs,72*bs);g.restore()}
+      const wv=Math.sin(now/300)*3*bs,top=yy-94*bs,bot=yy-66*bs;g.fillStyle='#C8503A';g.beginPath();g.moveTo(b0+7*bs,top);g.quadraticCurveTo((b0+b1)/2,top+wv,b1+7*bs,top);g.lineTo(b1+7*bs,bot);g.quadraticCurveTo((b0+b1)/2,bot+wv,b0+7*bs,bot);g.closePath();g.fill();
+      g.fillStyle='#FFF6E6';g.font=`900 ${Math.max(9,15*bs)}px "Noto Serif TC",serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('城市管樂團',(b0+b1)/2+7*bs,(top+bot)/2+wv*.5)}}
+  drawNotes(u2);
+  // 前排觀眾（靠鏡頭，最近）
+  crowd(H+14*u2,34*u2,1.15*u2,pDist*1.25,3);
+  // 彩帶
+  if(!reduce&&(playing||clap))for(const c of CONF){c.y+=c.sp*.004*(1+u2);if(c.y>1)c.y=0;const x=((c.x*W-pDist*.5)%W+W)%W,y=c.y*H*.9;g.save();g.translate(x,y);g.rotate(now/400+c.w);g.fillStyle=c.c;g.fillRect(-3*u2,-1.5*u2,6*u2,3*u2);g.restore()}
+  if(condOn)drawTrail(u2);
+}
 function loop(now){if(W>0)draw(now);updLive(now);requestAnimationFrame(loop)}
 
 /* ───── 介面 ───── */
@@ -496,10 +566,10 @@ function updLive(now){$('pb').style.width=(band.progress()*100).toFixed(1)+'%';i
   document.querySelectorAll('#secs [data-k]').forEach(b=>b.classList.toggle('on',band.playing&&!band.mute[b.dataset.k]&&band.active(b.dataset.k)>0))}
 band.onEnd=()=>{band.applause();applauseUntil=performance.now()+3600;updPlay();updNP();
   if(viewer){showEnd();return}
-  if($('auto').checked)setTimeout(()=>{if(!band.playing&&!paused&&started)select(cur+1,true)},4300)};
+  if($('auto').checked)setTimeout(()=>{if(!band.playing&&!paused&&started)select(nextIdx(),true)},4300)};
 $('start').addEventListener('click',go);
 $('play').addEventListener('click',()=>{if(band.playing){band.pause();paused=true;updPlay()}else go()});
-$('next').addEventListener('click',()=>select(cur+1,started));
+$('next').addEventListener('click',()=>select(nextIdx(),started));
 function renderSecs(){const box=$('secs');box.innerHTML='';
   for(const s of SECS){const b=document.createElement('button');b.type='button';b.dataset.k=s.k;b.style.setProperty('--c',s.c);b.setAttribute('aria-pressed',String(!band.mute[s.k]));b.innerHTML='<i aria-hidden="true"></i>';b.append(s.n);b.title=band.mute[s.k]?'休息中，點一下請他們回來':'點一下讓這一排休息';
     b.addEventListener('click',()=>toggleSec(s.k));box.append(b)}
@@ -525,6 +595,18 @@ $('cond').addEventListener('click',async()=>{condOn=!condOn;$('cond').setAttribu
     if(!started)toast('左右揮動，樂團就會跟著你開始')}
   else{band.setTempo(band.base);band.setDyn(1);toast('指揮棒交還給團長，速度回到原本的樣子')}});
 
+
+/* 場景：河堤音樂台／河濱大街遊行（遊行時「下一首」只輪進行曲） */
+const MARCHES=()=>LIST.map((s,i)=>[s,i]).filter(([s])=>s.style==='march'||s.style==='fanfare').map(([,i])=>i);
+function setMode(m,keepSong){MODE=m==='parade'?'parade':'stand';$('m-stand').setAttribute('aria-pressed',String(MODE==='stand'));$('m-parade').setAttribute('aria-pressed',String(MODE==='parade'));
+  $('h1').textContent=MODE==='parade'?'河濱大街・管樂遊行':'河堤音樂台・城市管樂團';
+  cv.setAttribute('aria-label',MODE==='parade'?'城市管樂團排成方陣，舉著橫幅、跟著拍子踏步走過河濱大街，兩旁的觀眾揮手、彩帶飄下來。':'河堤音樂台上，城市管樂團正在演奏。台前有指揮，草地上坐著聽眾。');
+  notes=[];if(MODE==='parade'&&!keepSong){const m=MARCHES();if(m.length&&!m.includes(cur))select(m.includes(LIST.findIndex(s=>s.id==='saints'))?LIST.findIndex(s=>s.id==='saints'):m[0],started)}
+  const u=new URL(location.href);if(MODE==='parade')u.searchParams.set('parade','');else{u.searchParams.delete('parade');u.searchParams.delete('show')}try{history.replaceState(null,'',u.href.replace('parade=&','parade&').replace(/parade=$/,'parade'))}catch(_){}
+  if(typeof updDedi==='function')updDedi()}
+$('m-stand').addEventListener('click',()=>setMode('stand'));$('m-parade').addEventListener('click',()=>setMode('parade'));
+function nextIdx(){if(MODE==='parade'){const m=MARCHES();if(m.length){const k=m.indexOf(cur);return m[(k+1)%m.length]}}return cur+1}
+var updDedi=null;
 /* 曲目單 */
 function renderSongs(){const box=$('songs');box.innerHTML='';const groups=[['城市原創・六個價值',s=>s.kind==='城市原創'],['公版經典',s=>s.kind==='公版經典'],['臺灣老歌',s=>s.kind==='臺灣老歌'],['生日',s=>s.kind==='生日'],['其他',s=>!['城市原創','公版經典','臺灣老歌','生日'].includes(s.kind)]];
   for(const[name,f]of groups){const items=LIST.map((s,i)=>[s,i]).filter(([s])=>f(s));if(!items.length)continue;const h=document.createElement('p');h.className='grp';h.textContent=name;box.append(h);
@@ -538,9 +620,9 @@ function renderSongs(){const box=$('songs');box.innerHTML='';const groups=[['城
 
 /* 點播：獻給某人 */
 const LIM={to:20,msg:60,from:20};
-function bandURL(c){const u=new URL('band.html',location.href);u.search='';u.hash='';const q=new URLSearchParams();q.set('to',c.to);q.set('s',c.s);if(c.msg)q.set('m',c.msg);if(c.from)q.set('f',c.from);return u.href+'#'+q.toString()}
+function bandURL(c){const u=new URL('band.html',location.href);u.search='';u.hash='';const q=new URLSearchParams();q.set('to',c.to);q.set('s',c.s);if(c.msg)q.set('m',c.msg);if(c.from)q.set('f',c.from);if(MODE==='parade')q.set('v','parade');return u.href+'#'+q.toString()}
 function shareKit(c){const url=bandURL(c),s=LIST.find(x=>x.id===c.s)||LIST[0];
-  const say=`🎺 ${c.to}，${c.from?c.from+' ':'有人'}為你點了一首〈${s.t}〉\n城市烏托邦的管樂團，正在河堤音樂台為你演奏，點開來聽 👇`,text=say+'\n\n'+url+'\n';
+  const say=`🎺 ${c.to}，${c.from?c.from+' ':'有人'}為你點了一首〈${s.t}〉\n城市烏托邦的管樂團，正在${MODE==='parade'?'河濱大街為你遊行演奏':'河堤音樂台為你演奏'}，點開來聽 👇`,text=say+'\n\n'+url+'\n';
   const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   return{url,text,line:mobile?'https://line.me/R/share?text='+encodeURIComponent(text):'https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(url),fb:'https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url),
     mail:'mailto:?subject='+encodeURIComponent(`${c.to}，有人為你點了一首〈${s.t}〉🎺`)+'&body='+encodeURIComponent(`${c.to}：\n\n${c.msg?c.msg+'\n\n':''}${c.from?'— '+c.from+'\n\n':''}城市烏托邦的管樂團，正在河堤音樂台為你演奏〈${s.t}〉，點開來聽：\n\n${url}\n`)}}
@@ -554,7 +636,7 @@ function initDedi(){const sel=$('d-song');LIST.forEach(s=>{const o=document.crea
     set('sh-line',kit&&kit.line);set('sh-fb',kit&&kit.fb);set('sh-mail',kit&&kit.mail);set('open',kit&&kit.url);
     ['sh-copy','sh-more'].forEach(id=>{$(id).disabled=!ok;$(id).setAttribute('aria-disabled',String(!ok))})}
   ['to','msg','from'].forEach(id=>$(id).addEventListener('input',()=>{if(Array.from($(id).value).length>LIM[id])$(id).value=Array.from($(id).value).slice(0,LIM[id]).join('');upd()}));
-  sel.addEventListener('change',upd);sel.value=LIST[cur]?LIST[cur].id:'';
+  updDedi=upd;sel.addEventListener('change',upd);sel.value=LIST[cur]?LIST[cur].id:'';
   $('sh-copy').addEventListener('click',()=>{if(kit)copyText(kit.url,'已複製點播連結',$('link'))});
   if(navigator.share){$('sh-more').hidden=false;$('sh-more').addEventListener('click',()=>{if(kit)navigator.share({title:'城市管樂團為你演奏',text:kit.text}).catch(()=>{})})}
   $('link').addEventListener('focus',e=>e.target.select());upd()}
@@ -578,6 +660,7 @@ function showEnd(){const el=$('gift');if(el.querySelector('.g-end'))return;const
   const h=new URLSearchParams(location.hash.slice(1)),q=new URLSearchParams(location.search);
   if(h.get('to')){viewer={to:clip(h.get('to'),LIM.to),from:clip(h.get('f'),LIM.from),msg:clip(h.get('m'),LIM.msg)};const i=LIST.findIndex(s=>s.id===h.get('s'));cur=i<0?0:i}
   else{const want=q.get('play'),i=LIST.findIndex(s=>s.id===want);if(i>=0)cur=i;else{const d=new Date().getDay();cur=[5,0,1,2,3,4,0][d]%LIST.length}}
+  if(q.has('parade')||q.get('show')==='parade'||h.get('v')==='parade'){setMode('parade',true);if(!viewer&&!q.get('play')){const m=MARCHES(),si=LIST.findIndex(s=>s.id==='saints');if(m.length)cur=m.includes(si)?si:m[0]}}
   band.load(LIST[cur]);renderSecs();renderSongs();updNP();updPlay();initDedi();if(viewer)showGift();
   requestAnimationFrame(loop);
   addEventListener('hashchange',()=>location.reload());
